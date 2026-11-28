@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demo DS300 gợi ý nhạc theo gu và tâm trạng.">
+  <title>Moodwave — Gợi ý nhạc theo tâm trạng</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="catalogue.js"></script>
+  <script defer src="ranking.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="layout">
+    <header class="masthead">
+      <div class="brand"><span aria-hidden="true">◉</span> Moodwave</div>
+      <span class="project">Music Mood RecSys · DS300</span>
+    </header>
+    <section class="intro">
+      <h1>Hôm nay bạn muốn<br> nghe gì?</h1>
+      <p>Kéo chọn tâm trạng, rồi nghe thử các bài gợi ý.</p>
+    </section>
+    <div class="workspace">
+      <section class="controls panel" aria-labelledby="controls-title">
+        <div class="section-heading">
+          <h2 id="controls-title">Tâm trạng hiện tại</h2>
+          <output id="active-mood" class="mood-label" aria-live="polite"></output>
+        </div>
+        <div id="mood-pad" class="mood-pad" aria-hidden="true">
+          <span class="pad-label top-left">Căng thẳng</span>
+          <span class="pad-label top-right">Năng động</span>
+          <span class="pad-label bottom-left">Trầm</span>
+          <span class="pad-label bottom-right">Êm dịu</span>
+          <span id="mood-point"></span>
+        </div>
+        <div class="range-field">
+          <label for="valence">Sắc thái <output id="valence-value" for="valence"></output></label>
+          <input id="valence" type="range" min="0" max="100">
+          <div class="range-ends"><span>Trầm</span><span>Tươi sáng</span></div>
+        </div>
+        <div class="range-field">
+          <label for="energy">Năng lượng <output id="energy-value" for="energy"></output></label>
+          <input id="energy" type="range" min="0" max="100">
+          <div class="range-ends"><span>Nhẹ nhàng</span><span>Mạnh mẽ</span></div>
+        </div>
+        <div id="presets" class="presets" role="group" aria-label="Chọn nhanh tâm trạng"></div>
+        <div class="range-field balance">
+          <label for="taste">Cân bằng gợi ý <output id="taste-value" for="taste"></output></label>
+          <input id="taste" type="range" min="0" max="100" step="1" value="50" disabled aria-describedby="taste-help">
+          <div class="range-ends"><span>Theo tâm trạng</span><span>Theo gu</span></div>
+          <p id="taste-help">Bấm ♡ trên một bài để bắt đầu tạo gu nghe.</p>
+          <button id="reset-likes" class="text-button" type="button" hidden>Xóa bài đã thích</button>
+        </div>
+      </section>
+      <section class="recommendations panel" aria-labelledby="recommendations-title">
+        <div class="section-heading">
+          <h2 id="recommendations-title">Gợi ý cho bạn</h2>
+          <span id="track-count" class="secondary"></span>
+        </div>
+        <ol id="tracks" aria-label="Danh sách bài gợi ý"></ol>
+        <p class="demo-note">Danh mục mẫu DS300 · Điểm gu đo độ giống bài đã thích trong phiên.</p>
+      </section>
+    </div>
+    <section class="player panel" aria-label="Trình nghe thử">
+      <div class="player-details">
+        <span class="player-label">NGHE THỬ</span>
+        <strong id="player-title">Chọn một bài để nghe</strong>
+        <span id="player-status" role="status"></span>
+      </div>
+      <audio id="audio" controls preload="none" hidden></audio>
+      <a id="player-spotify" target="_blank" rel="noopener noreferrer" hidden>Mở Spotify</a>
+    </section>
+    <noscript>Hãy bật JavaScript để chọn tâm trạng và nhận gợi ý.</noscript>
+  </main>
+</body>
+</html>

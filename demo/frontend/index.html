@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Demo DS300 gợi ý nhạc theo gu và tâm trạng.">
+  <title>Moodwave — Gợi ý nhạc theo tâm trạng</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="web.css">
+
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <main class="layout">
+    <header class="masthead">
+      <div class="brand"><span aria-hidden="true">◉</span> Moodwave</div>
+      <details class="account" id="account-menu" hidden>
+        <summary aria-label="Mở menu tài khoản">
+          <span class="avatar" id="account-avatar" aria-hidden="true"></span>
+          <span id="account-name"></span>
+        </summary>
+        <div class="account-popover">
+          <button id="show-profile" type="button">Thông tin tài khoản</button>
+          <button data-tab="history" type="button">Lịch sử nghe</button>
+          <button id="logout" type="button">Đăng xuất</button>
+        </div>
+      </details>
+    </header>
+    <section class="auth panel" id="auth" hidden>
+      <h1>Nhạc theo tâm trạng.</h1>
+      <p>Đăng nhập để lưu lịch sử nghe và nhận gợi ý theo gu.</p>
+      <form id="auth-form">
+        <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></label>
+        <p id="auth-error" role="alert"></p>
+        <button id="auth-submit" class="primary" type="submit">Đăng nhập</button>
+        <button id="auth-toggle" type="button" class="preset">Tạo tài khoản</button>
+      </form>
+    </section>
+    <div id="library" hidden>
+    <nav class="rail panel" aria-label="Điều hướng">
+      <button data-tab="discover" aria-current="page"><span aria-hidden="true">⌂</span> Trang chủ</button>
+      <button data-tab="tracks"><span aria-hidden="true">⌕</span> Tìm kiếm</button>
+      <button data-tab="recommend"><span aria-hidden="true">◈</span> Theo tâm trạng</button>
+    </nav>
+    <div class="content">
+    <form class="global-search" id="search-wrap" role="search">
+      <label for="search">Tìm nhạc</label>
+      <input id="search" type="search" placeholder="Tên bài hát hoặc nghệ sĩ" autocomplete="off">
+    </form>
+    <section class="panel profile" id="profile" aria-labelledby="profile-title" hidden>
+      <h2 id="profile-title">Thông tin tài khoản</h2>
+      <dl>
+        <dt>Tên hiển thị</dt><dd id="profile-name"></dd>
+        <dt>Email</dt><dd id="account-email"></dd>
+      </dl>
+      <button class="primary" data-tab="history" type="button">Xem lịch sử nghe</button>
+    </section>
+    <section id="discovery" aria-label="Trang chủ">
+      <div class="hero">
+        <h1>Bật nhạc theo mood</h1>
+        <p>Chọn tâm trạng hiện tại để tìm nhạc hợp với bạn.</p>
+        <button class="primary" id="mood-cta">Chọn tâm trạng</button>
+      </div>
+      <p id="discover-status" role="status"></p>
+      <section class="shelf">
+        <h2>Đang hot trên Moodwave</h2>
+        <p class="secondary">Xếp theo lượt nghe trên web trong 7 ngày gần đây.</p>
+        <div class="card-grid" id="trending"></div>
+      </section>
+      <section class="shelf">
+        <h2>Playlist theo tâm trạng</h2>
+        <div class="card-grid" id="playlists"></div>
+      </section>
+      <section class="shelf">
+        <h2>Album tuyển tập nghệ sĩ</h2>
+        <p class="secondary">Các bài có trong danh mục Moodwave, gom theo nghệ sĩ.</p>
+        <div class="card-grid" id="albums"></div>
+      </section>
+    </section>
+    <div class="workspace" id="results" hidden>
+      <section class="controls panel" id="mood-controls" aria-labelledby="controls-title">
+        <div class="section-heading">
+          <h2 id="controls-title">Tâm trạng hiện tại</h2>
+          <output id="active-mood" class="mood-label" aria-live="polite"></output>
+        </div>
+        <div id="mood-pad" class="mood-pad" aria-hidden="true">
+          <span class="pad-label top-left">Căng thẳng</span>
+          <span class="pad-label top-right">Năng động</span>
+          <span class="pad-label bottom-left">Trầm</span>
+          <span class="pad-label bottom-right">Êm dịu</span>
+          <span id="mood-point"></span>
+        </div>
+        <div class="range-field">
+          <label for="valence">Sắc thái <output id="valence-value" for="valence"></output></label>
+          <input id="valence" type="range" min="0" max="100">
+          <div class="range-ends"><span>Trầm</span><span>Tươi sáng</span></div>
+        </div>
+        <div class="range-field">
+          <label for="energy">Năng lượng <output id="energy-value" for="energy"></output></label>
+          <input id="energy" type="range" min="0" max="100">
+          <div class="range-ends"><span>Nhẹ nhàng</span><span>Mạnh mẽ</span></div>
+        </div>
+        <div id="presets" class="presets" role="group" aria-label="Chọn nhanh tâm trạng"></div>
+        <div class="range-field balance">
+          <label for="taste">Cân bằng gợi ý <output id="taste-value" for="taste"></output></label>
+          <input id="taste" type="range" min="0" max="100" step="1" value="50" disabled aria-describedby="taste-help">
+          <div class="range-ends"><span>Theo tâm trạng</span><span>Theo gu</span></div>
+          <p id="taste-help">Nghe một bài để bắt đầu tạo gu nghe.</p>
+
+        </div>
+      </section>
+      <section class="recommendations panel" aria-labelledby="recommendations-title">
+        <div class="section-heading">
+          <h2 id="recommendations-title">Gợi ý cho bạn</h2>
+          <span id="track-count" class="secondary"></span>
+        </div>
+        <p id="list-status" role="status"></p>
+        <ol id="tracks" aria-label="Danh sách bài hát"></ol>
+        <p class="demo-note" id="model-mode"></p>
+      </section>
+    </div>
+    </div>
+    <section class="player panel" aria-label="Trình nghe thử">
+      <div class="player-details">
+        <span class="player-label">NGHE THỬ</span>
+        <strong id="player-title">Chọn một bài để nghe</strong>
+        <span id="player-status" role="status"></span>
+      </div>
+      <audio id="audio" controls preload="none" hidden></audio>
+      <a id="player-spotify" target="_blank" rel="noopener noreferrer" hidden>Mở Spotify</a>
+    </section>
+    </div>
+    <noscript>Hãy bật JavaScript để chọn tâm trạng và nhận gợi ý.</noscript>
+  </main>
+</body>
+</html>
