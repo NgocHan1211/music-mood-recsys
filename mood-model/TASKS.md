@@ -193,3 +193,38 @@ và nhãn LLM khớp vị trí âm thanh kém hơn bảng tay (38,3% / 44,8% so 
 κ = 0,104, và T2 với T4-mô-hình loại trừ nhau nên tam giác hoá là bất khả thi.
 
 - [ ] **Vẫn phải gán nhãn người** (Phần V ở trên) — mục 28.8 không thay thế, nó chỉ chứng minh thêm là cần.
+
+## Phần VI — Hai đề xuất của thầy (28/11)
+
+### VI-a. Suy nhãn từ lịch sử nghe (P1) — ✅ đã làm, kết quả tốt nhất từ trước tới nay
+- [x] `src/mood/propagate_mood.py`: lan truyền nhãn qua nhân tố ALS, phiếu out-of-fold, fold theo nghệ sĩ.
+- [x] Quét k ∈ {5,10,25,50} → chọn **k = 25** (macro-F1 0,5861, trùng nhãn tag 71,1%, hơn mốc +30,2 điểm).
+- [x] Ghép với đặc trưng âm thanh: macro-F1 **0,5656 → 0,6518 (+15,2%)**.
+- [x] Đo hai hạn chế: yếu đi ở bài ít nghe (77,6% → 62,0%); khuếch đại lệch nhãn (`thu_gian` 45,0%).
+- [x] 7 test, gồm test chặn rò rỉ tự-bỏ-phiếu. `RESULTS.md` mục 30.
+- [ ] **Nhóm quyết**: có đưa `conghe_*` vào T3/T4 sản xuất không? Nếu có thì **phải chạy lại A2** (mục 30.4).
+- [ ] Nếu dùng: đo lại A2 và báo cáo cả +24,3% cũ lẫn số mới.
+
+### VI-b. LLM phân tích lời bài hát — chưa làm, có phương án
+- [ ] Lấy lời cho một mẫu ~1.000–2.000 bài (bản quyền: **không** lưu lời vào repo, chỉ lưu đặc trưng).
+- [ ] Trích cảm xúc lời bằng LLM → **đặc trưng bổ sung** cho T3, không phải nguồn nhãn.
+- [ ] So với mốc chỉ-âm-thanh 0,5656 và với ghép-đồng-nghe 0,6518. Trần độ phủ ~76% (23,6% bài không lời).
+
+### VI-c. Voice sentiment của người dùng — chưa làm, phạm vi khác
+- [ ] Không có người dùng thật trong dữ liệu → chỉ làm được dạng **đầu vào demo** (gap G3), không đánh giá được.
+- [ ] Bản chữ trước (gõ tâm trạng → LLM → valence/energy → đặt mục tiêu), voice là mở rộng sau.
+
+### VI-b2. Tín hiệu âm thanh làm phương thức thứ ba (29/11) — ✅ đã làm
+Đính chính: đề xuất "voice sentiment" của thầy là lấy **âm thanh bài hát**, không phải giọng người dùng.
+
+- [x] `src/mood/audio_features.py`: tải preview 30 giây (**2.000/2.000 thành công, 0 hỏng**), trích 133 đặc trưng librosa.
+- [x] `src/mood/multimodal.py`: so 5 nhánh trên cùng 2.000 bài, cùng giao thức T3, 5 fold theo nghệ sĩ.
+- [x] 8 test, gồm test chặn rò rỉ qua nghệ sĩ trong pool láng giềng.
+- [x] `RESULTS.md` mục 31, `decisions.md` 5 dòng 29/11.
+
+**Kết quả:** chỉ Spotify 0,5106 · chỉ tín hiệu **0,5582** · + tín hiệu 0,5810 · + đồng-nghe 0,6199 ·
+**cả ba 0,6696** (+31,1%). Tín hiệu thô một mình đã hơn 12 mô tả của Spotify.
+
+- [ ] Mở rộng lên cả 12.245 bài để có số so trực tiếp với mục 29–30 (~4,3 GB, ~65 phút CPU).
+- [ ] Tách stem giọng hát bằng Demucs rồi trích đặc trưng giọng (3–6 giờ CPU; trần độ phủ ~76%).
+- [ ] Thử mô hình nhúng âm thanh sẵn có (Wav2Vec2 / MERT) thay đặc trưng thủ công.
