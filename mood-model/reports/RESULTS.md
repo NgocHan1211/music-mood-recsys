@@ -1753,3 +1753,202 @@ python -m src.mood.compare_label_systems
 ```
 
 `track_mood_labels.parquet` **không** bị ghi đè ở bất kỳ bước nào.
+
+---
+
+## 30. P1 — suy nhãn tâm trạng từ **lịch sử nghe** (thầy đề xuất 28/11)
+
+Ý tưởng: suy ngược từ thông tin bài hát + lịch sử nghe. Nếu người nghe bài A cũng nghe B, C, D mà
+B, C, D đã biết là `buon`, thì A có xu hướng `buon`. Cụ thể: lấy `item_factors` của ALS chính thức
+(289.572 user × 22.557 bài, 32 nhân tố), tìm k bài **đã có nhãn** gần nhất theo cosine, bỏ phiếu có
+trọng số. `src/mood/propagate_mood.py`.
+
+Đây là **nguồn thông tin thứ tư**, rời hẳn ba nguồn đang dùng:
+
+| hệ | nguồn |
+|---|---|
+| T2 bảng tay | tag Last.fm |
+| T3 / T4 bộ phân loại | đặc trưng âm thanh |
+| L1 LLM | tên bài + nghệ sĩ |
+| **P1 lan truyền** | **hành vi đồng-nghe** |
+
+### 30.1 Chọn k — 12.245 bài có nhãn tag, 5 fold theo nghệ sĩ, phiếu tính out-of-fold
+
+Mốc đoán nhóm phổ biến nhất trên tập này: **40,9%**.
+
+| k | trùng nhãn tag | hơn mốc | macro-F1 |
+|---|---|---|---|
+| 5 | 68,3% | +27,4 điểm | 0,5618 |
+| 10 | 70,4% | +29,5 điểm | 0,5812 |
+| **25** | **71,1%** | **+30,2 điểm** | **0,5861** |
+| 50 | 71,4% | +30,4 điểm | 0,5845 |
+
+Chọn **k = 25**: macro-F1 cao nhất, và k = 50 chỉ hơn 0,3 điểm accuracy nhưng macro-F1 thấp hơn.
+
+Phiếu **bắt buộc** tính out-of-fold. Nếu để mỗi bài nhìn nhãn của chính nó thì cosine = 1 với bản
+thân và accuracy ra 100% một cách vô nghĩa — có test chặn (`test_propagate_mood.py`).
+
+### 30.2 Kết quả chính — ghép với âm thanh, cùng giao thức T3
+
+| bộ phân loại T3 huấn luyện trên | nguồn thông tin | macro-F1 | accuracy |
+|---|---|---|---|
+| chỉ đặc trưng âm thanh | âm thanh | 0,5656 | 0,7069 |
+| chỉ lan truyền đồng-nghe (k=25) | lịch sử nghe | 0,5861 | 0,7115 |
+| **ghép cả hai** | âm thanh + lịch sử nghe | **0,6518** | **0,7764** |
+
+**+0,0861 macro-F1 so với chỉ âm thanh (+15,2% tương đối).** Dòng đầu tái lập **đúng** 0,5656 của
+mục 29.2, nên ba dòng so được với nhau: cùng 12.245 bài, cùng 12 đặc trưng âm thanh gốc, cùng
+`GroupKFold` 5 fold theo nghệ sĩ, cùng bộ GBM.
+
+Đây là mức cải thiện lớn nhất mà module tâm trạng đạt được từ một nguồn đặc trưng mới. Để so:
+L1 (LLM đọc tên bài) **làm tụt** macro-F1 xuống 0,5236.
+
+### 30.3 Hai hạn chế đã đo
+
+**1. Yếu đi đúng chỗ cần nhất.** Bài tag bó tay thường ít người nghe, mà ALS cần dữ liệu nghe:
+
+| nhóm phổ biến | lan truyền trùng nhãn tag |
+|---|---|
+| nổi nhất (25%) | 77,6% |
+| 50–75% | 74,7% |
+| 25–50% | 70,4% |
+| **ít nghe nhất (25%)** | **62,0%** |
+
+Giảm đơn điệu, chênh 15,6 điểm giữa hai đầu. Vẫn hơn mốc 40,9% là **+21,1 điểm** ở quartile xấu
+nhất, nên dùng được, nhưng phải báo cáo kèm phân tầng. Lưu ý đây là chiều **ngược** với L1, nơi
+nhóm ít nghe lại khớp cao nhất (mục 29.3).
+
+**2. Khuếch đại độ lệch nhãn.** Lan truyền cho 9.888 bài tag bó tay cho phân bố:
+
+| | thu_gian | cang_thang | nang_dong | vui | buon |
+|---|---|---|---|---|---|
+| P1 lan truyền | **45,0%** | 29,9% | 12,9% | 7,7% | 4,6% |
+| T4 âm thanh | 29,5% | 24,9% | 15,7% | 15,1% | 14,7% |
+
+P1 dồn 74,9% số bài vào hai nhóm lớn nhất, còn `buon` chỉ 4,6%. Nó kế thừa và làm nặng thêm độ
+lệch của nhãn tag. Hai hệ chỉ khớp nhau **37,6%** trên tập này — hai nguồn rời nhau mang thông tin
+thật sự khác nhau, và đó cũng là lý do ghép chúng lại được +15,2%.
+
+### 30.4 ⚠️ Rủi ro vòng lặp với bộ gợi ý — **phải đọc trước khi dùng cho hệ thống**
+
+Điểm ghép của A2 là `α·taste(ALS) + (1−α)·mood`. **Nếu `mood` cũng suy từ ALS thì hai số hạng tương
+quan với nhau**, và kết luận "+24,3% nhờ thêm tâm trạng" (mục 27) một phần trở thành ALS tự chấm
+chính nó.
+
+Hiện `mood_pred` suy từ **đặc trưng âm thanh**, rời hẳn ALS, nên A2 còn sạch. Vì vậy:
+
+- Dùng P1 làm **công cụ đo và đối chiếu**: an toàn, không ảnh hưởng A2. Đây là cách nên làm trước.
+- Dùng P1 cho **nhãn sản xuất** (đưa `conghe_*` vào T3/T4): **bắt buộc chạy lại A2** và báo cáo cả
+  hai số, vì +24,3% cũ không còn hợp lệ.
+
+`mood_propagated.csv` đã sinh ra nhưng **chưa** đưa vào `track_mood_labels.parquet` hay bất kỳ
+bước nào của hệ thống.
+
+### 30.5 File và cách chạy lại
+
+```
+src/mood/propagate_mood.py                     · tests/test_propagate_mood.py (7 test)
+data/processed/propagate_compare.csv           bảng 3 dòng của mục 30.2
+data/processed/mood_propagated.csv             9.888 bài + độ tin cậy (CHƯA dùng)
+```
+
+```bash
+python -m src.mood.propagate_mood --sweep 5,10,25,50 --fill
+```
+
+Cần `data/processed/taste_als_official_binary8.npz` (sinh bởi `src/mood/taste.py`).
+
+---
+
+## 31. M1/M2 — đa phương thức: thêm **tín hiệu âm thanh thật** của bài hát
+
+Đây là đề xuất thứ hai của thầy, hiểu đúng: lấy **âm thanh bài hát** làm một phương thức,
+không phải thu giọng người dùng.
+
+### 31.1 Vì sao đáng làm
+
+12 đặc trưng T3 đang dùng (`danceability`, `energy`, `valence`, `acousticness`…) là **mô tả mức
+cao do Spotify tính sẵn** — chúng đã nén mất phần âm sắc. Một bản guitar mộc buồn và một bản synth
+buồn có thể cùng `valence = 0,3` và `energy = 0,4`, nhưng nghe khác hẳn nhau.
+
+Điều kiện làm được: cột `spotify_preview_url` phục vụ MP3 thật, phủ 100%. Tải **2.000/2.000 bài
+thành công, 0 bài hỏng**.
+
+### 31.2 Đặc trưng trích ra — 133 chiều
+
+`src/mood/audio_features.py`, dùng librosa trên preview 30 giây, 22.050 Hz, mono.
+
+| nhóm | số chiều | mang thông tin gì |
+|---|---|---|
+| MFCC 20 + delta-MFCC 20 | 80 | âm sắc và biến thiên âm sắc |
+| chroma 12 | 24 | nội dung hoà âm |
+| spectral contrast 7 | 14 | khoảng cách đỉnh–đáy phổ, độ "trong" của tiếng |
+| centroid, rolloff, bandwidth, flatness, ZCR, RMS, onset | 14 | độ sáng, độ ồn, độ to, mật độ nhịp |
+| tempo | 1 | nhịp ước lượng |
+
+Mỗi nhóm lấy **cả mean và std** qua thời gian: std cho biết bài có đổi sắc thái giữa chừng không —
+thứ mà một con số trung bình che mất. Chi phí: ~2,8 giây/bài, 2.000 bài mất 10 phút với 9 tiến trình.
+
+### 31.3 Kết quả — `src/mood/multimodal.py`
+
+Mọi nhánh chạy trên **cùng 2.000 bài**, cùng bộ GBM của T3, cùng 5 fold theo nghệ sĩ. Mốc đoán
+nhóm phổ biến nhất trên mẫu này: 42,4%.
+
+| nhánh | số cột | macro-F1 | accuracy | so nhánh 1 |
+|---|---|---|---|---|
+| 1. chỉ mô tả Spotify | 12 | 0,5106 | 0,6920 | — |
+| 2. chỉ tín hiệu âm thanh | 133 | **0,5582** | 0,7390 | **+0,0476** |
+| 3. Spotify + tín hiệu | 145 | 0,5810 | 0,7475 | +0,0704 |
+| 4. Spotify + đồng-nghe | 17 | 0,6199 | 0,7610 | +0,1093 |
+| 5. **cả ba phương thức** | 150 | **0,6696** | **0,7950** | **+0,1590** |
+
+Ba điều đọc ra:
+
+1. **Tín hiệu thô một mình đã hơn 12 mô tả của Spotify** (0,5582 so với 0,5106). Spotify nén 30
+   giây nhạc xuống 12 con số và việc đó làm mất thông tin phân loại được — giờ có số chứng minh.
+2. **Ba phương thức bổ sung cho nhau, không thay nhau.** Thêm tín hiệu vào Spotify được +0,0704;
+   thêm đồng-nghe được +0,1093; có đồng-nghe rồi thêm tín hiệu vẫn được thêm **+0,0497**
+   (0,6199 → 0,6696). Nếu chúng mang cùng thông tin thì bước cuối đã không tăng.
+3. **+31,1% tương đối** so với chỉ dùng mô tả Spotify.
+
+### 31.4 Chú ý khi trích dẫn số
+
+Mẫu ở đây là **2.000 bài**, không phải 12.245 bài của mục 29 và 30. Vì ít dữ liệu huấn luyện hơn
+nên mọi con số thấp hơn: nhánh "chỉ Spotify" ở đây đạt 0,5106 trong khi trên 12.245 bài là 0,5656.
+**Không được so 0,6696 với 0,6518 của mục 30** — khác cỡ mẫu. Phép so hợp lệ duy nhất là giữa năm
+nhánh trong cùng bảng 31.3.
+
+Muốn một con số so trực tiếp được với mục 29–30 thì phải trích đặc trưng cho cả 12.245 bài: thêm
+~4,3 GB tải về và khoảng 65 phút CPU. **Chưa làm.**
+
+### 31.5 Phần "voice" đúng nghĩa vẫn còn thiếu
+
+Đề xuất của thầy nói tới *voice sentiment*. Những gì chạy ở trên lấy **toàn bộ bản phối**, chưa
+tách riêng giọng hát. Bước tiếp theo đúng hướng đó:
+
+1. Tách stem bằng Demucs → được track giọng riêng.
+2. Trích đặc trưng giọng (hoặc chạy mô hình nhận dạng cảm xúc giọng) trên stem đó.
+3. Nối vào nhánh 5 và đo lại.
+
+Chi phí: Demucs mất khoảng 5–10 giây CPU mỗi bài → 2.000 bài mất **3–6 giờ**. Lưu ý trần độ phủ:
+23,6% bài có `instrumentalness` > 0,5, tức gần như không có giọng để tách.
+
+Một hướng rẻ hơn đáng thử trước: dùng mô hình nhúng âm thanh đã huấn luyện sẵn (Wav2Vec2 hoặc MERT
+qua `transformers`) thay cho đặc trưng thủ công — không cần tách stem, và embedding học được
+thường mạnh hơn MFCC.
+
+### 31.6 File
+
+```
+src/mood/audio_features.py      · tests/test_audio_features.py (8 test)
+src/mood/multimodal.py
+data/processed/audio_features_2000.parquet   2.000 × 133 (1,5 MB, không commit — dẫn xuất)
+data/processed/multimodal_compare.csv        bảng 31.3
+data/audio_previews/                          695 MB mp3 (không commit)
+```
+
+```bash
+pip install librosa soundfile
+python -m src.mood.audio_features --n 2000
+python -m src.mood.multimodal --audio data/processed/audio_features_2000.parquet
+```
