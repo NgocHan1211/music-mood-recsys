@@ -228,3 +228,36 @@ và nhãn LLM khớp vị trí âm thanh kém hơn bảng tay (38,3% / 44,8% so 
 - [ ] Mở rộng lên cả 12.245 bài để có số so trực tiếp với mục 29–30 (~4,3 GB, ~65 phút CPU).
 - [ ] Tách stem giọng hát bằng Demucs rồi trích đặc trưng giọng (3–6 giờ CPU; trần độ phủ ~76%).
 - [ ] Thử mô hình nhúng âm thanh sẵn có (Wav2Vec2 / MERT) thay đặc trưng thủ công.
+
+### VI-b3. Embedding âm thanh pre-trained (29/11) — ✅ đã làm
+
+Nhóm quyết 29/11: làm mô hình pre-trained trước, phần lời bài hát để người khác xử lý sau.
+
+- [x] `src/mood/audio_embed.py` — CLAP, AST, Wav2Vec2 qua `transformers`, chạy trên MPS
+- [x] Bỏ MERT-v1-95M: repo đòi `trust_remote_code=True` (thực thi code lạ từ Hub)
+- [x] 2.000 bài × 3 mô hình, 0 file hỏng — clap 167s, ast 607s, wav2vec2 456s
+- [x] So 15 nhánh trên cùng mẫu, cùng `GroupKFold` theo nghệ sĩ → `RESULTS.md` mục 32
+- [x] 10 test (`tests/test_audio_embed.py`)
+
+Kết quả chính: **`ast` 0,6403 so với librosa 0,5582 (+14,7% tương đối)**. Đối chứng `wav2vec2`
+(tiếng nói) **kém hơn** librosa — loại được lời giải thích "nhiều chiều nên tốt hơn".
+Cấu hình sản xuất khuyến nghị: **`ast` + `conghe_*`, 773 cột, macro-F1 0,7065**.
+
+### Việc cần nhóm làm tiếp
+
+- [ ] **Chạy lại A2** với `mood_pred` sinh từ cấu hình sản xuất mới (`ast` + `conghe_*`).
+      Bắt buộc, không phải tuỳ chọn: xem khung cảnh báo ở `RESULTS.md` mục 32.5.
+- [ ] Dựng `mood_pred` sản xuất bằng cấu hình mới và xuất lại `track_mood.parquet`
+      theo đúng hợp đồng `docs/data_contracts.md`.
+- [ ] Mở rộng embedding ra cả 12.245 bài để có số **so trực tiếp được** với mục 29–30
+      (hiện mọi số mục 31–32 nằm trên mẫu 2.000 bài, không so chéo được).
+- [ ] Nếu cần khoảng tin cậy: lặp CV nhiều cách chia hoặc bootstrap theo bài (mục 32.4).
+- [ ] VI-b (lời bài hát): người khác xử lý.
+
+### Gán nhãn — đổi sang 2 người gán + 1 người phán quyết (29/11)
+
+- [x] `score_agreement.py` đỡ cả hai cách; thêm `--xuat-tranh-chap`
+- [x] `annotation/phan_quyet.csv` không chứa nhãn máy, tên đặt ngoài mẫu `nhan_*.csv`
+- [x] Kappa tính trên nhãn gốc trước phán quyết; gọi đúng tên `scott_pi` khi có 2 người
+- [x] 13 test (`tests/test_adjudication.py`)
+- [ ] Hai người gán xong 180 bài → `--xuat-tranh-chap` → người thứ ba phán quyết → chạy chấm
