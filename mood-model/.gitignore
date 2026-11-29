@@ -11,6 +11,8 @@ data/processed/*
 !data/processed/llm_by_popularity.csv
 !data/processed/label_systems_compare.csv
 !data/processed/multimodal_compare.csv
+# M3 embedding pre-trained: artifact cho RESULTS.md mục 32
+!data/processed/audio_embed_compare.csv
 # P1 lan truyền đồng-nghe: artifact cho RESULTS.md mục 30
 !data/processed/propagate_compare.csv
 !data/processed/mood_propagated.csv

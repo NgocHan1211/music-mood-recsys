@@ -1952,3 +1952,119 @@ pip install librosa soundfile
 python -m src.mood.audio_features --n 2000
 python -m src.mood.multimodal --audio data/processed/audio_features_2000.parquet
 ```
+
+---
+
+## 32. M3 — embedding **pre-trained** thay đặc trưng âm thanh thủ công
+
+Tiếp đúng hướng mục 31.5 đã đề xuất. Câu hỏi: **đặc trưng thủ công (MFCC, chroma, contrast) có
+phải cách tốt nhất để đọc tín hiệu âm thanh không**, hay một mô hình đã học từ hàng nghìn giờ
+audio đọc tốt hơn.
+
+### 32.1 Ba mô hình, và vì sao không dùng MERT
+
+| tên | mô hình | huấn luyện trên | chiều |
+|---|---|---|---|
+| `clap` | `laion/clap-htsat-unfused` | tương phản **nhạc** ↔ văn bản | 512 |
+| `ast` | `MIT/ast-finetuned-audioset-10-10-0.4593` | AudioSet (527 lớp âm thanh, nhiều nhạc) | 768 |
+| `wav2vec2` | `facebook/wav2vec2-base` | **tiếng nói** — đối chứng có chủ đích | 768 |
+
+**MERT-v1-95M bị bỏ dù sát bài toán nhất.** Repo của nó trên Hugging Face đòi
+`trust_remote_code=True`, tức tải và **thực thi code lạ** từ Hub trên máy thành viên nhóm. Không
+đổi lấy một con số trong bài tập. Cả ba mô hình trên đều có class gốc trong `transformers`.
+
+`wav2vec2` ở đây **không phải để thắng**: nó là đối chứng để tách hai giả thuyết — "embedding tốt
+hơn vì nhiều chiều hơn" so với "embedding tốt hơn vì được huấn luyện đúng miền". Nếu một mô hình
+tiếng nói 768 chiều cũng thắng thì lời giải thích là số chiều.
+
+Mỗi preview 30 giây cắt **3 cửa sổ 10 giây**, embed từng cửa sổ rồi lấy trung bình — cả ba mô
+hình đều có độ dài đầu vào cố định (~10 giây), nên nếu chỉ lấy 10 giây đầu thì nhánh pre-trained
+chỉ thấy 1/3 lượng thời gian nhánh librosa thấy và chênh lệch đo được sẽ lẫn hiệu ứng độ phủ.
+
+### 32.2 Kết quả
+
+Cùng 2.000 bài, cùng bộ GBM của T3, cùng `GroupKFold` 5 fold theo nghệ sĩ. Mốc đoán nhóm phổ
+biến nhất: **42,4%**.
+
+| nhánh | số cột | macro-F1 | accuracy | so librosa |
+|---|---|---|---|---|
+| 1. librosa thủ công | 133 | 0,5582 | 0,7390 | — |
+| 2. **`ast`** | 768 | **0,6403** | **0,7880** | **+0,0820** |
+| 2. `clap` | 512 | 0,6266 | 0,7780 | +0,0684 |
+| 2. `wav2vec2` | 768 | 0,5300 | 0,7205 | **−0,0283** |
+| 3. librosa + `ast` | 901 | 0,6412 | 0,7915 | +0,0830 |
+| 3. librosa + `clap` | 645 | 0,6296 | 0,7785 | +0,0714 |
+| 3. librosa + `wav2vec2` | 901 | 0,5564 | 0,7425 | −0,0018 |
+| 4. librosa + cả ba embedding | 2.181 | 0,6446 | 0,7885 | +0,0864 |
+| 5. Spotify + librosa + cả ba | 2.193 | 0,6406 | 0,7890 | +0,0824 |
+
+### 32.3 Bốn điều đọc được
+
+**1. Embedding pre-trained thắng đặc trưng thủ công rõ rệt.** `ast` một mình đạt 0,6403 so với
+0,5582 của 133 đặc trưng librosa — hơn **+14,7% tương đối**. Đây là mức cải thiện lớn thứ hai
+module tâm trạng đạt được từ một nguồn đặc trưng mới, sau lan truyền đồng-nghe.
+
+**2. Đối chứng tiếng nói THẤT BẠI, và đó là kết quả có giá trị.** `wav2vec2` cũng 768 chiều,
+cũng pre-trained, nhưng **kém hơn librosa** (0,5300 so với 0,5582). Vậy lời giải thích "nhiều
+chiều nên tốt hơn" bị loại: thứ quyết định là **miền huấn luyện**. Một mô hình học từ tiếng nói
+không biết gì hữu ích về tâm trạng âm nhạc, dù vẫn là mô hình âm thanh.
+
+**3. Đặc trưng thủ công gần như vô dụng khi đã có `ast`.** 0,6403 → 0,6412 khi thêm cả 133 cột
+librosa, tức **+0,0009**. AST đã bao trọn thông tin mà MFCC/chroma/contrast mang lại. Nếu chọn
+một biểu diễn âm thanh duy nhất cho sản xuất thì là `ast`, không cần kéo theo librosa.
+
+**4. Và 12 mô tả Spotify cũng không thêm gì.** 0,6446 → 0,6406 khi thêm chúng vào — nhỏ hơn một
+chút, tức nằm trong mức nhiễu. Mục 31 kết luận tín hiệu âm thanh hơn mô tả Spotify; mục này đẩy
+thêm một bước: khi đã có embedding đúng miền thì **mô tả Spotify không còn đóng góp đo được nào**.
+
+### 32.4 Hạn chế phải nêu trong báo cáo
+
+**Chỉ có một lần chạy CV cho mỗi nhánh, KHÔNG có khoảng tin cậy.** `GroupKFold` không trộn nên
+chạy lại ra đúng số cũ; muốn có độ biến động thật thì phải lặp CV với các cách chia khác nhau
+hoặc bootstrap theo bài. Vì vậy:
+
+- Các chênh lệch **lớn** (+0,082 của `ast`; −0,028 của `wav2vec2`) nhiều khả năng là thật.
+- Các chênh lệch **nhỏ** (+0,0009 của librosa thêm vào `ast`; −0,004 của Spotify) **không kết
+  luận được** — chúng có thể là nhiễu. Khi viết báo cáo, nói "không đo được đóng góp", đừng nói
+  "làm tệ đi".
+
+Hai hạn chế khác giữ nguyên từ mục 31: mẫu **2.000 bài** chứ không phải 12.245, nên **không so
+trực tiếp** với 0,5656 hay 0,6518 của các mục trước; và mẫu chỉ gồm bài có nhãn tag nên kế thừa
+mọi thiên lệch của T2.
+
+### 32.5 Ghép với hành vi đồng-nghe — cấu hình cho sản xuất
+
+Nhóm đã quyết (29/11) đưa lịch sử nghe vào bộ phân loại sản xuất. Bảng dưới cho biết nên ghép
+với biểu diễn âm thanh nào. Cùng 2.000 bài, cùng fold, phiếu đồng-nghe tính **out-of-fold** và
+loại hết bài của nghệ sĩ nằm trong fold kiểm tra.
+
+| nhánh | số cột | macro-F1 | accuracy | so librosa |
+|---|---|---|---|---|
+| 6. Spotify + đồng-nghe | 17 | 0,6199 | 0,7610 | +0,0617 |
+| 8. Spotify + librosa + đồng-nghe *(tốt nhất của mục 31)* | 150 | 0,6696 | 0,7950 | +0,1114 |
+| 7. `wav2vec2` + đồng-nghe | 773 | 0,6430 | 0,7735 | +0,0847 |
+| 7. `clap` + đồng-nghe | 517 | 0,6940 | 0,8070 | +0,1358 |
+| 7. **`ast` + đồng-nghe** | **773** | **0,7065** | **0,8225** | **+0,1483** |
+| 9. TẤT CẢ (Spotify + librosa + cả ba embedding + đồng-nghe) | 2.198 | 0,7158 | 0,8275 | +0,1576 |
+
+**Kiểm chứng:** nhánh 6 ra đúng **0,6199** và nhánh 8 ra đúng **0,6696**, trùng khít hai con số
+mục 31.3 đã báo cáo. Hai nhánh đó đi qua code mới (`audio_embed.py` gọi `colisten_votes`) nhưng
+cho kết quả y hệt đường cũ (`multimodal.py`) — xác nhận không có gì bị đổi khi tách module.
+
+**Khuyến nghị: dùng `ast` + `conghe_*` — 773 cột, macro-F1 0,7065.** So với cấu hình tốt nhất
+của mục 31 (Spotify + librosa + đồng-nghe, 0,6696) thì hơn **+0,0369** trong khi *bỏ được* cả 12
+mô tả Spotify lẫn 133 đặc trưng librosa.
+
+Nhánh 9 nhỉnh hơn (0,7158) nhưng chỉ **+0,0093** với **2.198 cột thay vì 773** — nằm trong vùng
+nhiễu đã nêu ở 32.4, nên **không kết luận được là tốt hơn thật**. Chọn nhánh 7 cho gọn.
+
+> ### ⚠️ Bắt buộc chạy lại A2
+>
+> Quyết định đưa `conghe_*` vào bộ phân loại sản xuất kích hoạt đúng rủi ro vòng lặp đã ghi trong
+> `decisions.md` ngày 28/11. Điểm ghép của A2 là `α·taste(ALS) + (1−α)·mood`. Khi `mood` cũng suy
+> từ nhân tố ALS thì **hai số hạng tương quan**, và kết luận "+24,3% nhờ thêm tâm trạng" (mục 27)
+> một phần trở thành ALS tự chấm chính nó.
+>
+> A2 **chưa** được chạy lại với cấu hình này. Mọi con số A2 hiện có trong báo cáo đang ứng với
+> `mood_pred` suy từ đặc trưng âm thanh, **không** ứng với cấu hình sản xuất mới. Phải chạy lại
+> và **báo cáo cả hai số**, kèm giải thích vì sao chúng khác nhau.
