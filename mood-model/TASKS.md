@@ -303,7 +303,8 @@ Thêm Spotify vào làm **giảm** 0,0018 → đề xuất bỏ hẳn Spotify kh
 - [ ] **Đổi cấu hình chính thức sang `ast` + `conghe_*`?** Kéo theo: dựng lại `track_mood.parquet`
       và `mood_centroids.json` (TV2 phải chạy lại phần gu), **A2 chạy lại lần nữa**, sửa số trong slide.
 - [ ] Xoá `data/audio_previews/` (7,7 GB) sau khi chốt? Giữ nếu còn làm librosa hoặc Demucs.
-- [ ] Xoá 12 lô trung gian `audio_embed_ast_22556.lo*.parquet` (94 MB) — đã ghép xong nên dư.
+- [x] Xoá 12 lô trung gian `audio_embed_ast_22556.lo*.parquet` (94 MB), sau khi đối chiếu từng lô
+      với bản ghép ra lệch 0,00e+00.
 - [ ] Tách vai kép của `mood_pred` trong `evaluate_four_sets` để A2 so được hai cấu hình (xem
       `decisions.md` 30/11 và mục 34.6).
 - [ ] Báo nhóm: `demo/catalogue.js` của Hân **lộ nhãn máy** cho 180 bài gán mù (`mood`, `confidence`).
