@@ -1,9 +1,8 @@
 "use strict";
 
 const el = id => document.getElementById(id);
-const sliders = ["valence", "energy", "taste"].map(el);
-const [valence, energy, taste] = sliders;
-const pad = el("mood-pad");
+const mood = el("mood");
+const taste = el("taste");
 const player = el("audio");
 const accountMenu = el("account-menu");
 const colors = { vui: "#f6c779", buon: "#95a6fd", thu_gian: "#85dec1", nang_dong: "#ffa17d", cang_thang: "#e695c6" };
@@ -55,12 +54,6 @@ function showAuth() {
   el("auth").hidden = false;
 }
 
-function choosePreset(preset) {
-  valence.value = Math.round(preset.v * 100);
-  energy.value = Math.round(preset.e * 100);
-  updateSliders();
-}
-
 function showLibrary(data) {
   session = data;
   const name = data.email.split("@")[0];
@@ -72,17 +65,9 @@ function showLibrary(data) {
   el("library").hidden = false;
   accountMenu.hidden = false;
   el("model-mode").textContent = "Danh mục mẫu DS300 · " + data.model;
-  el("presets").replaceChildren(...data.presets.map(preset => {
-    const button = node("button", "preset", preset.label);
-    button.type = "button";
-    button.onclick = () => choosePreset(preset);
-    return button;
-  }));
+  mood.value = 50;
   taste.value = 50;
   taste.disabled = true;
-  const preset = data.presets.find(item => item.id === "thu_gian");
-  valence.value = Math.round(preset.v * 100);
-  energy.value = Math.round(preset.e * 100);
   syncControls();
   el("search").value = "";
   setTab("discover");
@@ -131,12 +116,20 @@ async function loadList() {
   const controller = new AbortController();
   listRequest = controller;
   const activeTab = tab;
-  const params = new URLSearchParams({
-    v: Number(valence.value) / 100, e: Number(energy.value) / 100, alpha: Number(taste.value) / 100,
-  });
-  const endpoint = activeTab === "recommend" ? "recommend?" + params
-    : activeTab === "collection" ? "collection?" + new URLSearchParams({ [collection.key]: collection.value })
-    : activeTab;
+  let endpoint = activeTab;
+  if (activeTab === "recommend") {
+    const fraction = Number(mood.value) / 100;
+    const sad = session.presets.find(preset => preset.id === "buon");
+    const happy = session.presets.find(preset => preset.id === "vui");
+    const params = new URLSearchParams({
+      v: sad.v + fraction * (happy.v - sad.v),
+      e: sad.e + fraction * (happy.e - sad.e),
+      alpha: Number(taste.value) / 100,
+    });
+    endpoint += "?" + params;
+  } else if (activeTab === "collection") {
+    endpoint += "?" + new URLSearchParams({ [collection.key]: collection.value });
+  }
   try {
     const data = await api(endpoint, undefined, controller.signal);
     if (controller.signal.aborted) return;
@@ -146,7 +139,6 @@ async function loadList() {
     }
     tracks = data.tracks;
     if (activeTab === "recommend") {
-      el("active-mood").textContent = data.target;
       taste.disabled = !data.personalized;
       el("taste-help").textContent = data.personalized
         ? "Điểm gu được tính từ lịch sử nghe của tài khoản."
@@ -162,11 +154,11 @@ async function loadList() {
 }
 
 function syncControls() {
-  el("valence-value").value = valence.value + "%";
-  el("energy-value").value = energy.value + "%";
+  const value = Number(mood.value);
+  const label = value === 50 ? "Chill chill" : value < 50 ? "Tụt mood" : "Vui xỉu";
+  el("active-mood").value = value + " · " + label;
+  mood.setAttribute("aria-valuetext", value + " trên 100, " + label);
   el("taste-value").value = (taste.disabled ? "0" : taste.value) + "% gu";
-  el("mood-point").style.left = valence.value + "%";
-  el("mood-point").style.top = (100 - Number(energy.value)) + "%";
 }
 
 function updateSliders() {
@@ -270,22 +262,8 @@ player.addEventListener("playing", async () => {
   }
 });
 
-for (const slider of sliders) slider.addEventListener("input", updateSliders);
-function movePoint(event) {
-  const rect = pad.getBoundingClientRect();
-  const percent = x => Math.round(100 * Math.max(0, Math.min(1, x)));
-  valence.value = percent((event.clientX - rect.left) / rect.width);
-  energy.value = percent(1 - (event.clientY - rect.top) / rect.height);
-  updateSliders();
-}
-pad.addEventListener("pointerdown", event => {
-  if (event.button !== 0 || !event.isPrimary) return;
-  pad.setPointerCapture(event.pointerId);
-  movePoint(event);
-});
-pad.addEventListener("pointermove", event => {
-  if (pad.hasPointerCapture(event.pointerId)) movePoint(event);
-});
+mood.addEventListener("input", updateSliders);
+taste.addEventListener("input", updateSliders);
 for (const button of document.querySelectorAll("[data-tab]")) {
   button.onclick = () => {
     setTab(button.dataset.tab);
@@ -314,7 +292,7 @@ document.addEventListener("keydown", event => {
 });
 el("mood-cta").onclick = () => {
   setTab("recommend");
-  valence.focus();
+  mood.focus();
 };
 el("search-wrap").onsubmit = event => {
   event.preventDefault();

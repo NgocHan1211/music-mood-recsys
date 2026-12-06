@@ -54,3 +54,6 @@
 #library > .player { grid-column: 1 / -1; margin: 0; }
 @media (max-width: 940px) { #library { grid-template-columns: minmax(0, 1fr); } .rail { position: static; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); } }
 @media (max-width: 425px) { .track { grid-template-columns: 2.7rem minmax(0, 1fr) auto; } }
+
+.mood-scale { display: grid; grid-template-columns: 1fr auto 1fr; gap: .4rem; }
+.mood-scale span:last-child { text-align: right; }

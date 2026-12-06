@@ -82,26 +82,15 @@
       <section class="controls panel" id="mood-controls" aria-labelledby="controls-title">
         <div class="section-heading">
           <h2 id="controls-title">Tâm trạng hiện tại</h2>
-          <output id="active-mood" class="mood-label" aria-live="polite"></output>
-        </div>
-        <div id="mood-pad" class="mood-pad" aria-hidden="true">
-          <span class="pad-label top-left">Căng thẳng</span>
-          <span class="pad-label top-right">Năng động</span>
-          <span class="pad-label bottom-left">Trầm</span>
-          <span class="pad-label bottom-right">Êm dịu</span>
-          <span id="mood-point"></span>
+          <output id="active-mood" class="mood-label" for="mood">50 · Chill chill</output>
         </div>
         <div class="range-field">
-          <label for="valence">Sắc thái <output id="valence-value" for="valence"></output></label>
-          <input id="valence" type="range" min="0" max="100">
-          <div class="range-ends"><span>Trầm</span><span>Tươi sáng</span></div>
+          <input id="mood" type="range" min="0" max="100" step="1" value="50"
+                 aria-labelledby="controls-title" aria-describedby="mood-scale">
+          <div id="mood-scale" class="range-ends mood-scale">
+            <span>0 · Tụt mood</span><span>50 · Chill chill</span><span>100 · Vui xỉu</span>
+          </div>
         </div>
-        <div class="range-field">
-          <label for="energy">Năng lượng <output id="energy-value" for="energy"></output></label>
-          <input id="energy" type="range" min="0" max="100">
-          <div class="range-ends"><span>Nhẹ nhàng</span><span>Mạnh mẽ</span></div>
-        </div>
-        <div id="presets" class="presets" role="group" aria-label="Chọn nhanh tâm trạng"></div>
         <div class="range-field balance">
           <label for="taste">Cân bằng gợi ý <output id="taste-value" for="taste"></output></label>
           <input id="taste" type="range" min="0" max="100" step="1" value="50" disabled aria-describedby="taste-help">
