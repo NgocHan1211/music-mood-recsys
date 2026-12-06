@@ -19,6 +19,10 @@ data/processed/*
 !data/processed/four_sets_summary_n3_official_binary8_conghe.csv
 !data/processed/four_sets_summary_n3_official_binary8_chinhthuc_rerun.csv
 !data/processed/mood_centroids_conghe.json
+# Cấu hình ast sản xuất + A2 lần ba: artifact cho RESULTS.md mục 35
+!data/processed/production_compare_ast.csv
+!data/processed/a2_ast_paired.csv
+!data/processed/mood_centroids_ast.json
 # M3 mở rộng ra cả catalogue: artifact cho RESULTS.md mục 34
 !data/processed/audio_embed_compare_catalogue.csv
 # P1 lan truyền đồng-nghe: artifact cho RESULTS.md mục 30

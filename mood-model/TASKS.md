@@ -300,11 +300,28 @@ Thêm Spotify vào làm **giảm** 0,0018 → đề xuất bỏ hẳn Spotify kh
 
 ### Việc cần nhóm quyết
 
-- [ ] **Đổi cấu hình chính thức sang `ast` + `conghe_*`?** Kéo theo: dựng lại `track_mood.parquet`
-      và `mood_centroids.json` (TV2 phải chạy lại phần gu), **A2 chạy lại lần nữa**, sửa số trong slide.
+- [x] Dựng `track_mood_ast.parquet` + chạy A2 để có số thật trước khi nhóm quyết → mục 35
+- [ ] **Đổi cấu hình chính thức sang `ast` + `conghe_*`?** Khuyến nghị của tôi: **đợi 180 bài
+      người gán**. Macro-F1 hơn 11,5% tương đối nhưng A2 xấu hơn (`hybrid50` set1 −0,0115, CI
+      không chứa 0), và A2 không phân xử được vì `mood_pred` định nghĩa chính bài kiểm tra của
+      nó (mục 35.6). Đổi bây giờ buộc TV2 chạy lại phần gu + A2 lần thứ ba + sửa slide.
 - [ ] Xoá `data/audio_previews/` (7,7 GB) sau khi chốt? Giữ nếu còn làm librosa hoặc Demucs.
 - [x] Xoá 12 lô trung gian `audio_embed_ast_22556.lo*.parquet` (94 MB), sau khi đối chiếu từng lô
       với bản ghép ra lệch 0,00e+00.
 - [ ] Tách vai kép của `mood_pred` trong `evaluate_four_sets` để A2 so được hai cấu hình (xem
       `decisions.md` 30/11 và mục 34.6).
 - [ ] Báo nhóm: `demo/catalogue.js` của Hân **lộ nhãn máy** cho 180 bài gán mù (`mood`, `confidence`).
+
+### Cấu hình `ast` sản xuất + A2 lần ba (6/12) — ✅ đã làm
+
+- [x] `train_production.py --embed`: thay 12 mô tả Spotify bằng embedding AST (mục 34.5)
+- [x] `track_mood_ast.parquet` 22.557 bài + `mood_centroids_ast.json`, **không ghi đè bản chính thức**
+- [x] A2 với `--mood-tag ast`; ghép cặp 3 cấu hình trên 10.641 cặp chung, bootstrap 4.000 lần
+- [x] `RESULTS.md` mục 35, `decisions.md` 5 dòng 6/12
+
+**Kết quả:** bộ phân loại **0,6490 → 0,7237**, nhưng A2 mức tăng nhờ ghép **+21,5% → +19,6%** và
+`hybrid50` set1 **−0,0115** CI [−0,0164, −0,0067]. Hai thước đo ngược chiều vì `mood_pred` định
+nghĩa chính bài kiểm tra của A2 (số cặp 18.001 → 15.800). **Chưa đổi cấu hình chính thức.**
+
+- [ ] `mood_space.py` ghi hình ra đường dẫn cố định `reports/figures/mood_space.png`, không theo
+      `--out` → chạy cấu hình khác là ghi đè hình bản chính thức. Nên cho `--out` quyết cả hình.
