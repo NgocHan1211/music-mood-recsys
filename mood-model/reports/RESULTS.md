@@ -2068,3 +2068,271 @@ nhiễu đã nêu ở 32.4, nên **không kết luận được là tốt hơn t
 > A2 **chưa** được chạy lại với cấu hình này. Mọi con số A2 hiện có trong báo cáo đang ứng với
 > `mood_pred` suy từ đặc trưng âm thanh, **không** ứng với cấu hình sản xuất mới. Phải chạy lại
 > và **báo cáo cả hai số**, kèm giải thích vì sao chúng khác nhau.
+
+---
+
+## 33. A2 chạy lại với bộ phân loại SẢN XUẤT có hành vi đồng-nghe
+
+Nhóm quyết 29/11 đưa lịch sử nghe vào bộ phân loại sản xuất. Việc này kích hoạt đúng rủi ro vòng
+lặp đã ghi trong `decisions.md` 28/11, nên mục 32.5 đặt điều kiện **bắt buộc chạy lại A2**. Đây
+là kết quả.
+
+### 33.1 Bộ phân loại sản xuất
+
+`src/mood/train_production.py`: 12 mô tả Spotify + 5 cột `conghe_*` (phiếu nhãn từ k = 25 láng
+giềng trong không gian nhân tố ALS). Huấn luyện trên 12.245 bài có nhãn tag nằm trong catalogue,
+dự đoán cho cả 22.557 bài.
+
+| cấu hình | số cột | macro-F1 | accuracy |
+|---|---|---|---|
+| 12 mô tả Spotify *(hiện tại)* | 12 | 0,5656 | 0,7069 |
+| **Spotify + đồng-nghe** *(sản xuất mới)* | 17 | **0,6518** | **0,7764** |
+
+Hai con số này **trùng khít** mục 30, xác nhận đường code sản xuất cho cùng kết quả như thí nghiệm
+P1 — nên mọi chênh lệch A2 phía dưới không phải do pipeline bị xê dịch.
+
+**Phiếu lúc huấn luyện và lúc dự đoán phải tính khác nhau**, và đây là chỗ sai âm thầm nếu lẫn:
+
+- *huấn luyện* — bài có nhãn tự nằm trong pool bỏ phiếu, nên phiếu tính **out-of-fold theo nghệ
+  sĩ**. Không chỉ để tránh rò rỉ khi đo: nếu để bài tự bỏ phiếu cho chính nó (cosine = 1) thì mô
+  hình học "tin phiếu vô điều kiện", rồi lúc dự đoán bài chưa có nhãn lại không có phiếu tự thân
+  → phân bố đặc trưng lệch hẳn giữa lúc học và lúc dùng.
+- *dự đoán* — bài chưa có nhãn không nằm trong pool nên không phải loại gì; bài đã có nhãn thì
+  loại chính nó (leave-self-out).
+
+### 33.2 Kết quả A2 — NDCG@3, set1
+
+Cùng ALS chính thức (`binary`/8 vòng), cùng bộ chia, cùng `--n-users 60000`. Dòng "chính thức" là
+**chạy lại trong cùng môi trường**, không phải trích số cũ.
+
+| hồ sơ tâm trạng | n_cases | chỉ gu | ghép 0,5 | mức tăng | phân biệt tâm trạng |
+|---|---|---|---|---|---|
+| chính thức *(đặc trưng âm thanh)* | 18.001 | 0,4922 | 0,6120 | **+24,3%** | +0,3605 |
+| **sản xuất mới** *(+ đồng-nghe)* | 16.336 | 0,4977 | 0,6045 | **+21,5%** | +0,3491 |
+
+Dòng "chính thức" tái lập **đúng từng chữ số** bảng mục 27.2 (0,4922 / 0,6120 / +24,3% / +0,3605).
+
+Thứ hạng trọng số ghép **không đổi**: 0,3 → 0,5424; **0,5 → 0,6045**; 0,7 → 0,5677. Kết luận thiết
+kế `taste_weight = 0,5` vẫn đứng.
+
+### 33.3 So cặp — con số nào kết luận được
+
+Hai lần chạy **không cùng tập cặp đánh giá** (18.001 so với 16.336; chỉ 12.799 trùng nhau), nên
+bảng trên trộn hai hiệu ứng. Bảng dưới chỉ lấy 12.799 cặp chung, CI 95% bootstrap ghép cặp,
+4.000 lần lấy lại.
+
+| chỉ số | chính thức | mới | hiệu | CI 95% | kết luận được? |
+|---|---|---|---|---|---|
+| taste, set1 | 0,4951 | 0,4982 | +0,0031 | [−0,0005, +0,0066] | không |
+| taste, set2 | 0,4662 | 0,4628 | −0,0034 | [−0,0072, +0,0002] | không |
+| mood, set3 | 0,4055 | 0,4020 | −0,0035 | [−0,0091, +0,0019] | không |
+| hybrid30, set1 | 0,5582 | 0,5542 | −0,0040 | [−0,0087, +0,0011] | không |
+| **hybrid50, set1** | 0,6163 | 0,6121 | −0,0041 | [−0,0085, +0,0000] | **không** |
+| hybrid70, set1 | 0,5705 | 0,5713 | +0,0008 | [−0,0031, +0,0047] | không |
+| phân biệt tâm trạng của taste | 0,0289 | 0,0354 | +0,0065 | [−0,0005, +0,0136] | không |
+| **phân biệt tâm trạng của hybrid50** | 0,3710 | 0,3608 | **−0,0103** | [−0,0177, −0,0032] | **có** |
+
+Mức tăng nhờ ghép, trên phần giao: **+24,5% → +22,9%**.
+
+### 33.4 Đọc ra
+
+**1. Kết luận A2 KHÔNG đổ.** Ghép tâm trạng vẫn hơn chỉ-gu rất xa (+22,9% trên phần giao), và
+`taste_weight = 0,5` vẫn là tốt nhất. Đổi nguồn nhãn tâm trạng sang bộ phân loại có đồng-nghe
+**không phá luận điểm trung tâm của đồ án**.
+
+**2. Mức tăng thấp hơn, nhưng phần giảm KHÔNG kết luận được.** `hybrid50` ở set1 giảm 0,0041 với
+CI [−0,0085, +0,0000] — chạm 0, nên đúng cách nói là *"không đo được chênh lệch"*, không phải
+*"tệ hơn"*. Con số công bố nên là **+21,5%** (lần chạy đầy đủ mới) cạnh **+24,3%** (chính thức),
+kèm giải thích hai lần chạy khác tập cặp.
+
+**3. Lo ngại vòng lặp: KHÔNG chứng minh được ở cỡ mẫu này.** Giả thuyết là nhãn tâm trạng suy từ
+ALS sẽ làm mô hình gu trông "ít mù tâm trạng" hơn một cách giả tạo. Mức phân biệt của `taste`
+đúng là tăng 0,0289 → 0,0354, **đúng chiều** giả thuyết, nhưng CI [−0,0005, +0,0136] **chứa 0**.
+Vậy: chiều của bằng chứng phù hợp với lo ngại, nhưng **chưa đủ để khẳng định**. Báo cáo phải nói
+đúng mức đó, không được viết thành "đã xác nhận vòng lặp" mà cũng không được bỏ qua.
+
+**4. Thứ duy nhất kết luận được là mức phân biệt tâm trạng của bản ghép giảm 0,0103.** Nhỏ, và
+không đổi bất cứ quyết định thiết kế nào.
+
+### 33.5 Hạn chế phương pháp của A2 — phát hiện khi làm mục này
+
+**A2 không thể so chéo hai cấu hình tâm trạng một cách công bằng, do thiết kế.** `mood_pred` vừa
+là thứ *được đánh giá* vừa là thứ *định nghĩa bài kiểm tra*: `build_candidates` dùng `mood_pred`
+để quyết bài bị che nào tính là "đúng tâm trạng". Đổi `mood_pred` là đổi cả đáp án, không chỉ đổi
+bộ xếp hạng.
+
+Bằng chứng: số cặp đánh giá được tụt 18.001 → 16.336, và phân bố nhóm của các cặp lệch đi
+(`vui` 8,4% → 5,5%, `thu_gian` 42,5% → 46,4%). Ngay cả khi ghép cặp theo (user, nhóm), các bài
+bên trong từng tập vẫn khác nhau — nên bảng 33.3 kiểm soát được *cặp nào* vào đánh giá nhưng
+**không** kiểm soát được *bài nào* trong mỗi tập.
+
+Hệ quả: **A2 ở dạng hiện tại không đo được "bộ phân loại tâm trạng tốt hơn có giúp gợi ý tốt hơn
+không".** Muốn đo được phải cố định đáp án bằng **một** nguồn nhãn độc lập — đúng vai của 180 bài
+do người gán — rồi chỉ thay điểm tâm trạng mà bộ xếp hạng dùng. Việc này cần sửa
+`evaluate_four_sets` tách hai vai trò, **chưa làm**.
+
+### 33.6 Lỗi đã mắc và đã sửa
+
+Lần chạy đầu của mục này **sai**: `--track-mood` chỉ truyền cho `api.load_mood_profiles`, nhưng
+`api.mood_scores` và `api.user_mood_target` đọc qua cache nội bộ `_profile_arrays` vốn gọi
+`load_mood_profiles()` **không tham số**. Kết quả: tập ứng viên dựng theo nhãn mới mà xếp hạng
+bằng điểm nhãn cũ — ghép 0,5 ra 0,5926 thay vì 0,6045, tức **lỗi này một mình làm mất 0,0119**.
+Không có thông báo lỗi nào; chỉ lộ ra khi đọc code.
+
+Thêm một ràng buộc cùng loại: `mood_centroids.json` **học từ `mood_pred`** và `slider_to_mood`
+dùng nó, nên đổi hồ sơ mà giữ tâm nhóm cũ cũng là lệch cấu hình.
+
+Đã sửa bằng `api.use_profiles(profiles, centroids)` — **một chỗ duy nhất** chọn hồ sơ, xoá cả ba
+cache cùng lúc. `evaluate_four_sets` giờ in ra file đang dùng và cảnh báo nếu nhận nhãn mới mà
+thiếu tâm nhóm. 4 test chặn lỗi quay lại (`tests/test_use_profiles.py`).
+
+### 33.7 File
+
+```
+src/mood/train_production.py                    · bộ phân loại sản xuất
+tests/test_use_profiles.py                      · 4 test chặn lỗi lẫn cấu hình
+data/processed/track_mood_conghe.parquet        · hồ sơ tâm trạng mới (không commit)
+data/processed/mood_centroids_conghe.json       · tâm nhóm khớp
+data/processed/production_compare_conghe.csv    · bảng 33.1
+data/processed/four_sets_summary_n3_official_binary8_conghe.csv          · bảng 33.2 dòng mới
+data/processed/four_sets_summary_n3_official_binary8_chinhthuc_rerun.csv · bảng 33.2 dòng đối chứng
+data/processed/a2_conghe_paired.csv             · bảng 33.3
+```
+
+`track_mood.parquet`, `mood_centroids.json` và mọi artifact A2 đã công bố **không bị ghi đè**.
+
+```bash
+python -m src.mood.train_production --tag conghe
+python -m src.mood.mood_space --track-mood data/processed/track_mood_conghe.parquet \
+    --out data/processed/mood_centroids_conghe.json
+python -m src.mood.evaluate_four_sets --split official --n-per-set 3 --n-users 60000 \
+    --als-weighting binary --als-iterations 8 \
+    --track-mood data/processed/track_mood_conghe.parquet \
+    --centroids data/processed/mood_centroids_conghe.json --mood-tag conghe
+# đối chứng cùng môi trường
+python -m src.mood.evaluate_four_sets --split official --n-per-set 3 --n-users 60000 \
+    --als-weighting binary --als-iterations 8 --mood-tag chinhthuc_rerun
+```
+
+---
+
+## 34. Mở rộng âm thanh ra **cả catalogue** — phần hơn của AST giữ được
+
+Mọi con số mục 31–32 đứng trên mẫu **2.000 bài**, nên không so trực tiếp được với mục 29–30 và
+không trả lời được câu hỏi quan trọng nhất: phần hơn của embedding pre-trained là thật, hay chỉ
+là hiệu ứng mẫu nhỏ? Mục này mở rộng ra cả catalogue để trả lời.
+
+### 34.1 Tải preview cho cả catalogue
+
+`src/mood/audio_features.py` thêm `catalogue_tracks()`: lấy **mọi** bài trong catalogue chính thức
+có link nghe, **không đòi có nhãn tag**. Khác với `sample_tracks()` ở đúng điểm đó, và lý do là
+bắt buộc: bộ phân loại sản xuất phải dự đoán cho cả 22.557 bài, nên đặc trưng nó dùng cũng phải
+phủ cả 22.557 bài, kể cả bài không có nhãn.
+
+| | |
+|---|---|
+| catalogue có `spotify_preview_url` | **22.557 / 22.557 (100%)** |
+| tải thành công | **22.556** |
+| thất bại | **1** — `TRYWBZN128F931E5DC` "Voodoo Ray" (A Guy Called Gerald) |
+| file hỏng (< 10 KB hoặc không giải mã được) | **0** |
+| dung lượng | **7,7 GB** (trung bình 355 KB/bài) |
+
+Bài thất bại trả **HTTP 404**, thử lại 3 lần đều vậy — Spotify đã rút file, không phải lỗi mạng.
+Tỉ lệ 1/22.557 = 0,004%. Ghi lại vì nó có ích: bộ phân loại sản xuất cần đường rẽ cho bài không
+có âm thanh, và giờ có đúng một bài thật để kiểm chứng đường rẽ đó.
+
+Thêm cờ `--chi-tai`: chỉ tải mp3, không trích librosa. Cấu hình sản xuất khuyến nghị không dùng
+librosa, nên trích nó cho 22.556 bài là ~2 giờ CPU không đổi lấy kết quả nào.
+
+### 34.2 Embedding AST cho 22.556 bài
+
+| | |
+|---|---|
+| kết quả | **22.556 bài × 768 chiều**, 98 MB |
+| bài hỏng | **0** |
+| thời gian | **~58 phút** trên MPS (12 lô × ~570 giây) |
+| NaN / Inf | **0 / 0** |
+
+`--shard 2000` cắt lô và ghi đĩa từng lô. Chặng này gom hết trong RAM rồi mới ghi, nên không có
+điểm lưu thì một lần hỏng ở phút 100 là mất sạch 100 phút; có lô thì chạy lại chỉ mất tối đa ~10
+phút, và lô đã có file thì bỏ qua.
+
+**Kiểm tra then chốt:** 2.000 bài trùng với lần chạy 29/11 (mục 32) cho sai lệch tuyệt đối lớn
+nhất **0,00e+00** — bit giống bit. Đường cắt lô tính ra đúng y hệt đường một-lần, không trôi số
+vì gộp lô khác nhau.
+
+### 34.3 So cấu hình trên 12.244 bài có nhãn
+
+Cùng giao thức mục 31–32: `GroupKFold` 5 fold theo `artist`, `random_state = 42`, phiếu đồng-nghe
+tính out-of-fold. Tập đánh giá là 12.245 bài có nhãn tag trừ 1 bài 404 = **12.244 bài**, gấp 6,1
+lần mẫu cũ. Mốc đoán nhóm phổ biến nhất: 40,9%.
+
+| nhánh | cột | macro-F1 | accuracy | so mốc Spotify |
+|---|---|---|---|---|
+| 1. chỉ Spotify (12 mô tả) | 12 | 0,5634 | 0,7052 | — |
+| 2. `ast` pre-trained | 768 | 0,6793 | 0,8028 | +0,1159 |
+| 3. Spotify + `ast` | 780 | 0,6808 | 0,8052 | +0,1174 |
+| 6. Spotify + đồng-nghe *(chính thức nay)* | 17 | 0,6468 | 0,7729 | +0,0834 |
+| **7. `ast` + đồng-nghe** *(ứng viên)* | 773 | **0,7273** | **0,8315** | **+0,1639** |
+| 8. Spotify + `ast` + đồng-nghe | 785 | 0,7255 | 0,8320 | +0,1621 |
+
+Số nhánh giữ nguyên cách đánh của mục 32 để đối chiếu được; nhánh 4, 5, 9 cần librosa nên không
+có ở đây.
+
+### 34.4 Phần hơn của AST **không** phải hiệu ứng mẫu nhỏ
+
+| | mẫu 2.000 bài (mục 32) | 12.244 bài (mục 34) |
+|---|---|---|
+| Spotify + đồng-nghe | 0,6199 | 0,6468 |
+| `ast` + đồng-nghe | 0,7065 | 0,7273 |
+| **khoảng cách** | **0,0866** | **0,0805** |
+
+Khoảng cách co lại 0,0061 khi tập đánh giá to lên 6,1 lần — không đáng kể. Đây là câu trả lời cho
+lo ngại ở mục 32.4. Trên tập đầy đủ, `ast` + đồng-nghe hơn cấu hình chính thức hiện tại **+12,4%
+tương đối**.
+
+### 34.5 Spotify không còn đóng góp gì khi đã có AST
+
+Thêm 12 mô tả Spotify vào `ast` + đồng-nghe làm macro-F1 **giảm** 0,7273 → 0,7255. Chênh 0,0018,
+nhỏ hơn nhiễu fold, nên **không** đọc được thành "Spotify làm hại". Đọc được thành: 12 mô tả mức
+cao của Spotify không mang thêm thông tin nào mà tín hiệu âm thanh thật chưa có.
+
+Hệ quả cho thiết kế: cấu hình sản xuất nên là **`ast` + `conghe_*`, 773 cột, bỏ hẳn Spotify** —
+ít cột hơn, và bỏ được một nguồn dữ liệu ngoài mà ta không kiểm soát (`danceability`, `valence`…
+là số Spotify tính sẵn, đã có lần bị rút API công khai).
+
+### 34.6 Hạn chế
+
+- **Không có khoảng tin cậy.** Một lần chia 5 fold. Khoảng cách 0,0805 lớn gấp nhiều lần nhiễu
+  fold thường thấy nên hướng của nó đáng tin, nhưng chữ số thứ ba thì chưa. Muốn có khoảng tin
+  cậy phải lặp CV nhiều cách chia (~1 giờ).
+- **Chưa dựng `mood_pred` sản xuất bằng cấu hình này.** Bảng trên là macro-F1 nội bộ của bộ phân
+  loại, chưa phải số A2. Đổi cấu hình chính thức thì **A2 phải chạy lại lần nữa** (cùng lý do như
+  mục 32.5), và TV2 phải chạy lại phần gu vì `track_mood.parquet` đổi.
+- **Chưa so với librosa trên tập này.** Nhánh 1, 3, 4, 5, 9 của mục 32 cần librosa cho 22.556 bài
+  (~2 giờ CPU). Mục 32 đã cho thấy `ast` > librosa trên mẫu 2.000 bài (0,6403 so với 0,5582).
+- **1 bài không có âm thanh** (404). Mọi cấu hình có embedding sẽ thiếu bài này.
+
+### 34.7 File và cách chạy lại
+
+```
+data/processed/audio_catalogue_22557.parquet       · danh sách track_id đã có mp3 (không commit)
+data/processed/audio_embed_ast_22556.parquet       · embedding AST, 98 MB (không commit)
+data/processed/audio_embed_ast_22556.lo*.parquet   · 12 lô trung gian, xoá được sau khi ghép
+data/processed/audio_embed_compare_catalogue.csv   · bảng 34.3
+```
+
+```bash
+# 1. tải preview cho cả catalogue (~7,7 GB; chạy lại chỉ tải phần thiếu)
+python -m src.mood.audio_features --catalogue --chi-tai --download-workers 16 \
+    --out data/processed/audio_catalogue_22557.parquet
+
+# 2. embedding AST, cắt lô 2.000 bài (~58 phút MPS)
+python -m src.mood.audio_embed --stage embed --model ast --n 22556 \
+    --audio data/processed/audio_catalogue_22557.parquet --shard 2000
+
+# 3. so cấu hình trên 12.244 bài có nhãn (~10 phút)
+python -m src.mood.audio_embed --stage compare --model ast --n 22556 \
+    --audio data/processed/audio_catalogue_22557.parquet --dong-nghe --bo-librosa \
+    --out data/processed/audio_embed_compare_catalogue.csv
+```

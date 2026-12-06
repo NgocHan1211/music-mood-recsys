@@ -125,6 +125,22 @@ def sample_tracks(n: int, seed: int = SEED) -> pd.DataFrame:
     return d
 
 
+def catalogue_tracks() -> pd.DataFrame:
+    """MỌI bài trong catalogue chính thức có link nghe — KHÔNG đòi có nhãn tag.
+
+    Khác `sample_tracks`: bộ phân loại sản xuất phải dự đoán cho cả catalogue, nên
+    đặc trưng âm thanh cũng phải phủ cả catalogue, kể cả bài không có nhãn tag.
+    """
+    from .io import RAW_DIR
+    from .splits import load_part
+    mi = pd.read_csv(RAW_DIR / "Music_Info.csv")
+    mi.columns = [c.lstrip("\ufeff") for c in mi.columns]
+    cat = load_part("train")["track_id"].unique()
+    d = (pd.DataFrame({"track_id": cat})
+         .merge(mi[["track_id", "name", "artist", "spotify_preview_url"]], on="track_id"))
+    return d[d["spotify_preview_url"].notna()].reset_index(drop=True)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="M1 — trích đặc trưng từ tín hiệu âm thanh thật của preview 30 giây.")
@@ -132,13 +148,20 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--download-workers", type=int, default=16)
     parser.add_argument("--skip-download", action="store_true")
+    parser.add_argument("--catalogue", action="store_true",
+                        help="lấy cả catalogue thay vì mẫu bài có nhãn (cho bản sản xuất)")
+    parser.add_argument("--chi-tai", action="store_true",
+                        help="chỉ tải mp3, không trích librosa (khi chỉ cần embedding)")
     parser.add_argument("--out", type=Path, default=None)
     args = parser.parse_args()
 
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
-    d = sample_tracks(args.n)
+    d = catalogue_tracks() if args.catalogue else sample_tracks(args.n)
     out = args.out or PROCESSED_DIR / f"audio_features_{len(d)}.parquet"
-    print(f"Mẫu: {len(d):,} bài đã có nhãn tag, trong catalogue, có link nghe")
+    if args.catalogue:
+        print(f"Catalogue: {len(d):,} bài có link nghe (không đòi nhãn tag)")
+    else:
+        print(f"Mẫu: {len(d):,} bài đã có nhãn tag, trong catalogue, có link nghe")
 
     if not args.skip_download:
         jobs = list(zip(d["track_id"], d["spotify_preview_url"]))
@@ -151,6 +174,11 @@ def main() -> None:
         print(f"Tải xong: {ok}/{len(jobs)} bài\n")
 
     have = [t for t in d["track_id"] if (AUDIO_DIR / f"{t}.mp3").exists()]
+    if args.chi_tai:
+        PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+        pd.DataFrame({"track_id": have}).to_parquet(out, index=False)
+        print(f"Chỉ tải: {len(have):,} bài có mp3 -> {out}")
+        return
     print(f"Trích đặc trưng cho {len(have):,} bài ({args.workers} tiến trình)...")
     rows, fails = [], 0
     with ProcessPoolExecutor(max_workers=args.workers) as pool:

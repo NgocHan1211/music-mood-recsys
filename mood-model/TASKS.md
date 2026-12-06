@@ -225,7 +225,8 @@ và nhãn LLM khớp vị trí âm thanh kém hơn bảng tay (38,3% / 44,8% so 
 **Kết quả:** chỉ Spotify 0,5106 · chỉ tín hiệu **0,5582** · + tín hiệu 0,5810 · + đồng-nghe 0,6199 ·
 **cả ba 0,6696** (+31,1%). Tín hiệu thô một mình đã hơn 12 mô tả của Spotify.
 
-- [ ] Mở rộng lên cả 12.245 bài để có số so trực tiếp với mục 29–30 (~4,3 GB, ~65 phút CPU).
+- [x] Tải audio cho cả catalogue (22.556 bài, 7,7 GB) → mục 34. **librosa vẫn chưa trích** cho
+      tập này (~2 giờ CPU): nhánh 1, 3, 4, 5, 9 của mục 32 không có số trên 12.244 bài.
 - [ ] Tách stem giọng hát bằng Demucs rồi trích đặc trưng giọng (3–6 giờ CPU; trần độ phủ ~76%).
 - [ ] Thử mô hình nhúng âm thanh sẵn có (Wav2Vec2 / MERT) thay đặc trưng thủ công.
 
@@ -249,9 +250,9 @@ Cấu hình sản xuất khuyến nghị: **`ast` + `conghe_*`, 773 cột, macro
       Bắt buộc, không phải tuỳ chọn: xem khung cảnh báo ở `RESULTS.md` mục 32.5.
 - [ ] Dựng `mood_pred` sản xuất bằng cấu hình mới và xuất lại `track_mood.parquet`
       theo đúng hợp đồng `docs/data_contracts.md`.
-- [ ] Mở rộng embedding ra cả 12.245 bài để có số **so trực tiếp được** với mục 29–30
-      (hiện mọi số mục 31–32 nằm trên mẫu 2.000 bài, không so chéo được).
-- [ ] Nếu cần khoảng tin cậy: lặp CV nhiều cách chia hoặc bootstrap theo bài (mục 32.4).
+- [x] Mở rộng embedding ra cả catalogue để có số **so trực tiếp được** với mục 29–30
+      → mục 34: 22.556 bài, khoảng cách giữ được (0,0866 → 0,0805).
+- [ ] Nếu cần khoảng tin cậy: lặp CV nhiều cách chia hoặc bootstrap theo bài (mục 32.4, 34.6).
 - [ ] VI-b (lời bài hát): người khác xử lý.
 
 ### Gán nhãn — đổi sang 2 người gán + 1 người phán quyết (29/11)
@@ -261,3 +262,48 @@ Cấu hình sản xuất khuyến nghị: **`ast` + `conghe_*`, 773 cột, macro
 - [x] Kappa tính trên nhãn gốc trước phán quyết; gọi đúng tên `scott_pi` khi có 2 người
 - [x] 13 test (`tests/test_adjudication.py`)
 - [ ] Hai người gán xong 180 bài → `--xuat-tranh-chap` → người thứ ba phán quyết → chạy chấm
+
+### A2 chạy lại với bộ phân loại sản xuất (30/11) — ✅ đã làm
+
+- [x] `src/mood/train_production.py` — Spotify + `conghe_*`, phiếu OOF khi học / leave-self-out khi dự đoán
+- [x] Sinh `track_mood_conghe.parquet` + `mood_centroids_conghe.json` (không ghi đè bản chính thức)
+- [x] A2 hai lần: cấu hình mới **và** đối chứng cùng môi trường
+- [x] So cặp trên 12.799 cặp chung, bootstrap ghép cặp 4.000 lần
+- [x] Sửa lỗi lẫn cấu hình: `api.use_profiles()` + 4 test (`tests/test_use_profiles.py`)
+- [x] `RESULTS.md` mục 33, `decisions.md` 5 dòng
+
+Kết quả: mức tăng nhờ ghép **+24,3% → +21,5%**; `taste_weight = 0,5` **không đổi**; lo ngại vòng
+lặp **không chứng minh được** (CI chứa 0). Đối chứng tái lập đúng từng chữ số mục 27.2.
+
+### Việc còn mở sau A2
+
+- [ ] **Tách hai vai của `mood_pred` trong `evaluate_four_sets`** — hiện nó vừa bị đánh giá vừa
+      định nghĩa bài kiểm tra, nên A2 không so chéo được hai cấu hình tâm trạng (mục 33.5).
+      Cần cố định đáp án bằng 180 bài người gán, rồi chỉ thay điểm xếp hạng.
+- [ ] Nhóm quyết: có mở rộng AST ra cả 22.557 bài catalogue không (~7,1 GB + ~1,9 giờ GPU)
+      để đưa cấu hình `ast` + `conghe_*` vào sản xuất.
+- [ ] Nếu chốt dùng cấu hình mới làm chính thức: ghi đè `track_mood.parquet` và
+      `mood_centroids.json`, thông báo TV2, và cập nhật số A2 trong slide.
+
+### M3 mở rộng ra cả catalogue (6/12) — ✅ đã làm
+
+- [x] `catalogue_tracks()` + cờ `--catalogue`, `--chi-tai`: tải **22.556/22.557** preview, 7,7 GB, 0 hỏng
+- [x] Cờ `--shard`: embed AST **22.556 × 768**, 98 MB, ~58 phút MPS, 12 lô có điểm lưu
+- [x] Đối chiếu 2.000 bài trùng lần chạy 29/11 → sai lệch **0,00e+00**
+- [x] Cờ `--bo-librosa`: so 6 nhánh trên **12.244 bài** → `RESULTS.md` mục 34
+- [x] Sửa 2 lỗi `out.relative_to(MOOD_ROOT)` vỡ khi `--out` là đường dẫn tương đối
+- [x] Sửa tên cột `chenh_so_librosa` → `chenh_so_moc` khi mốc là Spotify
+
+**Kết quả:** `ast` + đồng-nghe **0,7273** so với cấu hình chính thức 0,6468 (**+12,4%** tương đối).
+Khoảng cách giữ được khi tập đánh giá to lên 6,1 lần → **không phải hiệu ứng mẫu nhỏ**.
+Thêm Spotify vào làm **giảm** 0,0018 → đề xuất bỏ hẳn Spotify khỏi cấu hình sản xuất.
+
+### Việc cần nhóm quyết
+
+- [ ] **Đổi cấu hình chính thức sang `ast` + `conghe_*`?** Kéo theo: dựng lại `track_mood.parquet`
+      và `mood_centroids.json` (TV2 phải chạy lại phần gu), **A2 chạy lại lần nữa**, sửa số trong slide.
+- [ ] Xoá `data/audio_previews/` (7,7 GB) sau khi chốt? Giữ nếu còn làm librosa hoặc Demucs.
+- [ ] Xoá 12 lô trung gian `audio_embed_ast_22556.lo*.parquet` (94 MB) — đã ghép xong nên dư.
+- [ ] Tách vai kép của `mood_pred` trong `evaluate_four_sets` để A2 so được hai cấu hình (xem
+      `decisions.md` 30/11 và mục 34.6).
+- [ ] Báo nhóm: `demo/catalogue.js` của Hân **lộ nhãn máy** cho 180 bài gán mù (`mood`, `confidence`).

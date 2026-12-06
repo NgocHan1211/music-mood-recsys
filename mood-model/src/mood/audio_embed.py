@@ -171,22 +171,50 @@ def emb_path(name: str, n: int) -> Path:
     return PROCESSED_DIR / f"audio_embed_{name}_{n}.parquet"
 
 
-def stage_embed(names: list[str], n: int, audio: Path, limit: int = 0) -> None:
+def shard_path(name: str, n: int, i: int) -> Path:
+    return PROCESSED_DIR / f"audio_embed_{name}_{n}.lo{i:03d}.parquet"
+
+
+def stage_embed(names: list[str], n: int, audio: Path, limit: int = 0,
+                shard: int = 0) -> None:
     tids = pd.read_parquet(audio)["track_id"].tolist()
     if limit:
         tids = tids[:limit]
     print(f"{len(tids):,} bài lấy từ {audio.name}\n")
     for name in names:
         print(f"[{name}]")
-        df = embed_model(name, tids)
         p = emb_path(name, n)
+        if shard:
+            # Cắt lô và ghi từng lô: chạy cả catalogue mất hàng giờ, không có điểm
+            # lưu thì một lần hỏng là mất sạch. Lô đã có file thì bỏ qua.
+            lots = [tids[i:i + shard] for i in range(0, len(tids), shard)]
+            parts = []
+            for i, lot in enumerate(lots):
+                sp = shard_path(name, n, i)
+                if sp.exists():
+                    print(f"  lô {i + 1}/{len(lots)}: đã có, bỏ qua")
+                    parts.append(pd.read_parquet(sp))
+                    continue
+                print(f"  lô {i + 1}/{len(lots)} ({len(lot)} bài)")
+                d = embed_model(name, lot)
+                d.to_parquet(sp, index=False)
+                parts.append(d)
+            df = pd.concat(parts, ignore_index=True)
+        else:
+            df = embed_model(name, tids)
         df.to_parquet(p, index=False)
-        print(f"  -> {p.relative_to(MOOD_ROOT)}\n")
+        print(f"  -> {p.relative_to(MOOD_ROOT)}  ({len(df):,} bài)\n")
 
 
 def stage_compare(names: list[str], n: int, audio: Path, out: Path,
-                  with_colisten: bool = False, k: int = 25) -> None:
-    """So librosa thủ công với embedding pre-trained trên CÙNG tập bài, cùng fold."""
+                  with_colisten: bool = False, k: int = 25,
+                  bo_librosa: bool = False) -> None:
+    """So librosa thủ công với embedding pre-trained trên CÙNG tập bài, cùng fold.
+
+    `bo_librosa=True`: bỏ nhánh librosa, mốc so là 12 đặc trưng Spotify. Dùng khi chạy
+    cả catalogue — cấu hình sản xuất `ast` + `conghe_*` không cần librosa, mà trích
+    librosa cho 22.556 bài tốn ~2 giờ CPU không đổi lấy kết quả nào.
+    """
     from .config import load_config
     from .features import training_set
     from .io import load_tracks
@@ -223,22 +251,29 @@ def stage_compare(names: list[str], n: int, audio: Path, out: Path,
         assert len(o) == len(key) and not o.isna().any().any()
         return o.reset_index(drop=True)
 
-    X_hand = align(hand)
+    X_hand = None if bo_librosa else align(hand)
     X_emb = {nm: align(e) for nm, e in embs.items()}
 
     maj = y.value_counts(normalize=True).max()
     print(f"Tập chung cho mọi nhánh: {len(X_sp):,} bài | {n_splits} fold theo nghệ sĩ")
     print(f"mốc đoán nhóm phổ biến nhất {100*maj:.1f}%\n")
 
-    arms = [("1. librosa thủ công", X_hand)]
-    for nm in names:
-        arms.append((f"2. {nm} pre-trained", X_emb[nm]))
-    for nm in names:
-        arms.append((f"3. librosa + {nm}", pd.concat([X_hand, X_emb[nm]], axis=1)))
-    arms.append(("4. librosa + mọi embedding",
-                 pd.concat([X_hand] + [X_emb[nm] for nm in names], axis=1)))
-    arms.append(("5. Spotify + librosa + mọi embedding",
-                 pd.concat([X_sp, X_hand] + [X_emb[nm] for nm in names], axis=1)))
+    if bo_librosa:
+        arms = [("1. chỉ Spotify (12 mô tả)", X_sp)]
+        for nm in names:
+            arms.append((f"2. {nm} pre-trained", X_emb[nm]))
+        for nm in names:
+            arms.append((f"3. Spotify + {nm}", pd.concat([X_sp, X_emb[nm]], axis=1)))
+    else:
+        arms = [("1. librosa thủ công", X_hand)]
+        for nm in names:
+            arms.append((f"2. {nm} pre-trained", X_emb[nm]))
+        for nm in names:
+            arms.append((f"3. librosa + {nm}", pd.concat([X_hand, X_emb[nm]], axis=1)))
+        arms.append(("4. librosa + mọi embedding",
+                     pd.concat([X_hand] + [X_emb[nm] for nm in names], axis=1)))
+        arms.append(("5. Spotify + librosa + mọi embedding",
+                     pd.concat([X_sp, X_hand] + [X_emb[nm] for nm in names], axis=1)))
 
     if with_colisten:
         # Ghép với hành vi đồng-nghe: đây là con số cho quyết định đưa lịch sử nghe
@@ -248,10 +283,14 @@ def stage_compare(names: list[str], n: int, audio: Path, out: Path,
         arms.append(("6. Spotify + đồng-nghe", pd.concat([X_sp, V], axis=1)))
         for nm in names:
             arms.append((f"7. {nm} + đồng-nghe", pd.concat([X_emb[nm], V], axis=1)))
-        arms.append(("8. Spotify + librosa + đồng-nghe",
-                     pd.concat([X_sp, X_hand, V], axis=1)))
-        arms.append(("9. TẤT CẢ (Spotify + librosa + embedding + đồng-nghe)",
-                     pd.concat([X_sp, X_hand, V] + [X_emb[nm] for nm in names], axis=1)))
+        if bo_librosa:
+            arms.append(("8. Spotify + embedding + đồng-nghe",
+                         pd.concat([X_sp, V] + [X_emb[nm] for nm in names], axis=1)))
+        else:
+            arms.append(("8. Spotify + librosa + đồng-nghe",
+                         pd.concat([X_sp, X_hand, V], axis=1)))
+            arms.append(("9. TẤT CẢ (Spotify + librosa + embedding + đồng-nghe)",
+                         pd.concat([X_sp, X_hand, V] + [X_emb[nm] for nm in names], axis=1)))
 
     rows, base = [], None
     for name, X in arms:
@@ -261,12 +300,14 @@ def stage_compare(names: list[str], n: int, audio: Path, out: Path,
         delta = r["macro_f1"] - base
         print(f"  {name:<38} {X.shape[1]:4d} cột | macro-F1 {r['macro_f1']:.4f} "
               f"| acc {r['accuracy']:.4f} | so nhánh 1 {delta:+.4f} | {time.time()-t0:.0f}s")
+        # Tên cột chênh lệch phải nói đúng mốc nào: bỏ librosa thì mốc là Spotify.
+        delta_col = "chenh_so_moc" if bo_librosa else "chenh_so_librosa"
         rows.append({"nhanh": name, "so_cot": X.shape[1], "macro_f1": r["macro_f1"],
-                     "accuracy": r["accuracy"], "chenh_so_librosa": delta,
+                     "accuracy": r["accuracy"], delta_col: delta,
                      "n_bai": len(X)})
 
     pd.DataFrame(rows).to_csv(out, index=False)
-    print(f"\nĐã ghi: {out.relative_to(MOOD_ROOT)}")
+    print(f"\nĐã ghi: {out}")
 
 
 def main() -> None:
@@ -282,6 +323,10 @@ def main() -> None:
     p.add_argument("--dong-nghe", action="store_true",
                    help="thêm các nhánh ghép với phiếu đồng-nghe (P1)")
     p.add_argument("--k", type=int, default=25, help="số láng giềng cho phiếu đồng-nghe")
+    p.add_argument("--shard", type=int, default=0,
+                   help="số bài mỗi lô ghi đĩa; 0 = ghi một lần ở cuối")
+    p.add_argument("--bo-librosa", action="store_true",
+                   help="bỏ nhánh librosa, mốc so là 12 đặc trưng Spotify")
     p.add_argument("--out", type=Path, default=PROCESSED_DIR / "audio_embed_compare.csv")
     args = p.parse_args()
 
@@ -292,9 +337,10 @@ def main() -> None:
     audio = args.audio or PROCESSED_DIR / f"audio_features_{args.n}.parquet"
 
     if args.stage in ("embed", "all"):
-        stage_embed(names, args.n, audio, args.limit)
+        stage_embed(names, args.n, audio, args.limit, args.shard)
     if args.stage in ("compare", "all"):
-        stage_compare(names, args.n, audio, args.out, args.dong_nghe, args.k)
+        stage_compare(names, args.n, audio, args.out, args.dong_nghe, args.k,
+                      args.bo_librosa)
 
 
 if __name__ == "__main__":
