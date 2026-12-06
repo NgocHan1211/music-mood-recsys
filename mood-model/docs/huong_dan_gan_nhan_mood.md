@@ -32,8 +32,12 @@ nhóm có một con số.
 **2. Không tra cứu.** Không Google, không xem tag Last.fm, không mở Spotify đọc genre, không hỏi
 ChatGPT. Nếu biết sẵn bài đó thì cứ dùng cảm nhận của mình, nhưng **đừng đi tìm thêm thông tin**.
 
-**3. Không bàn với nhau khi chưa xong.** Mỗi người gán độc lập hết 180 bài. Chỉ họp sau khi cả ba
-đã nộp file. Nếu bàn trước thì mức đồng thuận đo được sẽ là số giả.
+**3. Không bàn với nhau khi chưa xong.** Mỗi người gán độc lập hết 180 bài. Chỉ họp sau khi mọi
+người đã nộp file. Nếu bàn trước thì mức đồng thuận đo được sẽ là số giả.
+
+> **Người phán quyết cũng phải quyết định mù.** Ở cách hai người gán, người thứ ba chỉ xử lý các
+> bài bất đồng — nhưng phải nghe và tự quyết, **không xem nhãn máy, không xem nhãn LLM**. File
+> `annotation/phan_quyet.csv` do script sinh ra đã cố tình không chứa các cột đó.
 
 > **Tuyệt đối không mở `annotation/KEY_KHONG_MO_TRUOC_KHI_GAN.csv`.** File đó chứa đáp án của máy
 > (tag, nhãn T2, dự đoán mô hình). Mở trước là bộ nhãn mất giá trị, và không có cách nào sửa ngoài
@@ -170,14 +174,36 @@ chấm điểm so khớp theo đúng chuỗi này.
 
 ## 5. Quy trình
 
-1. **Mỗi người** gán hết 180 bài. Khoảng **2–2,5 giờ**, chia 2–3 buổi được, nhưng đừng đổi tiêu
+Hai cách tổ chức, script đỡ được cả hai. **Chọn một và ghi rõ trong báo cáo đã dùng cách nào** —
+vì nhãn chốt sinh ra theo hai kiểu khác nhau.
+
+| | (a) ba người gán | (b) hai người gán + một người phán quyết |
+|---|---|---|
+| ai làm gì | cả ba gán hết 180 bài | hai người gán hết 180; người thứ ba chỉ xử lý bài bất đồng |
+| nhãn chốt | đa số phiếu ≥ 2/3 | hai người trùng → chốt luôn; bất đồng → lấy phán quyết |
+| chỉ số đồng thuận | Fleiss' kappa (3 người) | **Cohen's kappa** của cặp, trên nhãn gốc |
+| công sức | 3 × 2,5 giờ | 2 × 2,5 giờ + khoảng 30–45 phút phán quyết |
+
+**Cách (b) rẻ hơn nhưng có một cái bẫy:** với hai người thì mọi chỗ bất đồng đều là **hoà phiếu**,
+không bao giờ có đa số. Nếu chạy script mà bỏ qua bước phán quyết, tập gold sẽ chỉ gồm những bài
+hai người vốn đã đồng ý — tức **tập dễ nhất** — và mọi tỷ lệ khớp với máy sẽ bị thổi lên. Bảng kết
+quả vì vậy tách riêng hai nguồn chốt để thấy rõ chênh lệch.
+
+1. **Mỗi người gán** hết 180 bài. Khoảng **2–2,5 giờ**, chia 2–3 buổi được, nhưng đừng đổi tiêu
    chí giữa các buổi — bí thì đọc lại mục 3.
-2. Nộp file vào `annotation/` (tên đúng `nhan_<tên>.csv`). Đủ cả ba file mới chạy bước sau.
-   Dựng lại trang gán nhãn khi cần: `python -m src.mood.make_label_tool`.
-3. Chạy `python -m src.mood.score_agreement`. Script sẽ in:
-   - **Fleiss' kappa** — mức đồng thuận giữa ba người
-   - **nhãn chốt** = đa số phiếu (2/3 trở lên); 3 người 3 ý thì đánh dấu `tranh_chap`
+2. Nộp file vào `annotation/` (tên đúng `nhan_<tên>.csv`). Dựng lại trang gán nhãn khi cần:
+   `python -m src.mood.make_label_tool`. File của người không gán cứ để rỗng, script tự bỏ ra.
+3. **Chỉ cách (b).** Chạy `python -m src.mood.score_agreement --xuat-tranh-chap`. Script sinh
+   `annotation/phan_quyet.csv` gồm các bài bất đồng, kèm link nghe và lựa chọn của hai người,
+   **không kèm nhãn máy**. Người thứ ba nghe rồi điền cột `mood_chinh`.
+4. Chạy `python -m src.mood.score_agreement` (không kèm cờ). Script sẽ in:
+   - **Cohen's kappa** của cặp (cách b) hoặc **Fleiss' kappa** (cách a) — luôn tính trên nhãn
+     **gốc**, trước phán quyết. Sau phán quyết thì nhãn chốt không còn độc lập với người gán,
+     kappa sẽ vô nghĩa.
+   - **nhãn chốt** kèm cột `nguon_chot` = `dong_thuan` hay `phan_quyet`
    - so sánh nhãn người với: nhãn tag T2, dự đoán mô hình, nhãn LLM
+   - **T4 khớp tách theo nguồn chốt** — chênh giữa hai dòng chính là phần bị thổi lên nếu bỏ
+     các bài bất đồng ra ngoài
 
    > **Lưu ý về hai dòng sẽ bị thiếu dữ liệu.** Nhãn tag T2 chỉ tồn tại ở 60 bài tầng
    > `labeled` (hai tầng kia chính là chỗ tag bó tay), nên dòng đó sẽ có n ≈ 40–60, không phải
@@ -186,11 +212,11 @@ chấm điểm so khớp theo đúng chuỗi này.
    > phải chạy `labeling_llm` trên đúng 180 bài này — tốn khoảng 15–20 nghìn token, nằm trong
    > hạn mức miễn phí Groq một ngày. **Chạy trước khi gán nhãn cũng được, miễn đừng ai xem kết
    > quả** cho tới khi gán xong.
-4. **Họp rà các bài `tranh_chap`.** Chỉ chỉnh **hướng dẫn này** cho rõ hơn, **không chỉnh bảng
+5. **Họp rà các bài `tranh_chap`.** Chỉ chỉnh **hướng dẫn này** cho rõ hơn, **không chỉnh bảng
    trọng số tag** theo bộ nhãn này — làm vậy là biến nó thành tập huấn luyện và mất vai trò mốc
    độc lập.
 
-### Đọc Fleiss' kappa
+### Đọc kappa (Fleiss cho 3 người, Cohen cho 2 người)
 
 | κ | Nghĩa | Nên làm gì |
 |---|---|---|
@@ -199,9 +225,14 @@ chấm điểm so khớp theo đúng chuỗi này.
 | 0,41–0,60 | trung bình | **mức thực tế hay gặp cho nhãn cảm xúc** — dùng được |
 | > 0,60 | tốt | dùng tự tin |
 
-Kappa thấp **không phải thất bại**: nó đo được **giới hạn trên** của bài toán. Nếu ba người chỉ
+Kappa thấp **không phải thất bại**: nó đo được **giới hạn trên** của bài toán. Nếu người gán chỉ
 đồng thuận κ = 0,45 thì không mô hình nào nên được kỳ vọng vượt mức đó, và đó là một phát hiện
 đáng viết vào báo cáo.
+
+> Với đúng hai người, con số script in ra dưới tên `scott_pi` là công thức Fleiss suy biến —
+> **Scott's pi**, dùng biên gộp của cả hai người. Nó khác **Cohen's kappa** (dùng biên riêng từng
+> người) một chút. Báo cáo nên trích **Cohen's kappa của cặp**, đó là chỉ số quy ước cho hai
+> người gán.
 
 ---
 

@@ -193,3 +193,135 @@ và nhãn LLM khớp vị trí âm thanh kém hơn bảng tay (38,3% / 44,8% so 
 κ = 0,104, và T2 với T4-mô-hình loại trừ nhau nên tam giác hoá là bất khả thi.
 
 - [ ] **Vẫn phải gán nhãn người** (Phần V ở trên) — mục 28.8 không thay thế, nó chỉ chứng minh thêm là cần.
+
+## Phần VI — Hai đề xuất của thầy (28/11)
+
+### VI-a. Suy nhãn từ lịch sử nghe (P1) — ✅ đã làm, kết quả tốt nhất từ trước tới nay
+- [x] `src/mood/propagate_mood.py`: lan truyền nhãn qua nhân tố ALS, phiếu out-of-fold, fold theo nghệ sĩ.
+- [x] Quét k ∈ {5,10,25,50} → chọn **k = 25** (macro-F1 0,5861, trùng nhãn tag 71,1%, hơn mốc +30,2 điểm).
+- [x] Ghép với đặc trưng âm thanh: macro-F1 **0,5656 → 0,6518 (+15,2%)**.
+- [x] Đo hai hạn chế: yếu đi ở bài ít nghe (77,6% → 62,0%); khuếch đại lệch nhãn (`thu_gian` 45,0%).
+- [x] 7 test, gồm test chặn rò rỉ tự-bỏ-phiếu. `RESULTS.md` mục 30.
+- [ ] **Nhóm quyết**: có đưa `conghe_*` vào T3/T4 sản xuất không? Nếu có thì **phải chạy lại A2** (mục 30.4).
+- [ ] Nếu dùng: đo lại A2 và báo cáo cả +24,3% cũ lẫn số mới.
+
+### VI-b. LLM phân tích lời bài hát — chưa làm, có phương án
+- [ ] Lấy lời cho một mẫu ~1.000–2.000 bài (bản quyền: **không** lưu lời vào repo, chỉ lưu đặc trưng).
+- [ ] Trích cảm xúc lời bằng LLM → **đặc trưng bổ sung** cho T3, không phải nguồn nhãn.
+- [ ] So với mốc chỉ-âm-thanh 0,5656 và với ghép-đồng-nghe 0,6518. Trần độ phủ ~76% (23,6% bài không lời).
+
+### VI-c. Voice sentiment của người dùng — chưa làm, phạm vi khác
+- [ ] Không có người dùng thật trong dữ liệu → chỉ làm được dạng **đầu vào demo** (gap G3), không đánh giá được.
+- [ ] Bản chữ trước (gõ tâm trạng → LLM → valence/energy → đặt mục tiêu), voice là mở rộng sau.
+
+### VI-b2. Tín hiệu âm thanh làm phương thức thứ ba (29/11) — ✅ đã làm
+Đính chính: đề xuất "voice sentiment" của thầy là lấy **âm thanh bài hát**, không phải giọng người dùng.
+
+- [x] `src/mood/audio_features.py`: tải preview 30 giây (**2.000/2.000 thành công, 0 hỏng**), trích 133 đặc trưng librosa.
+- [x] `src/mood/multimodal.py`: so 5 nhánh trên cùng 2.000 bài, cùng giao thức T3, 5 fold theo nghệ sĩ.
+- [x] 8 test, gồm test chặn rò rỉ qua nghệ sĩ trong pool láng giềng.
+- [x] `RESULTS.md` mục 31, `decisions.md` 5 dòng 29/11.
+
+**Kết quả:** chỉ Spotify 0,5106 · chỉ tín hiệu **0,5582** · + tín hiệu 0,5810 · + đồng-nghe 0,6199 ·
+**cả ba 0,6696** (+31,1%). Tín hiệu thô một mình đã hơn 12 mô tả của Spotify.
+
+- [x] Tải audio cho cả catalogue (22.556 bài, 7,7 GB) → mục 34. **librosa vẫn chưa trích** cho
+      tập này (~2 giờ CPU): nhánh 1, 3, 4, 5, 9 của mục 32 không có số trên 12.244 bài.
+- [ ] Tách stem giọng hát bằng Demucs rồi trích đặc trưng giọng (3–6 giờ CPU; trần độ phủ ~76%).
+- [ ] Thử mô hình nhúng âm thanh sẵn có (Wav2Vec2 / MERT) thay đặc trưng thủ công.
+
+### VI-b3. Embedding âm thanh pre-trained (29/11) — ✅ đã làm
+
+Nhóm quyết 29/11: làm mô hình pre-trained trước, phần lời bài hát để người khác xử lý sau.
+
+- [x] `src/mood/audio_embed.py` — CLAP, AST, Wav2Vec2 qua `transformers`, chạy trên MPS
+- [x] Bỏ MERT-v1-95M: repo đòi `trust_remote_code=True` (thực thi code lạ từ Hub)
+- [x] 2.000 bài × 3 mô hình, 0 file hỏng — clap 167s, ast 607s, wav2vec2 456s
+- [x] So 15 nhánh trên cùng mẫu, cùng `GroupKFold` theo nghệ sĩ → `RESULTS.md` mục 32
+- [x] 10 test (`tests/test_audio_embed.py`)
+
+Kết quả chính: **`ast` 0,6403 so với librosa 0,5582 (+14,7% tương đối)**. Đối chứng `wav2vec2`
+(tiếng nói) **kém hơn** librosa — loại được lời giải thích "nhiều chiều nên tốt hơn".
+Cấu hình sản xuất khuyến nghị: **`ast` + `conghe_*`, 773 cột, macro-F1 0,7065**.
+
+### Việc cần nhóm làm tiếp
+
+- [ ] **Chạy lại A2** với `mood_pred` sinh từ cấu hình sản xuất mới (`ast` + `conghe_*`).
+      Bắt buộc, không phải tuỳ chọn: xem khung cảnh báo ở `RESULTS.md` mục 32.5.
+- [ ] Dựng `mood_pred` sản xuất bằng cấu hình mới và xuất lại `track_mood.parquet`
+      theo đúng hợp đồng `docs/data_contracts.md`.
+- [x] Mở rộng embedding ra cả catalogue để có số **so trực tiếp được** với mục 29–30
+      → mục 34: 22.556 bài, khoảng cách giữ được (0,0866 → 0,0805).
+- [ ] Nếu cần khoảng tin cậy: lặp CV nhiều cách chia hoặc bootstrap theo bài (mục 32.4, 34.6).
+- [ ] VI-b (lời bài hát): người khác xử lý.
+
+### Gán nhãn — đổi sang 2 người gán + 1 người phán quyết (29/11)
+
+- [x] `score_agreement.py` đỡ cả hai cách; thêm `--xuat-tranh-chap`
+- [x] `annotation/phan_quyet.csv` không chứa nhãn máy, tên đặt ngoài mẫu `nhan_*.csv`
+- [x] Kappa tính trên nhãn gốc trước phán quyết; gọi đúng tên `scott_pi` khi có 2 người
+- [x] 13 test (`tests/test_adjudication.py`)
+- [ ] Hai người gán xong 180 bài → `--xuat-tranh-chap` → người thứ ba phán quyết → chạy chấm
+
+### A2 chạy lại với bộ phân loại sản xuất (30/11) — ✅ đã làm
+
+- [x] `src/mood/train_production.py` — Spotify + `conghe_*`, phiếu OOF khi học / leave-self-out khi dự đoán
+- [x] Sinh `track_mood_conghe.parquet` + `mood_centroids_conghe.json` (không ghi đè bản chính thức)
+- [x] A2 hai lần: cấu hình mới **và** đối chứng cùng môi trường
+- [x] So cặp trên 12.799 cặp chung, bootstrap ghép cặp 4.000 lần
+- [x] Sửa lỗi lẫn cấu hình: `api.use_profiles()` + 4 test (`tests/test_use_profiles.py`)
+- [x] `RESULTS.md` mục 33, `decisions.md` 5 dòng
+
+Kết quả: mức tăng nhờ ghép **+24,3% → +21,5%**; `taste_weight = 0,5` **không đổi**; lo ngại vòng
+lặp **không chứng minh được** (CI chứa 0). Đối chứng tái lập đúng từng chữ số mục 27.2.
+
+### Việc còn mở sau A2
+
+- [ ] **Tách hai vai của `mood_pred` trong `evaluate_four_sets`** — hiện nó vừa bị đánh giá vừa
+      định nghĩa bài kiểm tra, nên A2 không so chéo được hai cấu hình tâm trạng (mục 33.5).
+      Cần cố định đáp án bằng 180 bài người gán, rồi chỉ thay điểm xếp hạng.
+- [ ] Nhóm quyết: có mở rộng AST ra cả 22.557 bài catalogue không (~7,1 GB + ~1,9 giờ GPU)
+      để đưa cấu hình `ast` + `conghe_*` vào sản xuất.
+- [ ] Nếu chốt dùng cấu hình mới làm chính thức: ghi đè `track_mood.parquet` và
+      `mood_centroids.json`, thông báo TV2, và cập nhật số A2 trong slide.
+
+### M3 mở rộng ra cả catalogue (6/12) — ✅ đã làm
+
+- [x] `catalogue_tracks()` + cờ `--catalogue`, `--chi-tai`: tải **22.556/22.557** preview, 7,7 GB, 0 hỏng
+- [x] Cờ `--shard`: embed AST **22.556 × 768**, 98 MB, ~58 phút MPS, 12 lô có điểm lưu
+- [x] Đối chiếu 2.000 bài trùng lần chạy 29/11 → sai lệch **0,00e+00**
+- [x] Cờ `--bo-librosa`: so 6 nhánh trên **12.244 bài** → `RESULTS.md` mục 34
+- [x] Sửa 2 lỗi `out.relative_to(MOOD_ROOT)` vỡ khi `--out` là đường dẫn tương đối
+- [x] Sửa tên cột `chenh_so_librosa` → `chenh_so_moc` khi mốc là Spotify
+
+**Kết quả:** `ast` + đồng-nghe **0,7273** so với cấu hình chính thức 0,6468 (**+12,4%** tương đối).
+Khoảng cách giữ được khi tập đánh giá to lên 6,1 lần → **không phải hiệu ứng mẫu nhỏ**.
+Thêm Spotify vào làm **giảm** 0,0018 → đề xuất bỏ hẳn Spotify khỏi cấu hình sản xuất.
+
+### Việc cần nhóm quyết
+
+- [x] Dựng `track_mood_ast.parquet` + chạy A2 để có số thật trước khi nhóm quyết → mục 35
+- [ ] **Đổi cấu hình chính thức sang `ast` + `conghe_*`?** Khuyến nghị của tôi: **đợi 180 bài
+      người gán**. Macro-F1 hơn 11,5% tương đối nhưng A2 xấu hơn (`hybrid50` set1 −0,0115, CI
+      không chứa 0), và A2 không phân xử được vì `mood_pred` định nghĩa chính bài kiểm tra của
+      nó (mục 35.6). Đổi bây giờ buộc TV2 chạy lại phần gu + A2 lần thứ ba + sửa slide.
+- [ ] Xoá `data/audio_previews/` (7,7 GB) sau khi chốt? Giữ nếu còn làm librosa hoặc Demucs.
+- [x] Xoá 12 lô trung gian `audio_embed_ast_22556.lo*.parquet` (94 MB), sau khi đối chiếu từng lô
+      với bản ghép ra lệch 0,00e+00.
+- [ ] Tách vai kép của `mood_pred` trong `evaluate_four_sets` để A2 so được hai cấu hình (xem
+      `decisions.md` 30/11 và mục 34.6).
+- [ ] Báo nhóm: `demo/catalogue.js` của Hân **lộ nhãn máy** cho 180 bài gán mù (`mood`, `confidence`).
+
+### Cấu hình `ast` sản xuất + A2 lần ba (6/12) — ✅ đã làm
+
+- [x] `train_production.py --embed`: thay 12 mô tả Spotify bằng embedding AST (mục 34.5)
+- [x] `track_mood_ast.parquet` 22.557 bài + `mood_centroids_ast.json`, **không ghi đè bản chính thức**
+- [x] A2 với `--mood-tag ast`; ghép cặp 3 cấu hình trên 10.641 cặp chung, bootstrap 4.000 lần
+- [x] `RESULTS.md` mục 35, `decisions.md` 5 dòng 6/12
+
+**Kết quả:** bộ phân loại **0,6490 → 0,7237**, nhưng A2 mức tăng nhờ ghép **+21,5% → +19,6%** và
+`hybrid50` set1 **−0,0115** CI [−0,0164, −0,0067]. Hai thước đo ngược chiều vì `mood_pred` định
+nghĩa chính bài kiểm tra của A2 (số cặp 18.001 → 15.800). **Chưa đổi cấu hình chính thức.**
+
+- [ ] `mood_space.py` ghi hình ra đường dẫn cố định `reports/figures/mood_space.png`, không theo
+      `--out` → chạy cấu hình khác là ghi đè hình bản chính thức. Nên cho `--out` quyết cả hình.

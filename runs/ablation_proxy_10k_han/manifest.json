@@ -1,0 +1,23 @@
+{
+  "factors": 32,
+  "iterations": 8,
+  "regularization": 0.1,
+  "als_alpha": 10.0,
+  "seed": 42,
+  "backend": "implicit",
+  "train_path": "C:\\Users\\Hp X2 G3\\Downloads\\datads300\\train.csv",
+  "train_users": 10000,
+  "evaluation_users": 2000,
+  "split": "15% per user, seed fixed, remaining 85% used",
+  "features": {
+    "frequency": 0.4,
+    "user_rank": 0.2,
+    "track_relative": 0.2
+  },
+  "feature_policy": "recomputed after split from inner train only",
+  "test_used": false,
+  "limitations": "Proxy ablation of 3 signals; artist signal unavailable; not Thy original feature formulas",
+  "bootstrap_repeats": 1000,
+  "inner_rows": 168876,
+  "validation_rows": 24382
+}

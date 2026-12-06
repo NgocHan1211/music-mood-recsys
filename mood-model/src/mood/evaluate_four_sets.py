@@ -238,13 +238,28 @@ def main() -> None:
                         help="số vòng ALS đã luyện; TV2 chọn 8")
     parser.add_argument("--cohort-tag", default="",
                         help="nhãn cohort của ALS đã luyện, ví dụ g1_10k")
+    parser.add_argument("--track-mood", type=Path, default=None,
+                        help="hồ sơ tâm trạng khác (mặc định track_mood.parquet)")
+    parser.add_argument("--centroids", type=Path, default=None,
+                        help="tâm nhóm khớp với --track-mood (sinh bởi mood_space --out)")
+    parser.add_argument("--mood-tag", default="",
+                        help="hậu tố thêm vào tên file xuất, để không ghi đè số đã công bố")
     parser.add_argument("--users-file", type=Path, default=None,
                         help="CSV có cột user_id: chỉ đánh giá đúng các user này")
     args = parser.parse_args()
     variant = variant_tag(args.als_weighting, args.als_iterations, args.cohort_tag)
 
     cfg = load_config()
+    # use_profiles đổi hồ sơ cho CẢ api.mood_scores và api.user_mood_target, không chỉ
+    # cho lời gọi dưới đây. Thiếu bước này thì tập ứng viên dựng theo nhãn mới mà xếp
+    # hạng vẫn bằng điểm nhãn cũ, lẫn hai cấu hình mà không báo lỗi.
+    api.use_profiles(args.track_mood, args.centroids)
     profiles = api.load_mood_profiles()
+    print(f"Hồ sơ tâm trạng: {api.active_profiles().name}"
+          + ("" if not args.track_mood else "  (KHÔNG phải bản chính thức)"))
+    if args.track_mood and not args.centroids:
+        print("  [!] dùng nhãn mới nhưng tâm nhóm CŨ — tâm nhóm học từ mood_pred, "
+              "nên nên truyền --centroids cho khớp")
     als = load_als(args.split, args.weight, variant)
     pop = fit_popularity(als)
     print(f"Mô hình gu: ALS {len(als.users):,} user x {len(als.items):,} bài "
@@ -297,6 +312,8 @@ def main() -> None:
     if args.weight != "playcount":
         tag += "_engage"
     tag += variant
+    if args.mood_tag:
+        tag += f"_{args.mood_tag}"
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     res.to_csv(PROCESSED_DIR / f"four_sets_eval_n{args.n_per_set}{tag}.csv", index=False)
     summary.to_csv(PROCESSED_DIR / f"four_sets_summary_n{args.n_per_set}{tag}.csv")

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import warnings
+import pathlib
 from functools import lru_cache
 from typing import Sequence
 
@@ -23,26 +24,57 @@ from .config import GROUPS, load_config
 from .mood_space import CENTROIDS_JSON, group_probabilities
 from .predict import PROB_COLS, TRACK_MOOD_PARQUET
 
-__all__ = ["GROUPS", "load_mood_profiles", "quick_mood", "slider_to_mood",
+__all__ = ["GROUPS", "load_mood_profiles", "use_profiles", "active_profiles", "quick_mood", "slider_to_mood",
            "mood_scores", "user_mood_target", "mood_journey"]
 
 
-@lru_cache(maxsize=1)
-def load_mood_profiles() -> pd.DataFrame:
-    """Đọc track_mood.parquet, index = track_id."""
-    if not TRACK_MOOD_PARQUET.exists():
+_ACTIVE_PROFILES: pathlib.Path | None = None
+_ACTIVE_CENTROIDS: pathlib.Path | None = None
+
+
+def use_profiles(profiles=None, centroids=None) -> None:
+    """Chọn hồ sơ tâm trạng + tâm nhóm cho MỌI hàm trong module này, rồi xoá cache.
+
+    BẮT BUỘC dùng hàm này khi chạy trên một cấu hình tâm trạng khác. Truyền đường dẫn
+    riêng cho `load_mood_profiles` là **không đủ**: `mood_scores` và `user_mood_target`
+    đọc qua cache nội bộ `_profile_arrays`, vốn gọi `load_mood_profiles()` không tham
+    số. Nếu chỉ truyền một chỗ thì tập ứng viên dựng theo nhãn mới nhưng xếp hạng vẫn
+    bằng điểm của nhãn cũ — lẫn hai cấu hình mà **không báo lỗi gì**.
+
+    Tâm nhóm cũng phải đổi theo: `mood_centroids.json` học từ `mood_pred`, và
+    `slider_to_mood` dùng nó để đổi điểm thanh kéo thành trọng số nhóm.
+    """
+    global _ACTIVE_PROFILES, _ACTIVE_CENTROIDS
+    _ACTIVE_PROFILES = pathlib.Path(profiles) if profiles else None
+    _ACTIVE_CENTROIDS = pathlib.Path(centroids) if centroids else None
+    load_mood_profiles.cache_clear()
+    load_centroids.cache_clear()
+    _profile_arrays.cache_clear()
+
+
+def active_profiles() -> pathlib.Path:
+    """Đường dẫn hồ sơ đang dùng — để in ra log cho người đọc kiểm được."""
+    return _ACTIVE_PROFILES or TRACK_MOOD_PARQUET
+
+
+@lru_cache(maxsize=4)
+def load_mood_profiles(path=None) -> pd.DataFrame:
+    """Đọc hồ sơ tâm trạng, index = track_id. Bỏ trống = bản đang chọn."""
+    path = pathlib.Path(path) if path else (_ACTIVE_PROFILES or TRACK_MOOD_PARQUET)
+    if not path.exists():
         raise FileNotFoundError(
-            f"Chưa có {TRACK_MOOD_PARQUET}. Chạy: python -m src.mood.predict")
-    return pd.read_parquet(TRACK_MOOD_PARQUET).set_index("track_id")
+            f"Chưa có {path}. Chạy: python -m src.mood.predict")
+    return pd.read_parquet(path).set_index("track_id")
 
 
 @lru_cache(maxsize=1)
 def load_centroids() -> dict:
-    """Đọc mood_centroids.json (tâm và hiệp phương sai học được ở T4)."""
-    if not CENTROIDS_JSON.exists():
+    """Đọc tâm nhóm học ở T4. Bỏ trống = bản đang chọn (xem use_profiles)."""
+    path = _ACTIVE_CENTROIDS or CENTROIDS_JSON
+    if not path.exists():
         raise FileNotFoundError(
-            f"Chưa có {CENTROIDS_JSON}. Chạy: python -m src.mood.mood_space")
-    with open(CENTROIDS_JSON, encoding="utf-8") as f:
+            f"Chưa có {path}. Chạy: python -m src.mood.mood_space")
+    with open(path, encoding="utf-8") as f:
         return json.load(f)
 
 

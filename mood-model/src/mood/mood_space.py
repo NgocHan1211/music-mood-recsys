@@ -13,6 +13,8 @@ import argparse
 import json
 
 import numpy as np
+from pathlib import Path
+
 import pandas as pd
 
 from .config import FIGURES_DIR, GROUPS, PROCESSED_DIR, load_config
@@ -121,10 +123,16 @@ def plot_mood_space(track_mood: pd.DataFrame, centroids: dict, sample_n: int = 4
 def main() -> None:
     parser = argparse.ArgumentParser(description="Học không gian tâm trạng từ dữ liệu.")
     parser.add_argument("--sample", action="store_true", help="không dùng (giữ cho đồng bộ CLI)")
+    parser.add_argument("--track-mood", default=None,
+                        help="hồ sơ tâm trạng khác (mặc định track_mood.parquet)")
+    parser.add_argument("--out", default=None,
+                        help="file tâm nhóm xuất ra (mặc định mood_centroids.json)")
     args = parser.parse_args()
 
     cfg = load_config()
-    track_mood = pd.read_parquet(TRACK_MOOD_PARQUET)
+    src = args.track_mood or TRACK_MOOD_PARQUET
+    track_mood = pd.read_parquet(src)
+    print(f"Hồ sơ tâm trạng: {src}")
     centroids = build_centroids(track_mood, cfg, labeled_only=True)
     centroids_all = build_centroids(track_mood, cfg, labeled_only=False)
     n_lab = int((track_mood["mood_source"] == "tag").sum())
@@ -153,9 +161,10 @@ def main() -> None:
               f"corr={cov[0,1]/np.sqrt(cov[0,0]*cov[1,1]):+.3f}")
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    with open(CENTROIDS_JSON, "w", encoding="utf-8") as f:
+    out_json = Path(args.out) if args.out else CENTROIDS_JSON
+    with open(out_json, "w", encoding="utf-8") as f:
         json.dump(centroids, f, ensure_ascii=False, indent=2)
-    print(f"\nĐã lưu: {CENTROIDS_JSON}")
+    print(f"\nĐã lưu: {out_json}")
     print("Hình:", plot_mood_space(track_mood[track_mood["mood_source"] == "tag"], centroids))
 
     print("\n-- Thử thanh kéo: điểm (v, e) -> xác suất nhóm --")
