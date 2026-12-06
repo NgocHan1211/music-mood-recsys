@@ -7,6 +7,10 @@ cấu hình đó và xuất một `track_mood_*.parquet` riêng, **không ghi đ
 Đặc trưng: 12 mô tả Spotify + 5 cột `conghe_*` (phiếu nhãn từ k láng giềng trong không
 gian nhân tố ALS). KHÔNG dùng `tags` (tag là nguồn sinh nhãn -> rò rỉ).
 
+Cờ `--embed` THAY 12 mô tả Spotify bằng embedding âm thanh. Mục 34.5: thêm Spotify vào
+`ast` + `conghe_*` làm macro-F1 giảm 0,0018, nên 12 mô tả đó không mang thêm thông tin
+nào mà tín hiệu thật chưa có — thay chứ không ghép.
+
 Hai chỗ phải tính phiếu KHÁC NHAU, nếu lẫn là sai:
 
   huấn luyện  bài có nhãn tự nằm trong pool bỏ phiếu -> phải tính OUT-OF-FOLD theo
@@ -21,6 +25,8 @@ Hai chỗ phải tính phiếu KHÁC NHAU, nếu lẫn là sai:
 
 Chạy:
     python -m src.mood.train_production --tag conghe
+    python -m src.mood.train_production --tag ast \
+        --embed data/processed/audio_embed_ast_22556.parquet
 """
 from __future__ import annotations
 
@@ -69,6 +75,8 @@ def main() -> None:
     p.add_argument("--tag", default="conghe", help="hậu tố file xuất ra")
     p.add_argument("--k", type=int, default=25, help="số láng giềng bỏ phiếu")
     p.add_argument("--npz", type=Path, default=None, help="artifact ALS")
+    p.add_argument("--embed", type=Path, default=None,
+                   help="parquet embedding âm thanh; có cờ này thì THAY 12 mô tả Spotify")
     args = p.parse_args()
 
     from .features import build_features, training_set
@@ -96,11 +104,24 @@ def main() -> None:
     # --- 1. tập huấn luyện: bài có nhãn tag, nằm trong catalogue và có nhân tố ALS ---
     X_sp, y, groups, tids = training_set(df, lab, cfg)
     keep = tids.isin(idx).to_numpy()
+    EMB = ecols = None
+    if args.embed:
+        EMB = pd.read_parquet(args.embed)
+        ecols = [c for c in EMB.columns if c != "track_id"]
+        keep = keep & tids.isin(set(EMB["track_id"])).to_numpy()
+        print(f"Embedding: {len(EMB):,} bài × {len(ecols)} chiều từ {args.embed.name}")
     X_sp, y = X_sp[keep].reset_index(drop=True), y[keep].reset_index(drop=True)
     groups = groups[keep].reset_index(drop=True)
     tids = tids[keep].reset_index(drop=True)
     L = np.array([GROUPS.index(g) for g in y])
     E_tr = emb[tids.map(idx).to_numpy().astype(int)]
+
+    if args.embed:
+        X_feat = (pd.DataFrame({"track_id": tids}).merge(EMB, on="track_id", how="left")
+                  [ecols].reset_index(drop=True))
+        assert not X_feat.isna().any().any()
+    else:
+        X_feat = X_sp
 
     print(f"Catalogue: {len(df):,} bài | huấn luyện trên {len(tids):,} bài có nhãn tag")
     print(f"ALS: {emb.shape[0]:,} bài có nhân tố | k = {args.k}\n")
@@ -110,13 +131,21 @@ def main() -> None:
     V_tr = pd.DataFrame(oof_votes(E_tr, L, groups, n_splits, args.k), columns=CONGHE_COLS)
 
     X_old = X_sp
-    X_new = pd.concat([X_sp, V_tr], axis=1)
+    X_new = pd.concat([X_feat, V_tr], axis=1)
 
     # --- 3. đo trung thực bằng CV, chia fold theo nghệ sĩ ---
     print("\n-- Đo bằng CV (fold theo nghệ sĩ) --")
     rows = []
-    for name, X in [("12 mô tả Spotify (hiện tại)", X_old),
-                    ("Spotify + đồng-nghe (sản xuất mới)", X_new)]:
+    arms = [("12 mô tả Spotify (hiện tại)", X_old)]
+    if args.embed:
+        # Giữ cả nhánh Spotify + đồng-nghe để so ba cấu hình trên CÙNG tập huấn luyện:
+        # tập này nhỏ hơn mục 33 (phải có embedding) nên số mục 33 không so chéo được.
+        arms.append(("Spotify + đồng-nghe (chính thức mới)",
+                     pd.concat([X_sp, V_tr], axis=1)))
+        arms.append((f"{args.tag} + đồng-nghe (sản xuất mới)", X_new))
+    else:
+        arms.append(("Spotify + đồng-nghe (sản xuất mới)", X_new))
+    for name, X in arms:
         r = score_table(y, cross_val_proba(_make_gbm(), X, y, groups, n_splits))
         print(f"  {name:<36} {X.shape[1]:3d} cột | macro-F1 {r['macro_f1']:.4f} "
               f"| acc {r['accuracy']:.4f}")
@@ -148,8 +177,18 @@ def main() -> None:
     alpha = float(cfg["predict"]["tag_weight"])
     merged = df.merge(lab_all[["track_id"] + SOFT_COLS + ["label_status"]],
                       on="track_id", how="left")
-    X_pred = pd.concat([build_features(merged, cfg).reset_index(drop=True),
-                        V_all], axis=1)[list(X_new.columns)]
+    if args.embed:
+        em = merged[["track_id"]].merge(EMB, on="track_id", how="left")
+        miss = em[ecols].isna().any(axis=1).to_numpy()
+        if miss.any():
+            # Bài không có audio (preview 404): điền trung bình cột -> điểm trung tính
+            # trong không gian embedding. Dự đoán của nó dựa vào phiếu đồng-nghe.
+            print(f"  [!] {miss.sum():,} bài không có embedding — điền trung bình cột")
+            em.loc[miss, ecols] = EMB[ecols].mean().to_numpy()
+        X_base = em[ecols].reset_index(drop=True)
+    else:
+        X_base = build_features(merged, cfg).reset_index(drop=True)
+    X_pred = pd.concat([X_base, V_all], axis=1)[list(X_new.columns)]
     proba = model.predict_proba(X_pred)
     proba = proba[:, [list(model.classes_).index(g) for g in GROUPS]]
 
@@ -182,7 +221,7 @@ def main() -> None:
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     import joblib
     joblib.dump({"model": model, "features": list(X_new.columns), "groups": GROUPS,
-                 "model_name": "gbm+conghe", "calibration": None,
+                 "model_name": f"gbm+{args.tag}", "calibration": None,
                  "n_train": len(X_new), "k_conghe": args.k},
                 MODELS_DIR / f"mood_classifier_{args.tag}.joblib")
     print(f"\nĐã lưu: {out_path.relative_to(MOOD_ROOT)}")
