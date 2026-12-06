@@ -13,6 +13,14 @@ data/processed/*
 !data/processed/multimodal_compare.csv
 # M3 embedding pre-trained: artifact cho RESULTS.md mục 32
 !data/processed/audio_embed_compare.csv
+# A2 chạy lại với bộ phân loại sản xuất: artifact cho RESULTS.md mục 33
+!data/processed/production_compare_conghe.csv
+!data/processed/a2_conghe_paired.csv
+!data/processed/four_sets_summary_n3_official_binary8_conghe.csv
+!data/processed/four_sets_summary_n3_official_binary8_chinhthuc_rerun.csv
+!data/processed/mood_centroids_conghe.json
+# M3 mở rộng ra cả catalogue: artifact cho RESULTS.md mục 34
+!data/processed/audio_embed_compare_catalogue.csv
 # P1 lan truyền đồng-nghe: artifact cho RESULTS.md mục 30
 !data/processed/propagate_compare.csv
 !data/processed/mood_propagated.csv
