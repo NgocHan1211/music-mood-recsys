@@ -2471,6 +2471,9 @@ python -m src.mood.evaluate_four_sets --split official --n-per-set 3 --n-users 6
     --centroids data/processed/mood_centroids_ast.json --mood-tag ast
 ```
 
-**Lưu ý:** `mood_space.py` ghi hình ra `reports/figures/mood_space.png` bằng đường dẫn **cố định**,
-không theo `--out`. Chạy lệnh trên sẽ ghi đè hình của bản chính thức — phục hồi bằng
-`git checkout -- mood-model/reports/figures/mood_space.png`.
+**Đã sửa (6/12):** `mood_space.py` trước đây ghi hình ra `reports/figures/mood_space.png` bằng
+đường dẫn **cố định**, nên chạy lệnh trên sẽ ghi đè hình của bản chính thức mà không báo gì — lần
+đầu phải phục hồi bằng `git checkout`. Giờ hình đi theo `--out`: `mood_centroids_ast.json` →
+`mood_space_ast.png`, bản chính thức giữ nguyên tên `mood_space.png`. Có `--fig` để chỉ định
+thẳng, và 5 test (`tests/test_mood_space_fig.py`) trong đó một test kiểm điều kiện thật sự cần:
+**không cấu hình nào khác chiếm được tên của bản chính thức**.

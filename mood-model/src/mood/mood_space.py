@@ -5,6 +5,7 @@ tính có trọng số theo xác suất nhãn. Đây là "vị trí các nhóm t
 thay cho tọa độ tự đặt tay của bản baseline.
 
 Xuất: data/processed/mood_centroids.json, reports/figures/mood_space.png
+Hình đi theo `--out`: `mood_centroids_ast.json` -> `mood_space_ast.png`.
 """
 
 from __future__ import annotations
@@ -75,7 +76,21 @@ def group_probabilities(valence: float, energy: float, centroids: dict) -> dict[
     return {g: (v / total if total > 0 else 1 / len(GROUPS)) for g, v in zip(GROUPS, dens)}
 
 
-def plot_mood_space(track_mood: pd.DataFrame, centroids: dict, sample_n: int = 4000) -> str:
+def fig_path_for(out_json: Path) -> Path:
+    """Tên hình suy từ tên file tâm nhóm, để mỗi cấu hình có hình riêng.
+
+    `mood_centroids.json` -> `mood_space.png`; `mood_centroids_ast.json` ->
+    `mood_space_ast.png`. Trước đây hình ghi ra đường dẫn cố định, nên chạy một cấu
+    hình thử nghiệm là ghi đè hình của bản chính thức mà không báo gì.
+    """
+    stem = Path(out_json).stem
+    tag = (stem[len("mood_centroids"):].lstrip("_")
+           if stem.startswith("mood_centroids") else stem)
+    return FIGURES_DIR / (f"mood_space_{tag}.png" if tag else "mood_space.png")
+
+
+def plot_mood_space(track_mood: pd.DataFrame, centroids: dict, sample_n: int = 4000,
+                    out_png: Path | None = None) -> str:
     """Scatter (valence, energy) + ellipse 1σ mỗi nhóm + điểm tự đặt cũ."""
     import matplotlib
     matplotlib.use("Agg")
@@ -115,7 +130,7 @@ def plot_mood_space(track_mood: pd.DataFrame, centroids: dict, sample_n: int = 4
     fig.tight_layout()
 
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
-    path = FIGURES_DIR / "mood_space.png"
+    path = Path(out_png) if out_png else FIGURES_DIR / "mood_space.png"
     fig.savefig(path, dpi=150); plt.close(fig)
     return str(path)
 
@@ -125,6 +140,8 @@ def main() -> None:
     parser.add_argument("--sample", action="store_true", help="không dùng (giữ cho đồng bộ CLI)")
     parser.add_argument("--track-mood", default=None,
                         help="hồ sơ tâm trạng khác (mặc định track_mood.parquet)")
+    parser.add_argument("--fig", default=None,
+                        help="đường dẫn hình; mặc định suy từ --out")
     parser.add_argument("--out", default=None,
                         help="file tâm nhóm xuất ra (mặc định mood_centroids.json)")
     args = parser.parse_args()
@@ -165,7 +182,9 @@ def main() -> None:
     with open(out_json, "w", encoding="utf-8") as f:
         json.dump(centroids, f, ensure_ascii=False, indent=2)
     print(f"\nĐã lưu: {out_json}")
-    print("Hình:", plot_mood_space(track_mood[track_mood["mood_source"] == "tag"], centroids))
+    fig_png = Path(args.fig) if args.fig else fig_path_for(out_json)
+    print("Hình:", plot_mood_space(track_mood[track_mood["mood_source"] == "tag"],
+                                   centroids, out_png=fig_png))
 
     print("\n-- Thử thanh kéo: điểm (v, e) -> xác suất nhóm --")
     for v, e in [(0.8, 0.8), (0.2, 0.3), (0.5, 0.4), (0.3, 0.9)]:

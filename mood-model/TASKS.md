@@ -323,5 +323,5 @@ Thêm Spotify vào làm **giảm** 0,0018 → đề xuất bỏ hẳn Spotify kh
 `hybrid50` set1 **−0,0115** CI [−0,0164, −0,0067]. Hai thước đo ngược chiều vì `mood_pred` định
 nghĩa chính bài kiểm tra của A2 (số cặp 18.001 → 15.800). **Chưa đổi cấu hình chính thức.**
 
-- [ ] `mood_space.py` ghi hình ra đường dẫn cố định `reports/figures/mood_space.png`, không theo
-      `--out` → chạy cấu hình khác là ghi đè hình bản chính thức. Nên cho `--out` quyết cả hình.
+- [x] `mood_space.py`: hình đi theo `--out` (`fig_path_for`), thêm `--fig`, 5 test. Xác nhận bằng
+      lần chạy thật: `mood_space.png` không đổi md5, sinh thêm `mood_space_ast.png`.
