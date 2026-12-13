@@ -261,7 +261,17 @@ Cấu hình sản xuất khuyến nghị: **`ast` + `conghe_*`, 773 cột, macro
 - [x] `annotation/phan_quyet.csv` không chứa nhãn máy, tên đặt ngoài mẫu `nhan_*.csv`
 - [x] Kappa tính trên nhãn gốc trước phán quyết; gọi đúng tên `scott_pi` khi có 2 người
 - [x] 13 test (`tests/test_adjudication.py`)
-- [ ] Hai người gán xong 180 bài → `--xuat-tranh-chap` → người thứ ba phán quyết → chạy chấm
+- [x] Hai người gán xong 180 bài (Hân + Thy, 180/180) → `--xuat-tranh-chap` → **125 bài tranh chấp**
+- [x] Chấm đồng thuận: Cohen's κ = **0,1819** KTC [0,110; 0,257], trùng khớp 30,6% → RESULTS.md mục 36
+- [x] Đổi luật phán quyết: **chọn giữa hai nhãn** đã bỏ (giấu tên, đảo thứ tự) + trộn **25 bài
+      chứng** từ 55 bài đồng thuận để đo chính người phán quyết → RESULTS.md mục 36.7
+- [ ] Như phán quyết **150 bài** trong `annotation/phan_quyet.csv`: điền `mood_chinh` = một trong
+      `lua_chon_1`/`lua_chon_2`. **Không mở `annotation/PHAN_QUYET_KEY_KHONG_MO.csv`**
+- [ ] Chạy `score_agreement` (không cờ) → độ tin người phán quyết + `mood_gold.csv` → mục 37
+- [ ] **Chấm 2 trục thay vì chọn 1 trong 5?** κ trục 0,414/0,354 so với 0,182 tên nhóm, và lệch
+      hiệu chuẩn trừ được khỏi điểm số chứ không trừ được khỏi tên nhóm (mục 36.8). Giá: Hân +
+      Thy nghe lại 180 bài. Quyết sau khi có số bài chứng
+- [ ] Buổi **hiệu chuẩn 20 bài** ba người nghe cùng, ghi mốc bằng chữ cho trục năng lượng
 
 ### A2 chạy lại với bộ phân loại sản xuất (30/11) — ✅ đã làm
 
@@ -301,10 +311,13 @@ Thêm Spotify vào làm **giảm** 0,0018 → đề xuất bỏ hẳn Spotify kh
 ### Việc cần nhóm quyết
 
 - [x] Dựng `track_mood_ast.parquet` + chạy A2 để có số thật trước khi nhóm quyết → mục 35
-- [ ] **Đổi cấu hình chính thức sang `ast` + `conghe_*`?** Khuyến nghị của tôi: **đợi 180 bài
-      người gán**. Macro-F1 hơn 11,5% tương đối nhưng A2 xấu hơn (`hybrid50` set1 −0,0115, CI
-      không chứa 0), và A2 không phân xử được vì `mood_pred` định nghĩa chính bài kiểm tra của
-      nó (mục 35.6). Đổi bây giờ buộc TV2 chạy lại phần gu + A2 lần thứ ba + sửa slide.
+- [ ] **Đổi cấu hình chính thức sang `ast` + `conghe_*`?** Macro-F1 hơn 11,5% tương đối nhưng
+      A2 xấu hơn (`hybrid50` set1 −0,0115, CI không chứa 0), và A2 không phân xử được vì
+      `mood_pred` định nghĩa chính bài kiểm tra của nó (mục 35.6). Đổi bây giờ buộc TV2 chạy
+      lại phần gu + A2 lần thứ ba + sửa slide.
+      **Khuyến nghị cũ "đợi 180 bài người gán" đã rút lại (8/12, mục 36.6):** κ giữa hai người
+      chỉ 0,18 và 125/180 bài bất đồng, nên gold không đủ phân giải để tách 0,6490 vs 0,7237.
+      Câu hỏi này cần căn cứ khác — ứng viên: tách vai kép của `mood_pred` (gạch dưới).
 - [ ] Xoá `data/audio_previews/` (7,7 GB) sau khi chốt? Giữ nếu còn làm librosa hoặc Demucs.
 - [x] Xoá 12 lô trung gian `audio_embed_ast_22556.lo*.parquet` (94 MB), sau khi đối chiếu từng lô
       với bản ghép ra lệch 0,00e+00.
