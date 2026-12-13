@@ -182,7 +182,7 @@ vì nhãn chốt sinh ra theo hai kiểu khác nhau.
 | ai làm gì | cả ba gán hết 180 bài | hai người gán hết 180; người thứ ba chỉ xử lý bài bất đồng |
 | nhãn chốt | đa số phiếu ≥ 2/3 | hai người trùng → chốt luôn; bất đồng → lấy phán quyết |
 | chỉ số đồng thuận | Fleiss' kappa (3 người) | **Cohen's kappa** của cặp, trên nhãn gốc |
-| công sức | 3 × 2,5 giờ | 2 × 2,5 giờ + khoảng 30–45 phút phán quyết |
+| công sức | 3 × 2,5 giờ | 2 × 2,5 giờ + khoảng 1–1,5 giờ phán quyết (gồm bài chứng) |
 
 **Cách (b) rẻ hơn nhưng có một cái bẫy:** với hai người thì mọi chỗ bất đồng đều là **hoà phiếu**,
 không bao giờ có đa số. Nếu chạy script mà bỏ qua bước phán quyết, tập gold sẽ chỉ gồm những bài
@@ -194,13 +194,37 @@ quả vì vậy tách riêng hai nguồn chốt để thấy rõ chênh lệch.
 2. Nộp file vào `annotation/` (tên đúng `nhan_<tên>.csv`). Dựng lại trang gán nhãn khi cần:
    `python -m src.mood.make_label_tool`. File của người không gán cứ để rỗng, script tự bỏ ra.
 3. **Chỉ cách (b).** Chạy `python -m src.mood.score_agreement --xuat-tranh-chap`. Script sinh
-   `annotation/phan_quyet.csv` gồm các bài bất đồng, kèm link nghe và lựa chọn của hai người,
-   **không kèm nhãn máy**. Người thứ ba nghe rồi điền cột `mood_chinh`.
+   `annotation/phan_quyet.csv`, **không kèm nhãn máy**. Người thứ ba nghe rồi điền cột
+   `mood_chinh`. Ba điều quan trọng về file này:
+
+   **a) Chọn một trong hai, không chọn tự do.** File có hai cột `lua_chon_1` và `lua_chon_2` —
+   đó là hai nhãn hai người gán đã bỏ, **giấu tên ai là ai** và đảo thứ tự ngẫu nhiên. Người
+   phán quyết phải chọn **một trong hai**. Chọn mã thứ ba thì ba phiếu chia 1–1–1, không có đa
+   số, và bài đó **không vào gold** (script ghi `nguon_chot = phan_quyet_khac`). Chỉ làm vậy khi
+   cả hai phương án đều sai thật, kèm lý do ở `ghi_chu`.
+
+   Vì sao: cho chọn tự do thì "nhãn chốt" của bài đó thực chất là phiếu của **một người duy
+   nhất**, không phải đồng thuận. Giấu tên để người phán quyết không nghiêng về một người một
+   cách hệ thống.
+
+   **b) Trong file có bài chứng, trộn lẫn, không đánh dấu.** Mặc định 25 bài (`--bai-chung N`)
+   lấy từ các bài **hai người vốn đã đồng thuận**, lấy đều theo nhãn. Chúng đo **chính người
+   phán quyết**: nếu người đó cũng lệch so với hai người gán ngay ở bài dễ, thì nhãn chốt của
+   các bài khó không đáng tin — và bài chứng cho biết điều đó **bằng một con số**.
+
+   Ngưỡng: khớp **≥ 85%** là điều kiện *cần* để tin phán quyết; **dưới 85%** là dấu hiệu người
+   phán quyết cũng lệch. Bài chứng là bài **dễ** theo định nghĩa, nên tỷ lệ này là **chặn trên**
+   của độ tin ở các bài khó — sai ở bài dễ là bằng chứng chắc, đúng ở bài dễ thì chưa đủ.
+
+   **c) KHÔNG mở `annotation/PHAN_QUYET_KEY_KHONG_MO.csv`** trước khi phán quyết xong. File đó
+   ghi bài nào là bài chứng và đáp án của nó. Mở trước là mất sạch tác dụng đo.
 4. Chạy `python -m src.mood.score_agreement` (không kèm cờ). Script sẽ in:
    - **Cohen's kappa** của cặp (cách b) hoặc **Fleiss' kappa** (cách a) — luôn tính trên nhãn
      **gốc**, trước phán quyết. Sau phán quyết thì nhãn chốt không còn độc lập với người gán,
      kappa sẽ vô nghĩa.
-   - **nhãn chốt** kèm cột `nguon_chot` = `dong_thuan` hay `phan_quyet`
+   - **độ tin của người phán quyết** trên bài chứng, kèm khoảng tin cậy Wilson
+   - **nhãn chốt** kèm cột `nguon_chot` = `dong_thuan`, `phan_quyet`, hay `phan_quyet_khac`
+     (mã thứ ba — không có đa số, không vào gold)
    - so sánh nhãn người với: nhãn tag T2, dự đoán mô hình, nhãn LLM
    - **T4 khớp tách theo nguồn chốt** — chênh giữa hai dòng chính là phần bị thổi lên nếu bỏ
      các bài bất đồng ra ngoài

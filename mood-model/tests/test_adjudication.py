@@ -7,6 +7,7 @@ Tập trung vào hai chỗ dễ sai lệch kết quả:
 """
 from __future__ import annotations
 
+import pathlib
 from pathlib import Path
 
 import numpy as np
@@ -95,27 +96,178 @@ def test_phan_quyet_de_trong_thi_bai_do_khong_vao_gold(tmp_path):
     assert n == 0 and out.mood_chot.iloc[0] == ""
 
 
-# --- xuất danh sách tranh chấp -------------------------------------------- #
+# --- phán quyết phải chọn GIỮA HAI nhãn đã bỏ ----------------------------- #
+
+def test_phan_quyet_ma_thu_ba_thi_khong_vao_gold(tmp_path):
+    """Ba phiếu chia 1–1–1 thì không có đa số — đây là lý do đổi luật (mục 36.6)."""
+    g = _voted(_wide(nhu=["vui"], han=["buon"]))
+    pq = tmp_path / "pq.csv"
+    pd.DataFrame({"item_id": ["m000"], "mood_chinh": ["thu_gian"]}).to_csv(pq, index=False)
+    out, n = sa.apply_adjudication(g, pq, ["nhu", "han"])
+    assert n == 0
+    assert out.loc["m000", "mood_chot"] == ""           # KHÔNG vào gold
+    assert out.loc["m000", "nguon_chot"] == "phan_quyet_khac"
+    assert out.loc["m000", "phan_quyet_khac"] == "thu_gian"   # nhưng không mất nhãn
+
+
+def test_phan_quyet_trung_mot_trong_hai_thi_co_da_so_that(tmp_path):
+    g = _voted(_wide(nhu=["vui", "vui"], han=["buon", "cang_thang"]))
+    pq = tmp_path / "pq.csv"
+    pd.DataFrame({"item_id": ["m000", "m001"],
+                  "mood_chinh": ["buon", "vui"]}).to_csv(pq, index=False)
+    out, n = sa.apply_adjudication(g, pq, ["nhu", "han"])
+    assert n == 2
+    assert list(out.mood_chot) == ["buon", "vui"]
+    assert (out.nguon_chot == "phan_quyet").all()
+
+
+def test_suy_ra_nguoi_gan_khi_khong_truyen_raters(tmp_path):
+    """Không truyền `raters` thì phải suy đúng, không được coi cột phụ là người gán."""
+    g = _voted(_wide(nhu=["vui"], han=["buon"]))
+    pq = tmp_path / "pq.csv"
+    pd.DataFrame({"item_id": ["m000"], "mood_chinh": ["buon"]}).to_csv(pq, index=False)
+    out, n = sa.apply_adjudication(g, pq)
+    assert n == 1 and out.loc["m000", "mood_chot"] == "buon"
+
+
+# --- xuất danh sách cho người phán quyết ---------------------------------- #
+
+def _blind(tmp_path, n: int) -> pathlib.Path:
+    b = tmp_path / "blind.csv"
+    pd.DataFrame({"item_id": [f"m{i:03d}" for i in range(n)],
+                  "link_nghe_30s": [f"u{i}" for i in range(n)],
+                  "link_spotify": [f"s{i}" for i in range(n)],
+                  "ten_bai": [f"B{i}" for i in range(n)],
+                  "nghe_si": [f"N{i}" for i in range(n)]}).to_csv(b, index=False)
+    return b
+
 
 def test_xuat_tranh_chap_chi_lay_bai_bat_dong_va_khong_lo_nhan_may(tmp_path, monkeypatch):
-    blind = tmp_path / "blind.csv"
-    pd.DataFrame({"item_id": ["m000", "m001"],
-                  "link_nghe_30s": ["u0", "u1"], "link_spotify": ["s0", "s1"],
-                  "ten_bai": ["A", "B"], "nghe_si": ["X", "Y"],
-                  "mood_chinh": ["", ""]}).to_csv(blind, index=False)
-    monkeypatch.setattr(sa, "BLIND_CSV", blind)
-
+    monkeypatch.setattr(sa, "BLIND_CSV", _blind(tmp_path, 2))
     g = _voted(_wide(nhu=["vui", "buon"], han=["vui", "cang_thang"]))
     out = tmp_path / "pq.csv"
-    n = sa.export_conflicts(g, ["nhu", "han"], out)
+    r = sa.export_conflicts(g, ["nhu", "han"], out, key_out=tmp_path / "key.csv")
     d = pd.read_csv(out, dtype=str)
 
-    assert n == 1 and list(d.item_id) == ["m001"]
-    assert d.mood_chinh.isna().all() or (d.mood_chinh.fillna("") == "").all()
+    assert r["n"] == 1 and r["n_tranh_chap"] == 1 and list(d.item_id) == ["m001"]
+    assert (d.mood_chinh.fillna("") == "").all()
     # không được mang theo bất cứ cột nhãn máy nào
     assert not {"mood_label", "mood_pred", "mood_source", "confidence"} & set(d.columns)
     # phải có đủ ngữ cảnh để nghe và quyết định
-    assert {"link_nghe_30s", "ten_bai", "nghe_si", "nhu", "han"} <= set(d.columns)
+    assert {"link_nghe_30s", "ten_bai", "nghe_si", "lua_chon_1", "lua_chon_2"} <= set(d.columns)
+    # hai phương án đúng là hai nhãn hai người đã bỏ
+    assert {d.lua_chon_1[0], d.lua_chon_2[0]} == {"buon", "cang_thang"}
+
+
+def test_xuat_khong_lo_ten_nguoi_gan(tmp_path, monkeypatch):
+    """Biết cột nào của ai thì người phán quyết có thể nghiêng về một người hệ thống."""
+    monkeypatch.setattr(sa, "BLIND_CSV", _blind(tmp_path, 2))
+    g = _voted(_wide(nhu=["vui", "buon"], han=["vui", "cang_thang"]))
+    out = tmp_path / "pq.csv"
+    sa.export_conflicts(g, ["nhu", "han"], out, key_out=tmp_path / "key.csv")
+    cols = set(pd.read_csv(out, dtype=str).columns)
+    assert not {"nhu", "han"} & cols
+
+
+def test_bai_chung_tron_vao_va_khong_phan_biet_duoc(tmp_path, monkeypatch):
+    n = 40
+    monkeypatch.setattr(sa, "BLIND_CSV", _blind(tmp_path, n))
+    # 20 bài đồng thuận + 20 bài tranh chấp
+    nhu = ["vui", "buon", "thu_gian", "nang_dong"] * 5 + ["vui"] * 20
+    han = ["vui", "buon", "thu_gian", "nang_dong"] * 5 + ["buon"] * 20
+    g = _voted(_wide(nhu=nhu, han=han))
+    out, key = tmp_path / "pq.csv", tmp_path / "key.csv"
+    r = sa.export_conflicts(g, ["nhu", "han"], out, n_chung=8, key_out=key)
+    d = pd.read_csv(out, dtype=str); k = pd.read_csv(key, dtype=str)
+
+    assert r["n_tranh_chap"] == 20 and r["n_bai_chung"] == 8 and r["n"] == 28
+    # bài chứng KHÔNG được đánh dấu trong file người phán quyết điền
+    assert not {"loai", "dap_an_chung"} & set(d.columns)
+    # mọi dòng đều có đúng hai phương án khác nhau -> nhìn vào không biết dòng nào là chứng
+    assert (d.lua_chon_1 != d.lua_chon_2).all()
+    assert d.lua_chon_1.notna().all() and d.lua_chon_2.notna().all()
+    # khoá ghi đúng loại và đáp án
+    chung = k[k.loai == "bai_chung"]
+    assert len(chung) == 8 and chung.dap_an_chung.notna().all()
+    assert (k[k.loai == "tranh_chap"].dap_an_chung.fillna("") == "").all()
+    # đáp án đồng thuận luôn là một trong hai phương án của bài chứng đó
+    assert all(r.dap_an_chung in {r.lua_chon_1, r.lua_chon_2} for _, r in chung.iterrows())
+
+
+def test_bai_chung_chia_deu_theo_nhan_dong_thuan(tmp_path, monkeypatch):
+    """Dồn hết bài chứng vào một nhóm thì chỉ đo được người phán quyết trên nhóm đó."""
+    n = 40
+    monkeypatch.setattr(sa, "BLIND_CSV", _blind(tmp_path, n))
+    nhu = ["vui"] * 10 + ["buon"] * 10 + ["thu_gian"] * 10 + ["vui"] * 10
+    han = ["vui"] * 10 + ["buon"] * 10 + ["thu_gian"] * 10 + ["buon"] * 10
+    g = _voted(_wide(nhu=nhu, han=han))
+    key = tmp_path / "key.csv"
+    sa.export_conflicts(g, ["nhu", "han"], tmp_path / "pq.csv", n_chung=9, key_out=key)
+    chung = pd.read_csv(key, dtype=str).query("loai == 'bai_chung'")
+    assert chung.dap_an_chung.nunique() == 3, chung.dap_an_chung.value_counts().to_dict()
+
+
+def test_thu_tu_hai_phuong_an_duoc_dao(tmp_path, monkeypatch):
+    """Nếu không đảo, đáp án bài chứng luôn ở cột 1 và lộ ngay."""
+    n = 60
+    monkeypatch.setattr(sa, "BLIND_CSV", _blind(tmp_path, n))
+    g = _voted(_wide(nhu=["vui"] * n, han=["buon"] * n))
+    out = tmp_path / "pq.csv"
+    sa.export_conflicts(g, ["nhu", "han"], out, key_out=tmp_path / "key.csv")
+    d = pd.read_csv(out, dtype=str)
+    assert d.lua_chon_1.nunique() == 2, "cột 1 luôn một nhãn -> chưa đảo thứ tự"
+
+
+def test_nhan_gan_nhat_trung_cac_o_nham_lan_that():
+    """Nhiễu phải hợp lý: hai nhóm gần nhất đúng là các ô nhầm lẫn lớn ở mục 36.2."""
+    cfg = {"manual_centroids": {"vui": [0.80, 0.75], "buon": [0.20, 0.30],
+                                "thu_gian": [0.60, 0.30], "nang_dong": [0.60, 0.90],
+                                "cang_thang": [0.25, 0.85]}}
+    assert sa.nhan_gan_nhat("vui", cfg, 1) == ["nang_dong"]
+    assert sa.nhan_gan_nhat("buon", cfg, 1) == ["thu_gian"]
+    assert sa.nhan_gan_nhat("cang_thang", cfg, 1) == ["nang_dong"]
+    assert "vui" in sa.nhan_gan_nhat("nang_dong", cfg, 2)
+    # khong_ro không có toạ độ -> trả về cả 5 nhóm có tên
+    assert set(sa.nhan_gan_nhat("khong_ro", cfg)) == set(sa.GROUPS)
+
+
+# --- chấm chính người phán quyết ------------------------------------------ #
+
+def test_score_controls_dem_dung(tmp_path):
+    key = tmp_path / "key.csv"; pq = tmp_path / "pq.csv"
+    pd.DataFrame({"item_id": ["a", "b", "c", "d"],
+                  "loai": ["bai_chung"] * 3 + ["tranh_chap"],
+                  "dap_an_chung": ["vui", "buon", "vui", ""],
+                  "lua_chon_1": ["vui", "buon", "vui", "vui"],
+                  "lua_chon_2": ["nang_dong"] * 4}).to_csv(key, index=False)
+    pd.DataFrame({"item_id": ["a", "b", "c", "d"],
+                  "mood_chinh": ["vui", "nang_dong", "vui", "vui"]}).to_csv(pq, index=False)
+    r = sa.score_controls(pq, key)
+    assert r["n"] == 3 and r["n_dung"] == 2
+    assert r["ty_le"] == pytest.approx(2 / 3)
+    lo, hi = r["ktc"]
+    assert 0.0 <= lo < r["ty_le"] < hi <= 1.0      # Wilson không vượt [0, 1]
+    assert r["chua_tra_loi"] == 0
+
+
+def test_score_controls_bo_bai_chung_chua_phan_quyet(tmp_path):
+    key = tmp_path / "key.csv"; pq = tmp_path / "pq.csv"
+    pd.DataFrame({"item_id": ["a", "b"], "loai": ["bai_chung"] * 2,
+                  "dap_an_chung": ["vui", "buon"],
+                  "lua_chon_1": ["vui", "buon"],
+                  "lua_chon_2": ["nang_dong", "thu_gian"]}).to_csv(key, index=False)
+    pd.DataFrame({"item_id": ["a", "b"], "mood_chinh": ["vui", ""]}).to_csv(pq, index=False)
+    r = sa.score_controls(pq, key)
+    assert r["n"] == 1 and r["n_dung"] == 1 and r["chua_tra_loi"] == 1
+
+
+def test_score_controls_khong_co_bai_chung_thi_tra_none(tmp_path):
+    key = tmp_path / "key.csv"; pq = tmp_path / "pq.csv"
+    pd.DataFrame({"item_id": ["a"], "loai": ["tranh_chap"], "dap_an_chung": [""],
+                  "lua_chon_1": ["vui"], "lua_chon_2": ["buon"]}).to_csv(key, index=False)
+    pd.DataFrame({"item_id": ["a"], "mood_chinh": ["vui"]}).to_csv(pq, index=False)
+    assert sa.score_controls(pq, key) is None
+    assert sa.score_controls(tmp_path / "chua_co.csv", key) is None
 
 
 # --- đọc file gán nhãn ----------------------------------------------------- #

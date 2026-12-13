@@ -2474,3 +2474,228 @@ python -m src.mood.evaluate_four_sets --split official --n-per-set 3 --n-users 6
 **Lưu ý:** `mood_space.py` ghi hình ra `reports/figures/mood_space.png` bằng đường dẫn **cố định**,
 không theo `--out`. Chạy lệnh trên sẽ ghi đè hình của bản chính thức — phục hồi bằng
 `git checkout -- mood-model/reports/figures/mood_space.png`.
+
+---
+
+## 36. Nhãn người gán: hai người đồng thuận **rất yếu** (κ = 0,18)
+
+Hân (người gán 1) và Thy (người gán 2) đã gán hết 180/180 bài của mẫu mù
+(`build_label_set.py`, mục 23). Mục này chấm mức đồng thuận **trước** phán quyết — con số này
+là cuối cùng, phán quyết sau đó không làm nó đổi (xem docstring `score_agreement.py`: sau phán
+quyết nhãn chốt không còn độc lập với người gán nên kappa mất nghĩa).
+
+Kết quả không như mong đợi, và nó đổi cả kế hoạch dùng bộ nhãn này.
+
+### 36.1 Số đo đồng thuận
+
+Cả 180 bài đều có nhãn của cả hai người, `nghe_duoc = 1` toàn bộ (không bài nào link lỗi).
+`nhan_nhu.csv` rỗng theo thiết kế (Như là người phán quyết) nên bị loại khỏi phép tính.
+
+| chỉ số | giá trị | KTC 95% (bootstrap 4.000 lần, rng = 42) |
+|---|---|---|
+| Scott's pi (= Fleiss cho 2 người), 6 mã | 0,1616 | — |
+| Cohen's kappa, 6 mã *(có `khong_ro`)* | **0,1819** | [0,1103; 0,2568] |
+| Cohen's kappa, 5 nhóm *(bỏ `khong_ro`)* | 0,2213 | [0,1295; 0,3149] |
+| Trùng khớp hoàn toàn | **30,6%** (55/180) | — |
+| Bài bất đồng → phải phán quyết | **125/180 = 69,4%** | — |
+
+Theo thang Landis–Koch: 0,00–0,20 là **rất yếu**, 0,21–0,40 là **yếu**. Khoảng tin cậy
+**không chứa 0** — nên đồng thuận này là thật, không phải ngẫu nhiên — nhưng **toàn bộ khoảng
+nằm trong hai mức thấp nhất của thang**. Bỏ `khong_ro` ra chỉ nhích κ lên 0,22, hai khoảng tin
+cậy gối nhau nhiều nên không nói được là khác biệt.
+
+### 36.2 Bảng nhầm lẫn giữa hai người
+
+Dòng = Hân, cột = Thy. Đường chéo = 55 bài trùng.
+
+| Hân ↓ / Thy → | vui | buon | thu_gian | nang_dong | cang_thang | khong_ro |
+|---|---|---|---|---|---|---|
+| **vui** | **8** | 0 | 1 | 12 | 2 | 1 |
+| **buon** | 4 | **9** | 12 | 6 | 9 | 2 |
+| **thu_gian** | 14 | 3 | **10** | 6 | 1 | 2 |
+| **nang_dong** | 4 | 0 | 0 | **15** | 10 | 1 |
+| **cang_thang** | 0 | 1 | 0 | 3 | **9** | 3 |
+| **khong_ro** | 3 | 1 | 1 | 8 | 15 | **4** |
+
+Bất đồng **không rải đều**. Các ô lớn nhất đều cùng một hướng: `thu_gian`→`vui` (14),
+`khong_ro`→`cang_thang` (15), `buon`→`thu_gian` (12), `vui`→`nang_dong` (12),
+`nang_dong`→`cang_thang` (10). Nhãn của Thy gần như luôn **nằm cao hơn trên trục năng lượng**.
+
+Phân bố biên nói cùng một điều: Hân thiên về nửa trầm (`buon` 42, `thu_gian` 36), Thy thiên về
+nửa mạnh (`nang_dong` 50, `cang_thang` 46, `buon` chỉ 14).
+
+### 36.3 Lệch trên trục năng lượng là **có hệ thống**
+
+Quy mỗi nhóm về toạ độ `manual_centroids` trong `configs/mood_config.yaml` rồi so từng cặp
+(139 bài, bỏ bài có `khong_ro`). Kiểm định dấu hai phía:
+
+| trục | Thy cao hơn | Thy thấp hơn | bằng | lệch TB | p (kiểm định dấu) |
+|---|---|---|---|---|---|
+| valence | 52 | 30 | 57 | +0,042 | 1,98 × 10⁻² |
+| **năng lượng** | **57** | **16** | 66 | **+0,150** | **1,53 × 10⁻⁶** |
+
+Trên trục năng lượng, Thy nghe cùng một bài là mạnh hơn Hân với tỷ lệ 57 : 16 — đây là **lệch
+hiệu chuẩn giữa hai người**, không phải nhiễu. Đó là loại bất đồng *sửa được* bằng tài liệu
+hướng dẫn chặt hơn và một vòng gán thử có đối chiếu, chứ không phải bằng thêm người gán.
+
+Đo riêng từng trục thì đồng thuận khá hơn hẳn mức 5 nhóm:
+
+| cách gộp | số nhóm | trùng khớp | Cohen's kappa |
+|---|---|---|---|
+| 5 nhóm (gốc) | 5 | 36,7% | +0,2213 |
+| năng lượng cao / thấp | 2 | 69,8% | **+0,4140** |
+| tích cực / tiêu cực | 2 | 70,5% | +0,3538 |
+| 4 góc (valence × năng lượng) | 4 | 48,2% | +0,2785 |
+| gộp `vui`+`nang_dong` | 4 | 48,2% | +0,2785 |
+| gộp `nang_dong`+`cang_thang` | 4 | 46,0% | +0,2691 |
+
+Hai người **nhất trí tương đối** về bài này mạnh hay trầm (κ = 0,41, mức trung bình), nhưng
+không nhất trí về việc gọi nó là tên gì trong 5 nhóm. Gộp thành 4 nhóm **không cứu được**: mọi
+cách gộp 4 nhóm đều kẹt ở κ ≈ 0,27–0,28.
+
+### 36.4 Cột `do_tu_tin` không dùng được
+
+| `do_tu_tin` của Hân | n | trùng khớp với Thy |
+|---|---|---|
+| 1 (đoán) | 51 | 33,3% |
+| 2 (khá chắc) | 128 | 29,7% |
+| 3 (rất chắc) | 1 | 0,0% |
+
+Bài Hân tự nhận là **đoán** lại trùng với Thy **nhiều hơn** bài Hân thấy khá chắc. Cột này
+không mang thông tin dự báo nào về độ tin của nhãn, nên **không được dùng để lọc gold**.
+
+Lý do một phần nằm ở công cụ: `do_tu_tin` mặc định là `2` trong trang gán nhãn (TASKS.md mục 6),
+và Thy để nguyên mặc định ở 179/180 bài — tức cột này với Thy là hằng số, không phải phép đo.
+
+### 36.5 `khong_ro` bị dùng quá mức cho phép
+
+`docs/huong_dan_gan_nhan_mood.md` ghi "đừng dùng quá 10% số bài". Hân dùng **32/180 = 17,8%**,
+Thy **13/180 = 7,2%**. Đáng chú ý là 15 trong 32 bài Hân ghi `khong_ro` thì Thy gọi là
+`cang_thang` — tức phần lớn chỗ Hân bí là nhạc mạnh/ồn, không phải nhạc trung tính.
+
+### 36.6 Việc này có nghĩa gì cho đồ án
+
+Ba hệ quả, xếp theo mức nghiêm trọng.
+
+**1. Trần đo của bộ nhãn này rất thấp.** Nếu hai người chỉ trùng nhau 30,6% thì không có cách
+gán nhãn máy nào "khớp gold" quá mức đó mà vẫn diễn giải được — phần vượt lên chỉ là khớp với
+lựa chọn riêng của người phán quyết. **Mọi tỷ lệ khớp với máy ở mục 37 phải đọc cùng con số
+30,6% này**, không được đọc một mình.
+
+**2. 180 bài này không phán xử được câu hỏi `ast` vs cấu hình chính thức.** Mục 35 kết lại bằng
+khuyến nghị "đợi 180 bài người gán" để có đề bài cố định. Giả định ngầm của khuyến nghị đó là
+nhãn người đủ ổn định để làm đáp án. Với κ = 0,18 thì giả định **sai**: 125/180 bài sẽ mang nhãn
+do **một người duy nhất** (người phán quyết) quyết định, nên "gold" không phải đồng thuận mà là
+phiếu cá nhân. Chênh macro-F1 cần phân xử là 0,6490 vs 0,7237; một đáp án có κ = 0,18 không đủ
+phân giải để tách hai số đó.
+
+**3. Nhưng bộ nhãn vẫn có giá trị — ở mức khác.** κ = 0,41 trên trục năng lượng là đo được.
+Nó cho phép kiểm một câu hỏi hẹp hơn và vẫn đúng việc: **mô hình có đặt bài đúng nửa trên/nửa
+dưới trục năng lượng không**. Câu hỏi 5-nhóm thì chưa đủ nền để hỏi.
+
+### 36.7 Sửa cách phán quyết: chọn giữa hai nhãn + bài chứng
+
+Mục 36.6 nêu hai chỗ hỏng. Hai chỗ đó sửa được **không cần ai nghe lại bài nào**, nên sửa luôn
+trong `score_agreement.py`.
+
+**a) Người phán quyết chọn giữa đúng hai nhãn hai người đã bỏ.** `phan_quyet.csv` giờ có hai cột
+`lua_chon_1` / `lua_chon_2` — hai nhãn đó, **giấu tên ai là ai**, thứ tự đảo ngẫu nhiên. Mọi bài
+chốt được vì vậy có **đa số 2/3 thật**. Chọn mã thứ ba thì ba phiếu chia 1–1–1, bài đó ghi
+`nguon_chot = phan_quyet_khac` và **không vào gold**.
+
+Căn cứ cho việc ép chọn một trong hai: 114/125 bài bất đồng chỉ lệch **một** trục hoặc có
+`khong_ro` một bên, nên gần như luôn có một trong hai nhãn là bảo vệ được.
+
+| kiểu lệch trong 125 bài | số bài |
+|---|---|
+| lệch một trục valence | 46 |
+| có `khong_ro` một bên | 37 |
+| lệch một trục năng lượng | 31 |
+| **lệch cả hai trục** | **11** |
+
+Giấu tên không phải chi tiết thẩm mỹ: biết cột nào của ai thì người phán quyết có thể nghiêng về
+một người một cách hệ thống, và vì một người đã lệch hiệu chuẩn (mục 36.3) thì cái nghiêng đó
+truyền thẳng vào gold.
+
+**b) Trộn 25 bài chứng để đo chính người phán quyết.** 25 bài lấy từ 55 bài **hai người đã đồng
+thuận**, lấy đều theo nhãn, trộn lẫn không đánh dấu. Người phán quyết gán cả 150 bài như nhau.
+Tỷ lệ khớp đồng thuận trên 25 bài đó là thước đo độ tin của chính người đó.
+
+Nhiễu cho bài chứng không lấy bừa: lấy một trong **hai nhóm có tâm tự đặt gần nhất** — và hai
+nhóm gần nhất trùng đúng các ô nhầm lẫn lớn nhất mà hai người gán thật đã tạo ra ở mục 36.2
+(`vui`↔`nang_dong`, `buon`↔`thu_gian`, `nang_dong`↔`cang_thang`).
+
+Kiểm lại bài chứng có lẫn được không:
+
+| kiểm | kết quả |
+|---|---|
+| cặp phương án chỉ xuất hiện ở bài chứng | **0/25** |
+| đáp án nằm ở `lua_chon_1` | 12/25 (cần ~12–13) |
+| vị trí dòng, chia 3 phần file 150 dòng | 11 / 5 / 9 |
+| nhãn đáp án | 6 nhãn, mỗi nhãn 4–5 bài |
+| lọt nhãn máy (`mood_label`, `mood_pred`, `llm_nhom`, `mood_source`, `track_id`) | không |
+
+Không có cặp phương án nào là dấu hiệu nhận ra bài chứng, nên nhìn vào file không phân biệt được.
+
+**Ngưỡng đọc kết quả:** khớp **≥ 85%** là điều kiện *cần* để tin phán quyết ở 125 bài khó; dưới
+85% là người phán quyết cũng lệch. Bài chứng là bài **dễ** theo định nghĩa (hai người vốn đã đồng
+ý), nên tỷ lệ này là **chặn trên**: sai ở bài dễ là bằng chứng chắc, đúng ở bài dễ chỉ là điều
+kiện cần, không phải điều kiện đủ.
+
+*Giới hạn còn lại, ghi ra để không tự lừa:* 4 trong 55 bài đồng thuận là hai người cùng ghi
+`khong_ro`. "Cùng thấy không rõ" là một kiểu đồng thuận khác với "cùng thấy buồn", nhưng bỏ
+chúng ra là làm tập bài chứng dễ hơn thực tế, nên giữ.
+
+### 36.8 Những cách **không** chữa được κ thấp
+
+Đã đo, không phải phỏng đoán:
+
+| cách | vì sao không dùng |
+|---|---|
+| thêm người gán thứ 4 | không chữa được **lệch hiệu chuẩn**, chỉ cộng thêm một độ lệch nữa |
+| gộp nhóm | mọi cách gộp 4 nhóm kẹt ở κ 0,269–0,279 (mục 36.3) |
+| lọc theo `do_tu_tin` | ngược dấu, và với Thy là hằng số (mục 36.4) |
+| bỏ `khong_ro` cho số đẹp | chọn đúng phần hai người dám quyết — tập dễ hơn |
+
+Cách **có cơ sở** để chữa thật, nếu nhóm còn thời gian: **đổi câu hỏi từ "chọn 1 trong 5" sang
+"chấm 2 trục"** (hai thanh 1–5 cho valence và năng lượng). Ba lý do, tất cả đo được từ dữ liệu
+hiện có:
+
+1. Hai người **vốn đã nhất trí khá** về hai trục (κ 0,414 năng lượng / 0,354 valence) so với
+   0,182 về tên nhóm. Cái phá κ là bước ép hai trục liên tục thành một cái tên.
+2. **Lệch hiệu chuẩn trừ được khỏi số, không trừ được khỏi tên nhóm.** Lệch của Thy là +0,150 có
+   hệ thống trên trục năng lượng; với điểm số thì chuẩn hoá z theo từng người xoá đúng phần đó.
+   Với tên nhóm không có phép trừ nào — đây là lý do kỹ thuật quyết định.
+3. `mood_space.py` đã có `group_probabilities(valence, energy, centroids)`, nên chấm trục đổ
+   thẳng vào kiến trúc hiện tại, không cần cầu nối.
+
+Thước đo khi đó là **Krippendorff's α (thang interval)** hoặc ICC, nơi lệch 1 bậc không bị tính
+nặng như lệch 4 bậc — điều κ hiện tại không phân biệt (`thu_gian` vs `vui` nặng y như `buon` vs
+`cang_thang`).
+
+Giá: Hân và Thy nghe lại 180 bài, và sửa `gan_nhan.html` thành hai thanh kéo. **Chưa làm** —
+chờ số bài chứng ở 36.7 để biết có cần hay không.
+
+Bất kể chọn gì, một việc rẻ nên làm: **buổi hiệu chuẩn 20 bài** ba người nghe cùng nhau, chỗ nào
+lệch thì bàn và **ghi lại mốc bằng chữ**, tập trung vào trục năng lượng vì đó là chỗ đo được
+lệch. Bỏ bước này là lý do phổ biến nhất khiến κ ra ~0,2.
+
+### 36.9 Đã chạy, còn lại
+
+- [x] `nhan_han.csv`, `nhan_thy.csv` — 180/180, mã nhóm hợp lệ, `item_id` khớp đúng
+      `mood_gold_blind.csv`.
+- [x] Đổi luật phán quyết sang **chọn giữa hai nhãn** + trộn **25 bài chứng** (36.7).
+      11 test mới trong `tests/test_adjudication.py`; toàn bộ 176 test pass.
+- [x] `score_agreement.py --xuat-tranh-chap --bai-chung 25` → `annotation/phan_quyet.csv`,
+      **150 bài** (125 tranh chấp + 25 bài chứng) và khoá ở
+      `annotation/PHAN_QUYET_KEY_KHONG_MO.csv`.
+- [ ] Như phán quyết 150 bài: điền `mood_chinh` = **một trong** `lua_chon_1` / `lua_chon_2`.
+      **Không mở file khoá.**
+- [ ] Chạy `score_agreement.py` (không cờ) → độ tin người phán quyết + `mood_gold.csv` +
+      bảng khớp với nhãn máy → mục 37.
+- [ ] Nếu bài chứng < 85%: dừng việc dùng gold ở mức 5 nhóm, chuyển sang hướng chấm 2 trục (36.8).
+
+**Chưa mở nhãn máy.** Mục này cố ý *không* chạy phần so với T2/T4/LLM, dù code đã sẵn. Người
+phán quyết là Như — cũng là người đọc báo cáo này. Đưa tỷ lệ khớp của máy ra trước khi phán quyết
+xong là mở một đường cho nhãn máy ảnh hưởng tới nhãn gold, đúng cái mà thiết kế gán mù dựng lên
+để chặn.
