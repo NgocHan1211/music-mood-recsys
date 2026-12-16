@@ -271,7 +271,29 @@ Cấu hình sản xuất khuyến nghị: **`ast` + `conghe_*`, 773 cột, macro
 - [ ] **Chấm 2 trục thay vì chọn 1 trong 5?** κ trục 0,414/0,354 so với 0,182 tên nhóm, và lệch
       hiệu chuẩn trừ được khỏi điểm số chứ không trừ được khỏi tên nhóm (mục 36.8). Giá: Hân +
       Thy nghe lại 180 bài. Quyết sau khi có số bài chứng
-- [ ] Buổi **hiệu chuẩn 20 bài** ba người nghe cùng, ghi mốc bằng chữ cho trục năng lượng
+- [x] Buổi **hiệu chuẩn 20 bài** ba người nghe cùng, ghi mốc bằng chữ cho trục năng lượng
+      → `annotation/v2/hieu_chuan_ban_v2.csv`, 20/20 bài. Đối chiếu Spotify: ρ = +0,644 (valence,
+      p = 0,0022) và +0,720 (energy, p = 0,0003)
+
+### Neo ẩn trong phiếu v2 (16/12) — ✅ đã làm
+
+- [x] `chon_neo()` — 12 bài neo, **ghim hai đầu mỗi trục** rồi mới trải đều các ô
+- [x] `tron_neo()` + `_rai_deu()` — trộn vào 180 bài, đánh lại mã `B001`–`B192`, rải mỗi khối 16 dòng 1 bài
+- [x] Ba phiếu cùng tập mã, khác thứ tự dòng; `gan_nhan_v2_<tên>.html` riêng từng người
+- [x] `annotation/v2/NEO_KEY_KHONG_MO.csv` — đáp án đồng thuận, người gán không mở
+- [x] 19 test mới (`tests/test_neo_v2.py`), tổng 199/199 xanh
+- [x] `RESULTS.md` mục 37, `decisions.md` 6 dòng, cập nhật `huong_dan_gan_nhan_v2.md`
+
+Còn lại của vòng 2:
+
+- [x] **Bước chấm neo** — `src/mood/score_neo_v2.py`: độ lệch có dấu theo người × trục (kèm KTC),
+      trôi hiệu chuẩn, Krippendorff's α interval + ICC trước/sau chuẩn hoá z, hiệu chỉnh Holm.
+      α và ICC tự cài bằng numpy, khớp số tính tay đến 6 chữ số. Kiểm bằng dữ liệu giả cài sẵn
+      lệch +0,80 và trôi +1,50 bậc — bắt được cả hai, không nhầm lệch thành trôi. 28 test mới,
+      tổng 227/227 xanh. Mục 38
+- [ ] Tìm lại **phiếu hiệu chuẩn riêng từng người trước khi thảo luận** (Downloads, hoặc
+      localStorage của `hieu_chuan_20_bai.html`) — có thì mới đo được buổi hiệu chuẩn giúp bao nhiêu
+- [ ] Ba người chấm 192 bài, mỗi người mở đúng `gan_nhan_v2_<tên>.html` của mình
 
 ### A2 chạy lại với bộ phân loại sản xuất (30/11) — ✅ đã làm
 

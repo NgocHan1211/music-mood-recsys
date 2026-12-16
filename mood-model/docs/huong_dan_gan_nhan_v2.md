@@ -27,8 +27,9 @@ Lợi ích:
 
 1. **Nghe âm thanh trước, tra lời sau.** Phát ít nhất **20 giây** đoạn preview 30s rồi chấm `valence` và `energy` **trước khi** đọc lời chorus. Điều này tránh để nội dung lời làm lệch cảm nhận về giai điệu.
 2. **Chỉ được tra lời bài hát (đoạn Chorus).** Trong trang HTML có sẵn nút mở nhanh Google/Genius để tìm lời. **TUYỆT ĐỐI KHÔNG** xem tag Last.fm, thể loại (genre), nhãn mood trên Spotify/AllMusic, bình luận người nghe, và **không hỏi ChatGPT/LLM** bài này thuộc tâm trạng gì.
-3. **Không bàn bạc khi đang chấm 180 bài chính thức.** Chỉ thảo luận trong **buổi hiệu chuẩn 20 bài** ban đầu. Sang 180 bài chính thức (`M001`–`M180`), mỗi người chấm hoàn toàn độc lập cho đến khi nộp file.
+3. **Không bàn bạc khi đang chấm phiếu chính thức.** Chỉ thảo luận trong **buổi hiệu chuẩn 20 bài** ban đầu. Sang phiếu chính thức (`B001`–`B192`), mỗi người chấm hoàn toàn độc lập cho đến khi nộp file.
 4. **Không mở file đáp án máy.** Tuyệt đối không mở `annotation/KEY_KHONG_MO_TRUOC_KHI_GAN.csv` (và `PHAN_QUYET_KEY_KHONG_MO.csv` nếu có) cho đến khi toàn bộ đợt gán kết thúc.
+5. **Không mở `annotation/v2/NEO_KEY_KHONG_MO.csv`.** File này ghi bài nào là bài neo ẩn và đáp án đồng thuận của nó. Mở trước khi nộp phiếu là neo mất sạch tác dụng đo.
 
 ---
 
@@ -100,11 +101,19 @@ Chỉ chấm trục này **SAU KHI** đã chấm xong `valence` và `energy`. T�
   2. Giơ/đọc điểm cùng lúc. Bài nào có 2 người chênh **$\ge 2$ bậc** ở bất kỳ trục nào thì dừng lại 1–2 phút thảo luận *vì sao mình chấm mức đó*.
   3. Ghi lại các **mốc chuẩn nội bộ** thống nhất được (ví dụ: *"bài C004 là chuẩn energy = 2, bài C011 là chuẩn energy = 4"*) để giữ chung một thước đo trước khi tách ra làm độc lập.
 
-### Bước 2: Chấm độc lập 180 bài chính thức (2 người chấm)
-- Mở file **`annotation/v2/gan_nhan_v2.html`** bằng cách bấm đôi (không cần cài đặt).
-- Gõ tên mình vào ô **"tên bạn"** (`han`, `thy`, hoặc `nhu`) ở góc trên.
+### Bước 2: Chấm độc lập 192 bài (mỗi người một phiếu riêng)
+- Mở **đúng phiếu mang tên mình**: `annotation/v2/gan_nhan_v2_han.html`, `..._thy.html` hoặc `..._nhu.html`. Bấm đôi là chạy, không cần cài đặt.
+- Gõ tên mình vào ô **"tên bạn"** ở góc trên.
 - Cứ khoảng 25–30 bài bấm **"Lưu file CSV"** một lần để sao lưu chắc chắn.
-- Xong 180 bài, bấm **"Lưu file CSV"** để tải về `nhan_<tên>_v2.csv` và đặt vào thư mục `mood-model/annotation/v2/` (ghi đè file trống cùng tên).
+- Xong 192 bài, bấm **"Lưu file CSV"** để tải về `nhan_<tên>_v2.csv` và đặt vào thư mục `mood-model/annotation/v2/` (ghi đè file trống cùng tên).
+
+> **Vì sao 192 chứ không phải 180, và vì sao ba phiếu khác thứ tự nhau**
+>
+> Trong phiếu có **12 bài neo ẩn** lấy từ buổi hiệu chuẩn, trộn lẫn vào 180 bài chính và **đánh lại mã `B001`–`B192`** nên nhìn không phân biệt được. Cả nhóm đã thống nhất điểm cho 12 bài đó rồi, nên chúng dùng để đo **mình có trôi khỏi thước chung giữa chừng hay không** — đặc biệt trục `energy`, trục đã lệch hệ thống ở vòng 1. Neo rải đều, cứ khoảng 16 bài có một bài.
+>
+> Ba người có **cùng tập mã nhưng khác thứ tự dòng**, nên không ai đối chiếu phiếu với nhau theo số dòng được. Vì vậy phải mở đúng phiếu tên mình; mở nhầm phiếu người khác là thứ tự sai hoàn toàn.
+>
+> **Đừng cố tìm xem bài nào là neo.** Biết rồi thì chính mình mất thước đo, và phần phương pháp của báo cáo mất theo.
 - Nếu làm bằng Google Sheets/Excel: mở `mood-model/annotation/v2/nhan_<tên>_v2.csv`, điền đủ các cột sau và tải lại dạng CSV UTF-8:
 
 | Cột | Bắt buộc? | Giá trị hợp lệ |
@@ -120,7 +129,7 @@ Chỉ chấm trục này **SAU KHI** đã chấm xong `valence` và `energy`. T�
 > Nếu cả link preview 30s và link Spotify đều lỗi: đặt `nghe_duoc = 0` và để trống `valence`, `energy`, `lyrics_chorus`.
 
 ### Bước 3: Phán quyết các bài chênh $\ge 2$ bậc (người thứ 3)
-- Sau khi 2 người chấm nộp đủ 180 bài, xuất danh sách **các bài/trục bị tranh chấp** (chênh $|s_1 - s_2| \ge 2$, hoặc một bên chấm số – một bên `NA` ở trục lời).
+- Sau khi các người chấm nộp đủ phiếu, xuất danh sách **các bài/trục bị tranh chấp** (chênh $|s_1 - s_2| \ge 2$, hoặc một bên chấm số – một bên `NA` ở trục lời).
 - Trộn ẩn ~20–25 bài chứng (lấy từ các bài 2 người đã đồng thuận) vào danh sách phán quyết để kiểm tra độ nhất quán của chính người phán quyết.
 - Người thứ 3 chấm mù (không thấy tên người chấm, không thấy nhãn máy) cho các trục tranh chấp.
 

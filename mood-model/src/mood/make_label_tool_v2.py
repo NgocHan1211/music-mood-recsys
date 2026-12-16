@@ -1,8 +1,11 @@
 """Sinh trang HTML gán nhãn tâm trạng v2 (thang 1–5 theo 3 trục: Valence, Energy, Lời Chorus).
 
-Sinh hai file HTML tĩnh trong `annotation/v2/`:
-  - `gan_nhan_v2.html`       (180 bài chính thức M001–M180)
+Sinh file HTML tĩnh trong `annotation/v2/`:
+  - `gan_nhan_v2_<ten>.html` (phiếu riêng từng người, dựng từ `nhan_<ten>_v2.csv`)
   - `hieu_chuan_20_bai.html` (20 bài hiệu chuẩn C001–C020, ngoài 180 bài chính)
+
+Từ khi trộn neo ẩn, ba người có **cùng tập mã nhưng khác thứ tự dòng**, nên không
+còn một trang dùng chung được nữa — mỗi người một trang theo đúng phiếu của mình.
 
 Chạy:
     python -m src.mood.make_label_tool_v2
@@ -48,15 +51,14 @@ def main() -> None:
         description="Sinh trang HTML gán nhãn v2 (3 trục thang 1–5) cho 180 bài chính & 20 bài hiệu chuẩn."
     )
     parser.add_argument("--v2-dir", type=Path, default=V2_DIR)
+    parser.add_argument(
+        "--labellers",
+        default="nhu,han,thy",
+        help="tên người gán nhãn, phân tách bằng dấu phẩy",
+    )
     args = parser.parse_args()
 
     jobs = [
-        (
-            args.v2_dir / "mood_gold_blind_v2.csv",
-            args.v2_dir / "gan_nhan_v2.html",
-            "Gán nhãn tâm trạng v2 (180 bài)",
-            "main",
-        ),
         (
             args.v2_dir / "hieu_chuan_20_bai.csv",
             args.v2_dir / "hieu_chuan_20_bai.html",
@@ -64,6 +66,17 @@ def main() -> None:
             "calibration",
         ),
     ]
+    for who in (s.strip() for s in args.labellers.split(",")):
+        if not who:
+            continue
+        jobs.append(
+            (
+                args.v2_dir / f"nhan_{who}_v2.csv",
+                args.v2_dir / f"gan_nhan_v2_{who}.html",
+                f"Gán nhãn tâm trạng v2 — phiếu của {who}",
+                "main",
+            )
+        )
 
     for csv_path, out_path, title, mode in jobs:
         if not csv_path.exists():
