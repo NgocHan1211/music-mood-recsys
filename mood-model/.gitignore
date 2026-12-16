@@ -40,3 +40,8 @@ __pycache__/
 reports/results/**/*_recommendations.csv
 .pytest_cache/
 .DS_Store
+
+# Phiếu gán nhãn v2 có NHÚNG LỜI BÀI HÁT bên trong (162/192 bài, ~312 KB/file).
+# Lời có bản quyền nên không đẩy lên repo công khai — gửi tay cho nhóm qua Drive/Zalo.
+# Dựng lại: python -m src.mood.fetch_lyrics && python -m src.mood.make_label_tool_v2
+annotation/v2/*.html

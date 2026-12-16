@@ -291,6 +291,14 @@ Còn lại của vòng 2:
       α và ICC tự cài bằng numpy, khớp số tính tay đến 6 chữ số. Kiểm bằng dữ liệu giả cài sẵn
       lệch +0,80 và trôi +1,50 bậc — bắt được cả hai, không nhầm lệch thành trôi. 28 test mới,
       tổng 227/227 xanh. Mục 38
+- [x] **Nhúng lời bài hát vào phiếu** — `src/mood/fetch_lyrics.py` tải từ lrclib.net
+      (187/200 khớp chính xác, 167 có lời, 21 instrumental, 12 không thấy), `tach_chorus()`
+      rút sẵn điệp khúc 129/167 bài. Bỏ nút tra Google (576 lượt chuyển tab, lại còn hiện
+      genre + mood). Lời bị che tới khi nghe đủ 20 giây. 18 test mới, tổng 245/245 xanh. Mục 39
+- [x] Chốt: **không commit** 4 file `annotation/v2/*.html` (nhúng lời, bản quyền) — gỡ khỏi
+      git, chặn bằng `.gitignore`, gửi tay qua Drive/Zalo. Mục 39.6
+- [ ] **Gửi `gan_nhan_v2_han.html` cho Hân và `gan_nhan_v2_thy.html` cho Thy** qua Drive/Zalo
+      (git không còn mang theo file này). Kèm nhắc: mỗi người chỉ mở đúng phiếu tên mình
 - [ ] Tìm lại **phiếu hiệu chuẩn riêng từng người trước khi thảo luận** (Downloads, hoặc
       localStorage của `hieu_chuan_20_bai.html`) — có thì mới đo được buổi hiệu chuẩn giúp bao nhiêu
 - [ ] Ba người chấm 192 bài, mỗi người mở đúng `gan_nhan_v2_<tên>.html` của mình

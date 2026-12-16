@@ -25,8 +25,8 @@ Lợi ích:
 
 ## 2. Bốn quy tắc bắt buộc (giữ tính mù)
 
-1. **Nghe âm thanh trước, tra lời sau.** Phát ít nhất **20 giây** đoạn preview 30s rồi chấm `valence` và `energy` **trước khi** đọc lời chorus. Điều này tránh để nội dung lời làm lệch cảm nhận về giai điệu.
-2. **Chỉ được tra lời bài hát (đoạn Chorus).** Trong trang HTML có sẵn nút mở nhanh Google/Genius để tìm lời. **TUYỆT ĐỐI KHÔNG** xem tag Last.fm, thể loại (genre), nhãn mood trên Spotify/AllMusic, bình luận người nghe, và **không hỏi ChatGPT/LLM** bài này thuộc tâm trạng gì.
+1. **Nghe âm thanh trước, đọc lời sau.** Phát ít nhất **20 giây** đoạn preview 30s rồi chấm `valence` và `energy` **trước khi** đọc lời chorus. Điều này tránh để nội dung lời làm lệch cảm nhận về giai điệu. Trang HTML **che lời cho tới khi bạn nghe đủ 20 giây** (hoặc đã chấm xong cả `valence` lẫn `energy`) — khoá này là nhắc nhở, không phải rào chắn, vẫn có nút mở sớm cho trường hợp link preview hỏng.
+2. **Lời bài hát đã nhúng sẵn trong trang, không cần ra Google.** Mỗi bài hiện sẵn đoạn điệp khúc (kèm nút xem lời đầy đủ), tải trước từ lrclib.net nên trang chạy ngoại tuyến. **TUYỆT ĐỐI KHÔNG** xem tag Last.fm, thể loại (genre), nhãn mood trên Spotify/AllMusic, bình luận người nghe, và **không hỏi ChatGPT/LLM** bài này thuộc tâm trạng gì. Việc bỏ nút Google còn có lợi phụ về phương pháp: trang kết quả Google thường hiện ngay genre và nhãn mood — đúng thứ quy tắc này cấm nhìn.
 3. **Không bàn bạc khi đang chấm phiếu chính thức.** Chỉ thảo luận trong **buổi hiệu chuẩn 20 bài** ban đầu. Sang phiếu chính thức (`B001`–`B192`), mỗi người chấm hoàn toàn độc lập cho đến khi nộp file.
 4. **Không mở file đáp án máy.** Tuyệt đối không mở `annotation/KEY_KHONG_MO_TRUOC_KHI_GAN.csv` (và `PHAN_QUYET_KEY_KHONG_MO.csv` nếu có) cho đến khi toàn bộ đợt gán kết thúc.
 5. **Không mở `annotation/v2/NEO_KEY_KHONG_MO.csv`.** File này ghi bài nào là bài neo ẩn và đáp án đồng thuận của nó. Mở trước khi nộp phiếu là neo mất sạch tác dụng đo.
@@ -82,19 +82,25 @@ Chỉ chấm trục này **SAU KHI** đã chấm xong `valence` và `energy`. T�
 | **5** | Rất tích cực | Hạnh phúc tràn đầy, ăn mừng, tự tin rực rỡ, tình yêu nồng nhiệt tích cực, lạc quan mạnh mẽ. |
 | **`NA`** | Không áp dụng | Dùng khi **không thể chấm lời** (xem quy tắc bên dưới). |
 
+> **Đoạn chorus trên trang là do máy rút, có thể sai.** Máy tìm đoạn lặp lại nhiều
+> nhất trong lời (ưu tiên nhãn `[Chorus]` nếu nguồn có sẵn, rồi tới khối cách nhau
+> bằng dòng trống, cuối cùng là cụm 2–4 dòng lặp). Dòng chữ nhỏ cạnh tiêu đề ghi rõ
+> máy dựa vào đâu. Thấy đáng ngờ thì bấm **lời đầy đủ** rồi tự chọn đoạn. Bài không
+> có đoạn nào lặp (rap kể chuyện, post-rock) thì trang hiện thẳng lời đầy đủ.
+
 #### Quy tắc xử lý ngoại lệ cho `lyrics_chorus`
 1. **Nhạc không lời (instrumental):** ghi `NA` (và có thể ghi chú `"nhạc không lời"`).
 2. **Không tìm thấy lời hoặc ngôn ngữ không hiểu** (và không dịch nhanh nghĩa chính được): ghi `NA`, **tuyệt đối không đoán mò từ tên bài**.
 3. **Bài không có điệp khúc rõ ràng** (ví dụ: rap kể chuyện, post-rock ít lời, bài cấu trúc tự do): chấm theo **câu/đoạn lặp lại nhiều nhất** hoặc **đoạn lời nghe được trong 30 giây preview**. Nếu lời quá mơ hồ/ít ỏi → ghi `NA`.
 4. **Nhạc và lời trái ngược nhau** (ví dụ: giai điệu rất tươi sáng nhưng chorus nói về chia tay/tuyệt vọng): **giữ nguyên sự tương phản đó!** Chấm `valence` cao (4–5) theo nhạc và `lyrics_chorus` thấp (1–2) theo lời, kèm ghi chú ngắn `"nhạc vui lời buồn"`.
-5. **Cột `chorus_trich` (tùy chọn):** nếu tra lời, bạn có thể dán ngắn 1–2 câu chorus tiêu biểu vào ô này để người phán quyết đối chiếu sau này (không bắt buộc gõ dài).
+5. **Cột `chorus_trich` (tùy chọn):** bấm nút **chép vào ô trích** là trang tự điền đoạn chorus đang hiện vào ô này, để người phán quyết đối chiếu sau này (không phải gõ tay).
 
 ---
 
 ## 4. Quy trình 3 bước
 
 ### Bước 1: Buổi hiệu chuẩn chung 20 bài (~45 phút, cả 3 người)
-- Mở file **`annotation/v2/hieu_chuan_20_bai.html`** (hoặc `hieu_chuan_20_bai.csv`).
+- Mở file **`annotation/v2/hieu_chuan_20_bai.html`** (hoặc `hieu_chuan_20_bai.csv`). File `.html` cũng không có trong git, nhận qua Drive/Zalo như phiếu chính.
 - **20 bài hiệu chuẩn (`C001`–`C020`) nằm hoàn toàn NGOÀI 180 bài chính thức**, nên thảo luận thoải mái mà không làm lộ hay ảnh hưởng tập đánh giá 180 bài.
 - Quy trình buổi họp:
   1. Nghe từng bài (hoặc làm theo từng cụm 5 bài), cả 3 người tự ghi nháp điểm `(valence, energy, lyrics_chorus)` trước khi nói.
@@ -102,7 +108,13 @@ Chỉ chấm trục này **SAU KHI** đã chấm xong `valence` và `energy`. T�
   3. Ghi lại các **mốc chuẩn nội bộ** thống nhất được (ví dụ: *"bài C004 là chuẩn energy = 2, bài C011 là chuẩn energy = 4"*) để giữ chung một thước đo trước khi tách ra làm độc lập.
 
 ### Bước 2: Chấm độc lập 192 bài (mỗi người một phiếu riêng)
-- Mở **đúng phiếu mang tên mình**: `annotation/v2/gan_nhan_v2_han.html`, `..._thy.html` hoặc `..._nhu.html`. Bấm đôi là chạy, không cần cài đặt.
+- Mở **đúng phiếu mang tên mình**: `gan_nhan_v2_han.html`, `..._thy.html` hoặc `..._nhu.html`. Bấm đôi là chạy, không cần cài đặt, không cần mạng (lời bài hát đã nhúng sẵn trong file).
+
+> **File này KHÔNG có trong git.** Phiếu nặng 312 KB vì nhúng lời 162 bài, mà lời bài
+> hát có bản quyền nên nhóm quyết định không đẩy lên repo công khai. `git pull` sẽ
+> **không** ra file — Như gửi tay qua Drive/Zalo. Tải về, đặt vào
+> `mood-model/annotation/v2/` rồi mở. (Ai có môi trường chạy được thì tự dựng lại bằng
+> `python -m src.mood.fetch_lyrics` rồi `python -m src.mood.make_label_tool_v2`.)
 - Gõ tên mình vào ô **"tên bạn"** ở góc trên.
 - Cứ khoảng 25–30 bài bấm **"Lưu file CSV"** một lần để sao lưu chắc chắn.
 - Xong 192 bài, bấm **"Lưu file CSV"** để tải về `nhan_<tên>_v2.csv` và đặt vào thư mục `mood-model/annotation/v2/` (ghi đè file trống cùng tên).

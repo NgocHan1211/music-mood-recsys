@@ -2891,3 +2891,118 @@ nguyên 7,0·10⁻¹⁴. Báo cáo đọc `p_holm`, không đọc `p` thô.
   neo là bài cả nhóm đã thống nhất từ trước.
 
 Đã chạy: **227/227 test xanh** (199 cũ + 28 mới trong `tests/test_score_neo_v2.py`).
+
+---
+
+## 39. Nhúng lời bài hát vào phiếu: bỏ 576 lượt bấm ra Google
+
+### 39.1 Vì sao phải bỏ nút Google
+
+Phiếu v2 có trục `lyrics_chorus`, tức là người chấm **bắt buộc** phải đọc lời điệp
+khúc. Bản phiếu cũ chỉ có một nút mở Google với truy vấn dựng sẵn. Với 192 bài ×
+3 người là **576 lượt** chuyển tab, đợi tải, tìm đoạn chorus, rồi quay lại.
+
+Ngoài chuyện chậm, cách đó còn **mâu thuẫn với chính quy tắc 2 của hướng dẫn**:
+trang kết quả Google cho một bài hát thường hiện ngay thể loại, và với nhiều bài
+là cả nhãn mood — đúng ba thứ quy tắc 2 cấm nhìn. Nút ấy vừa tốn thời gian vừa
+là lỗ rò phương pháp; bỏ được là lợi cả hai mặt.
+
+### 39.2 Nguồn lời và độ phủ thực tế
+
+Nguồn: **lrclib.net** — API công khai, không cần khóa, chỉ gửi đi tên bài và tên
+nghệ sĩ. Có cờ `instrumental`, nên biết **chắc** bài nào không lời thay vì để
+người chấm tự đoán rồi chấm `NA` nhầm.
+
+`src/mood/fetch_lyrics.py` tra ba nấc: khớp chính xác → cắt hậu tố phát hành
+(`- Remastered 2011`, `(Live)`, `(feat. X)`) rồi khớp lại → tra mờ và chỉ nhận kết
+quả **trùng tên nghệ sĩ**. Nấc ba chặt vì tra mờ dễ trả về bản cover của người
+khác, mà lời cover lệch thì trục `lyrics_chorus` sai thẳng.
+
+Trên 200 bài không trùng (192 bài phiếu + 20 bài hiệu chuẩn, chồng nhau 12 bài neo):
+
+| | Số bài |
+|---|---:|
+| Khớp chính xác ngay | 187 |
+| Phải tra mờ | 1 |
+| Không có trên lrclib | 12 |
+| **Có lời** | **167** |
+| Xác nhận là nhạc không lời | 21 |
+
+12 bài không tìm thấy vẫn giữ nút tra Google riêng cho bài đó, kèm nhắc lại
+**không được đoán lời từ tên bài** (quy tắc ngoại lệ 2 của trục lời).
+
+### 39.3 Rút đoạn điệp khúc: 129/167 bài
+
+Dán nguyên lời đầy đủ thì người chấm vẫn phải tự dò đoạn nào là chorus. `tach_chorus()`
+rút sẵn, theo ba nấc giảm dần độ tin cậy:
+
+| Cách tìm ra | Số bài |
+|---|---:|
+| Nhãn `[Chorus]` có sẵn trong lời | 2 |
+| Khối (cách nhau bằng dòng trống) lặp lại ≥ 2 lần | 66 |
+| Cụm 4 dòng liên tiếp lặp lại | 36 |
+| Cụm 3 dòng liên tiếp lặp lại | 12 |
+| Cụm 2 dòng liên tiếp lặp lại | 13 |
+| **Rút được** | **129 / 167 (77,2%)** |
+| Không có đoạn nào lặp → hiện thẳng lời đầy đủ | 38 |
+
+Đoạn rút ra dài trung bình **4,0 dòng**. So trùng có hạ chuẩn (bỏ dấu câu, hạ chữ
+thường, gộp khoảng trắng) vì nguồn hay viết khác dấu câu giữa hai lần lặp —
+`"Oh, baby!"` và `"Oh baby"` phải tính là một.
+
+Phiếu luôn in **cách máy tìm ra** ngay cạnh đoạn chorus ("khối lặp lại 4 lần",
+"cụm 2 dòng lặp lại 2 lần"), kèm nút mở lời đầy đủ. Người chấm thấy máy rút sai
+thì tự chọn lại — đây là gợi ý, không phải phán quyết.
+
+### 39.4 Lời bị che tới khi nghe đủ 20 giây
+
+Nhúng lời vào trang tạo ra một nguy cơ mà bản dùng nút Google không có: lời nằm
+ngay dưới nút phát, đọc trước khi nghe là hỏng đúng thứ vòng 2 dựng lên để đo —
+tách bạch nhạc và lời. Nên khung lời **bị che** cho tới khi một trong ba điều kiện
+đạt: nghe đủ 20 giây, hoặc đã chấm xong cả `valence` lẫn `energy`, hoặc đã đánh
+dấu `nghe_duoc = 0` (link hỏng thì không thể nghe).
+
+Vẫn có nút mở sớm. Khoá này là **nhắc nhở, không phải rào chắn** — trang chạy hoàn
+toàn trong trình duyệt người chấm, mọi rào chắn đều mở được bằng F12. Mục đích là
+làm việc đúng dễ hơn việc sai, không phải cưỡng chế.
+
+Thêm nút **chép vào ô trích**: điền đoạn chorus đang hiện vào cột `chorus_trich`,
+bỏ hẳn việc gõ tay cột tùy chọn ấy.
+
+### 39.5 Giới hạn, nói thẳng
+
+1. **Lời lrclib do cộng đồng đóng góp**, không phải bản chép chính thức. Khớp đúng
+   (tên bài, nghệ sĩ) chặn được phần lớn nhầm lẫn nhưng không chặn hết: lời có thể
+   chép từ một bản phát hành khác của cùng bài.
+2. **Đoạn chorus là máy đoán.** 38/167 bài không có đoạn lặp nào nên không rút được;
+   với 129 bài còn lại, nấc "cụm 2 dòng" (13 bài) yếu nhất — hai dòng trùng nhau
+   chưa chắc đã là điệp khúc.
+3. **21 bài báo instrumental vẫn nên nghe kiểm.** Cờ `instrumental` của lrclib cũng
+   do cộng đồng đặt; trục lời chấm `NA` thì cứ theo tai mình, đừng theo cờ.
+4. **Lời bài hát có bản quyền.** Kho tải về nằm ở `data/external/loi_bai_hat.json`,
+   bị `.gitignore` chặn nên không vào repo. Nhưng file HTML sinh ra **có nhúng lời
+   bên trong** và ba file ấy hiện đang được git theo dõi — xem mục 39.6.
+
+### 39.6 Phiếu HTML không vào git nữa
+
+`annotation/v2/gan_nhan_v2_*.html` nay nặng 312 KB mỗi file (trước 71 KB) vì chứa
+lời của 162 bài. Đẩy lên GitHub là **phát tán lại lời bài hát có bản quyền** trên
+một repo công khai, nên **bốn file HTML trong `annotation/v2/` bị gỡ khỏi git**
+(`git rm --cached`) và chặn bằng `.gitignore`: `annotation/v2/*.html`.
+
+Hệ quả với quy trình nhóm: **Hân và Thy không `git pull` ra phiếu của mình được
+nữa**, phải nhận file qua Drive/Zalo. Đổi lại repo không mang theo lời bài hát.
+
+Khả năng tái lập **không mất gì**: hai lệnh dựng lại toàn bộ từ đầu.
+
+```bash
+python -m src.mood.fetch_lyrics          # tải kho lời về data/external/
+python -m src.mood.make_label_tool_v2    # sinh lại 4 file HTML
+```
+
+Những gì **vẫn nằm trong git** và đủ để kiểm chứng số liệu mục này: mã nguồn
+(`fetch_lyrics.py`, `make_label_tool_v2.py`, template), ba phiếu CSV 192 dòng,
+`NEO_KEY_KHONG_MO.csv`, và `tests/test_fetch_lyrics.py`. Người đọc báo cáo dựng
+lại được phiếu y hệt mà không cần file HTML trong repo.
+
+Đã chạy: **245/245 test xanh** (227 cũ + 18 mới trong `tests/test_fetch_lyrics.py`).
