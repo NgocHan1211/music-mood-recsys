@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hiệu chuẩn 20 bài — Gán nhãn v2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f4f4f6; --panel:#ffffff; --panel-2:#ececf1; --line:#d6d6de;
+  --fg:#1b1b22; --fg-dim:#5c5c6b; --fg-faint:#8d8d9c;
+  --accent:#4a46c9; --accent-soft:#e6e5fa;
+  --v:#2f5fd0; --e:#c05621; --l:#1f7a6c; --na:#73738a;
+  --ok:#1f7a4d; --warn:#9a5b00; --partial:#c4841d;
+  --font-display:'Space Grotesk','Helvetica Neue',sans-serif;
+  --font-body:'IBM Plex Sans','Helvetica Neue',Arial,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --bg:#15151a; --panel:#1e1e26; --panel-2:#272731; --line:#363642;
+  --fg:#ececf2; --fg-dim:#a8a8b8; --fg-faint:#73738a;
+  --accent:#9d99ff; --accent-soft:#2b2a52;
+  --v:#7d9bf2; --e:#ef8b50; --l:#4fc0ac; --na:#9696ab;
+  --ok:#5bc98c; --warn:#e0a63c; --partial:#e0a63c;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 15px/1.55 var(--font-body);-webkit-font-smoothing:antialiased}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 48px}
+button{font:inherit;cursor:pointer;color:inherit}
+input{font:inherit;color:inherit}
+
+/* ---- thanh trên ---- */
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0 10px;margin-bottom:18px}
+.top-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+h1{font:700 17px/1.2 var(--font-display);margin:0;letter-spacing:-0.01em}
+.who{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--fg-dim)}
+.who input{width:108px;padding:5px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.count{font:500 13px/1 var(--font-mono);color:var(--fg-dim);font-variant-numeric:tabular-nums;margin-left:auto}
+.count b{color:var(--fg);font-size:15px}
+.bar{height:5px;background:var(--panel-2);border-radius:3px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .25s}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:6px 12px;border:1px solid var(--line);border-radius:7px;background:var(--panel);font-size:13px;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn-primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+.btn-primary:hover{color:#fff;filter:brightness(1.08)}
+
+/* ---- quy tắc ---- */
+.rules{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:13.5px;color:var(--fg-dim)}
+.rules b{color:var(--fg)}
+.rules ul{margin:8px 0 0;padding-left:20px}
+.rules li{margin:3px 0}
+.rules button{float:right;border:0;background:0;color:var(--fg-faint);font-size:12px;padding:0 0 0 10px}
+
+/* ---- thẻ bài ---- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.card-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.chip{font:500 12px/1 var(--font-mono);color:var(--fg-faint);border:1px solid var(--line);border-radius:5px;padding:4px 7px;letter-spacing:.04em}
+.chip-ok{border-color:var(--ok);color:var(--ok)}
+.title{font:600 22px/1.25 var(--font-display);margin:8px 0 2px;letter-spacing:-0.01em;overflow-wrap:anywhere}
+.artist{color:var(--fg-dim);font-size:15px;margin:0 0 14px;overflow-wrap:anywhere}
+audio{width:100%;height:38px;display:block}
+.heard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font:500 12.5px/1.2 var(--font-mono);color:var(--fg-faint);font-variant-numeric:tabular-nums}
+.heard.enough{color:var(--ok)}
+.links{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;font-family:var(--font-body);font-size:12.5px}
+.links a{color:var(--accent);text-decoration:none}
+.links a:hover{text-decoration:underline}
+
+/* ---- khối chấm 3 trục ---- */
+.axis-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.axis-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.axis-title{font:700 14.5px/1.2 var(--font-display);display:flex;align-items:center;gap:8px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.axis-sub{font-size:12.5px;color:var(--fg-dim)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scale-6{grid-template-columns:repeat(6,1fr)}
+.opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 6px;border:1.5px solid var(--line);border-radius:9px;background:var(--panel-2);text-align:center;transition:transform .08s,border-color .12s,background .12s}
+.opt:hover{border-color:var(--c);transform:translateY(-1px)}
+.opt .num{font:700 17px/1 var(--font-display);color:var(--c)}
+.opt .lbl{font-size:11.5px;line-height:1.25;color:var(--fg-dim)}
+.opt .hk{font:500 10px/1 var(--font-mono);color:var(--fg-faint);margin-top:2px}
+.opt.sel{background:var(--c);border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 24%,transparent)}
+.opt.sel .num,.opt.sel .lbl,.opt.sel .hk{color:#fff}
+.opt-na{--c:var(--na)}
+
+/* ---- phụ ---- */
+.row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:12px}
+.lab{font:500 11px/1 var(--font-mono);color:var(--fg-faint);letter-spacing:.07em;text-transform:uppercase;min-width:96px}
+.seg{display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{padding:6px 12px;border:0;background:var(--panel);font-size:13px;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#fff;font-weight:600}
+.note{flex:1 1 240px;min-width:0;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+
+/* ---- điều hướng ---- */
+.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0 22px}
+.keys{margin-left:auto;font:400 11.5px/1.7 var(--font-mono);color:var(--fg-faint);text-align:right}
+kbd{font:500 11px/1 var(--font-mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:2px 4px;background:var(--panel)}
+
+/* ---- bản đồ ---- */
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:4px;margin-top:10px}
+.cell{aspect-ratio:1;border:1px solid var(--line);border-radius:4px;background:var(--panel);font:500 10px/1 var(--font-mono);color:var(--fg-faint);padding:0;display:flex;align-items:center;justify-content:center}
+.cell.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.cell.part{background:var(--partial);border-color:var(--partial);color:#fff}
+.cell.err{background:var(--na);border-color:var(--na);color:#fff}
+.cell.now{outline:2px solid var(--fg);outline-offset:1px}
+h2{font:700 13px/1.2 var(--font-display);margin:24px 0 2px;letter-spacing:.02em;text-transform:uppercase;color:var(--fg-dim)}
+.sm{font-size:12.5px;color:var(--fg-faint);margin:4px 0 0}
+.done-banner{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:14px 16px;margin-bottom:16px;font-size:14px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--fg);max-width:min(680px,92vw);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog textarea{width:100%;height:240px;font:400 12px/1.5 var(--font-mono);border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);padding:10px;resize:vertical}
+
+@media (max-width:680px){
+  .scale,.scale-6{grid-template-columns:repeat(3,1fr)}
+  .keys{display:none}
+  .count{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="top">
+  <div class="top-row">
+    <h1 id="page-title">Hiệu chuẩn 20 bài — Gán nhãn v2</h1>
+    <label class="who">tên bạn <input id="who" placeholder="han / thy / nhu" autocomplete="off" spellcheck="false"></label>
+    <div class="acts">
+      <button class="btn btn-primary" id="save">Lưu file CSV</button>
+      <button class="btn" id="show">Hiện CSV</button>
+      <button class="btn" id="load">Nạp lại CSV cũ</button>
+      <input type="file" id="file" accept=".csv" hidden>
+    </div>
+    <div class="count"><b id="n">0</b> / <span id="tot">0</span> &nbsp;·&nbsp; <span id="left"></span></div>
+  </div>
+  <div class="bar"><i id="fill"></i></div>
+</div>
+
+<div class="rules" id="rules">
+  <button onclick="document.getElementById('rules').hidden=true">ẩn</button>
+  <b>Quy tắc chấm v2 (thang 1–5 theo 3 trục)</b>
+  <ul>
+    <li><b>Nghe trước, tra lời sau:</b> phát ít nhất 20 giây rồi chấm <b>Valence</b> và <b>Energy</b> theo âm thanh trước khi đọc lời chorus.</li>
+    <li><b>Chỉ tra lời đoạn Chorus:</b> được bấm nút "Tìm lời Chorus" để đọc câu chữ, <b>TUYỆT ĐỐI KHÔNG</b> xem tag Last.fm, genre, mood hay hỏi ChatGPT.</li>
+    <li><b>Tách bạch nhạc & lời:</b> bài nhạc vui nhưng lời buồn thì cứ chấm Valence cao và Lời thấp. Nhạc không lời / không tìm được lời → bấm <b>NA</b>.</li>
+    <li><b>Độ đồng thuận theo khoảng:</b> chênh <b>≤ 1 bậc</b> được coi là đồng thuận; chỉ bài chênh <b>≥ 2 bậc</b> mới đưa sang người thứ 3 phán quyết.</li>
+  </ul>
+</div>
+
+<div class="done-banner" id="done" hidden></div>
+
+<div class="card">
+  <div class="card-head">
+    <span class="chip" id="id">M001</span>
+    <span class="chip" id="pos">bài 1 / 180</span>
+    <span class="chip chip-ok" id="status-chip" hidden>Đã chấm đủ 3 trục</span>
+  </div>
+  <h2 class="title" id="name" style="text-transform:none;color:var(--fg)">—</h2>
+  <p class="artist" id="artist">—</p>
+  <audio id="player" controls preload="none"></audio>
+  <div class="heard" id="heard">
+    <span id="heard-txt">đã nghe 0:00</span>
+    <div class="links">
+      <a id="lyrics-link" href="#" target="_blank" rel="noopener">🔍 Tìm lời Chorus (Google)</a>
+      <a id="spotify" href="#" target="_blank" rel="noopener">Mở trên Spotify</a>
+    </div>
+  </div>
+</div>
+
+<!-- Trục 1: Valence -->
+<div class="axis-box" style="--c:var(--v)">
+  <div class="axis-head">
+    <div class="axis-title"><span class="dot" style="background:var(--v)"></span>1. Valence — Sắc thái âm nhạc (CHỈ nghe nhạc)</div>
+    <div class="axis-sub">1 = rất tối/đau/dữ &nbsp;↔&nbsp; 3 = trung tính &nbsp;↔&nbsp; 5 = rất sáng/vui tươi</div>
+  </div>
+  <div class="scale" id="scale-v"></div>
+</div>
+
+<!-- Trục 2: Energy -->
+<div class="axis-box" style="--c:var(--e)">
+  <div class="axis-head">
+    <div class="axis-title"><span class="dot" style="background:var(--e)"></span>2. Energy — Cường độ & năng lượng âm thanh</div>
+    <div class="axis-sub">1 = rất yên tĩnh/êm &nbsp;↔&nbsp; 3 = nhịp vừa đều &nbsp;↔&nbsp; 5 = rất dữ dội/bùng nổ</div>
+  </div>
+  <div class="scale" id="scale-e"></div>
+</div>
+
+<!-- Trục 3: Lyrics Chorus -->
+<div class="axis-box" style="--c:var(--l)">
+  <div class="axis-head">
+    <div class="axis-title"><span class="dot" style="background:var(--l)"></span>3. Lời bài hát — Sắc thái đoạn Chorus</div>
+    <div class="axis-sub">Chấm SAU khi chấm nhạc · Nhạc không lời / không rõ lời → chọn NA</div>
+  </div>
+  <div class="scale scale-6" id="scale-l"></div>
+</div>
+
+<div class="card" style="padding:14px 16px">
+  <div class="row">
+    <span class="lab">trích chorus</span>
+    <input class="note" id="chorus" placeholder="(tùy chọn) dán ngắn 1–2 câu chorus dùng để chấm..." autocomplete="off">
+  </div>
+  <div class="row">
+    <span class="lab">nghe được?</span>
+    <div class="seg" id="ok">
+      <button data-ok="1">1 — có</button><button data-ok="0">0 — link lỗi</button>
+    </div>
+    <span class="lab" style="min-width:64px">ghi chú</span>
+    <input class="note" id="note" placeholder="ví dụ: nhạc không lời, nhạc vui lời buồn, preview là intro..." autocomplete="off">
+  </div>
+</div>
+
+<div class="nav">
+  <button class="btn" id="prev">← Bài trước</button>
+  <button class="btn btn-primary" id="next">Bài sau →</button>
+  <button class="btn" id="jump">Tới bài chưa xong</button>
+  <div class="keys">
+    <kbd>1</kbd>–<kbd>5</kbd> Valence · <kbd>q w e r t</kbd> Energy · <kbd>a s d f g</kbd> Lời (<kbd>n</kbd> NA)<br>
+    <kbd>space</kbd> phát/dừng · <kbd>0</kbd> nghe lại từ đầu · <kbd>x</kbd> link lỗi · <kbd>←</kbd> <kbd>→</kbd> / <kbd>↵</kbd> chuyển bài
+  </div>
+</div>
+
+<h2 id="map-title">Bản đồ tiến độ</h2>
+<p class="sm">Xanh lá = đã chấm đủ 3 trục · Vàng = mới chấm dở · Xám = link lỗi. Bấm vào ô để nhảy tới bài đó.</p>
+<div class="map" id="map"></div>
+
+<h2>Lưu và nộp bài</h2>
+<p class="sm">Nhãn tự lưu trong trình duyệt sau mỗi lần bấm, nhưng cứ 25–30 bài nên bấm <b>Lưu file CSV</b> một lần để sao lưu chắc chắn. Xong đặt file vào <code>mood-model/annotation/v2/</code>.</p>
+
+<dialog id="dlg">
+  <h2 style="margin-top:0">CSV</h2>
+  <p class="sm" id="dlg-sm">Copy toàn bộ và dán vào file CSV.</p>
+  <textarea id="dlg-ta" readonly></textarea>
+  <div class="acts" style="margin-top:12px">
+    <button class="btn btn-primary" id="dlg-copy">Copy</button>
+    <button class="btn" onclick="document.getElementById('dlg').close()">Đóng</button>
+  </div>
+</dialog>
+
+</div>
+<script>
+"use strict";
+const TRACKS = [{"id": "C001", "url": "https://p.scdn.co/mp3-preview/8d1010f832ae7a9d2dab8f3b01395c65b3575618?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/1Z4TANFBkiX5KV7QoGT81T", "name": "In Death - Is Death", "artist": "Meshuggah"}, {"id": "C002", "url": "https://p.scdn.co/mp3-preview/5122ae06dfe4b74b622645dd576c0fb10a1802b1?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/3pzwBzdL3epdHht4mubbYZ", "name": "Hidden Faces", "artist": "Neurosis"}, {"id": "C003", "url": "https://p.scdn.co/mp3-preview/785dc3bf77d04cd53c6c2cdc8cb88f82826897fe?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/0QuabqEesH28J0SHs8cAFM", "name": "Buggley Eyes", "artist": "NOFX"}, {"id": "C004", "url": "https://p.scdn.co/mp3-preview/1e5b6ea736224aa7cf72d1a6f81d7189c3732c67?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/1BgqXYebLntiA4etMGoDJg", "name": "I Don't Wanna Dance", "artist": "Eddy Grant"}, {"id": "C005", "url": "https://p.scdn.co/mp3-preview/eae45e8d0faf71ef321070b03d43654eb1787a08?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/5jOaWGURTGf128H5Ck16yX", "name": "Wandering Star", "artist": "Portishead"}, {"id": "C006", "url": "https://p.scdn.co/mp3-preview/1e3325de1306f38b1b477d14104f65d862360ac1?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/0sfFm3HnFXxOAQVIM6e1Rn", "name": "When She Cries", "artist": "Andy McKee"}, {"id": "C007", "url": "https://p.scdn.co/mp3-preview/100923e4697ba0166202b319e90ad1b79aeaff5e?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/01M51iepGfV71Pr908CXDY", "name": "Unbelievable", "artist": "EMF"}, {"id": "C008", "url": "https://p.scdn.co/mp3-preview/4d41027506605d1c79329303377a710cedf4c942?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/0ekX8f90SM9yxk9ipmhUvO", "name": "Scatman's World", "artist": "Scatman John"}, {"id": "C009", "url": "https://p.scdn.co/mp3-preview/bbbb9fdfde2ea7d35dea84ffbb483e2ee747747a?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/4a3nuNsh9X23PjDLyTLEyL", "name": "1978", "artist": "Do Make Say Think"}, {"id": "C010", "url": "https://p.scdn.co/mp3-preview/012674d5c93a6ab0ebab8696377df27f2af637fa?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/01ErcIbZq5BuJbHHIVcnTk", "name": "Midnight At The Oasis", "artist": "Maria Muldaur"}, {"id": "C011", "url": "https://p.scdn.co/mp3-preview/c08d1f8a339b25de8364f43714a5ce5e117bb638?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/29jnT8rzXG3GUUkobZGgpS", "name": "I'm Shady", "artist": "Eminem"}, {"id": "C012", "url": "https://p.scdn.co/mp3-preview/d7e4b7bed89c2a3c75f3632b69da32ae484de0b1?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/0fsagDayXIVsTbXBoJjrgh", "name": "Saffron's Curse", "artist": "Cradle of Filth"}, {"id": "C013", "url": "https://p.scdn.co/mp3-preview/744a132f4fc2515f38d36ae47468aa68bf0e374d?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/1kz0EaB1sovbmP3VNV5vhw", "name": "Nowhere Near", "artist": "Yo La Tengo"}, {"id": "C014", "url": "https://p.scdn.co/mp3-preview/7aab8bbb38d57bb55d2cb23c8abf2a0875cec681?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/0tKDyXdMJJV1f2I0choOb2", "name": "La chute de l'ange", "artist": "Dark Sanctuary"}, {"id": "C015", "url": "https://p.scdn.co/mp3-preview/d64c57a595e566353d0f8a1a612296eef2a3c716?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/2T6zoM5P16TEkI2aH2JEpo", "name": "They Say I'm Different", "artist": "Betty Davis"}, {"id": "C016", "url": "https://p.scdn.co/mp3-preview/8157b266d52a1d2d41a3c74f7ab19fd502a7c7fd?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/69tYXzWmt0ApHyBp5FQ0np", "name": "The Black Pearl", "artist": "Klaus Badelt"}, {"id": "C017", "url": "https://p.scdn.co/mp3-preview/671fb8d4c9be20a2292051a49d1e508e679f96a9?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/2uScQp1u1z9tKCHEpUuj4M", "name": "Dark Avenger", "artist": "Manowar"}, {"id": "C018", "url": "https://p.scdn.co/mp3-preview/980f3b31d0d2ae9cfb3c61b80af6332cdb1d942d?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/0w7p2NXlipkTCcfhZVhkAi", "name": "When It Flows", "artist": "Great Lake Swimmers"}, {"id": "C019", "url": "https://p.scdn.co/mp3-preview/a4c2e1bdf9679338fc8b20989b9114db7937a8fa?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/4v1ETu9iDDUZzNzRgM3hcR", "name": "Now It's On", "artist": "Grandaddy"}, {"id": "C020", "url": "https://p.scdn.co/mp3-preview/a87d67f6a6ba678506a6bc11aac58e65124692c6?cid=774b29d4f13844c495f206cafdad9c86", "sp": "https://open.spotify.com/track/40USvqU45U3Q1vDHP7MNPe", "name": "All About Our Love", "artist": "Sade"}];
+const MODE = "calibration";
+const COLS = ["item_id","link_nghe_30s","link_spotify","ten_bai","nghe_si",
+              "valence","energy","lyrics_chorus","chorus_trich","nghe_duoc","ghi_chu"];
+
+const V_OPTS = [
+  {v:"1", lbl:"Rất tiêu cực", hk:"1"},
+  {v:"2", lbl:"Hơi tiêu cực", hk:"2"},
+  {v:"3", lbl:"Trung tính",   hk:"3"},
+  {v:"4", lbl:"Hơi tích cực", hk:"4"},
+  {v:"5", lbl:"Rất tích cực", hk:"5"},
+];
+const E_OPTS = [
+  {v:"1", lbl:"Rất thấp",   hk:"q"},
+  {v:"2", lbl:"Thấp / êm",  hk:"w"},
+  {v:"3", lbl:"Trung bình", hk:"e"},
+  {v:"4", lbl:"Cao / mạnh", hk:"r"},
+  {v:"5", lbl:"Rất dữ dội", hk:"t"},
+];
+const L_OPTS = [
+  {v:"1",  lbl:"Rất tiêu cực", hk:"a"},
+  {v:"2",  lbl:"Hơi tiêu cực", hk:"s"},
+  {v:"3",  lbl:"Trung tính",   hk:"d"},
+  {v:"4",  lbl:"Hơi tích cực", hk:"f"},
+  {v:"5",  lbl:"Rất tích cực", hk:"g"},
+  {v:"NA", lbl:"Không lời/rõ", hk:"n", na:true},
+];
+
+let state = {labels:{}, idx:0};
+let who = "";
+let heard = 0, lastT = 0;
+
+const $ = id => document.getElementById(id);
+const storageKey = () => "moodlabel:v2:" + MODE + ":" + (who || "_");
+
+function save(){ try{ localStorage.setItem(storageKey(), JSON.stringify(state)); }catch(e){} }
+function restore(){
+  try{
+    const raw = localStorage.getItem(storageKey());
+    if(raw){ const d = JSON.parse(raw); state = {labels:d.labels||{}, idx:d.idx||0}; return true; }
+  }catch(e){}
+  state = {labels:{}, idx:0};
+  return false;
+}
+const cur = () => TRACKS[state.idx];
+function rec(id){
+  if(!state.labels[id]) state.labels[id] = {v:"", e:"", l:"", chorus:"", ok:"1", note:""};
+  return state.labels[id];
+}
+function statusOf(id){
+  const r = state.labels[id];
+  if(!r) return "empty";
+  if(String(r.ok) === "0") return "err";
+  if(r.v && r.e && r.l) return "done";
+  if(r.v || r.e || r.l) return "part";
+  return "empty";
+}
+const nDone = () => TRACKS.filter(t => { const s = statusOf(t.id); return s === "done" || s === "err"; }).length;
+
+function buildScale(containerId, opts, field){
+  const box = $(containerId);
+  opts.forEach(o => {
+    const b = document.createElement("button");
+    b.className = "opt" + (o.na ? " opt-na" : "");
+    b.dataset.val = o.v;
+    b.innerHTML = `<span class="num">${o.v}</span><span class="lbl">${o.lbl}</span><span class="hk">${o.hk}</span>`;
+    b.onclick = () => {
+      const r = rec(cur().id);
+      r[field] = o.v;
+      r.ok = "1";
+      save(); render();
+    };
+    box.appendChild(b);
+  });
+}
+
+function buildUI(){
+  $("tot").textContent = TRACKS.length;
+  $("map-title").textContent = "Bản đồ " + TRACKS.length + " bài";
+  buildScale("scale-v", V_OPTS, "v");
+  buildScale("scale-e", E_OPTS, "e");
+  buildScale("scale-l", L_OPTS, "l");
+
+  const map = $("map");
+  TRACKS.forEach((t, i) => {
+    const c = document.createElement("button");
+    c.className = "cell"; c.textContent = i + 1; c.title = t.id + " — " + t.name;
+    c.onclick = () => go(i);
+    map.appendChild(c);
+  });
+}
+
+function go(i){
+  state.idx = Math.max(0, Math.min(TRACKS.length - 1, i));
+  heard = 0; lastT = 0;
+  save(); render(); loadAudio();
+}
+function loadAudio(){
+  const p = $("player");
+  p.pause(); p.src = cur().url; p.load();
+}
+function firstIncomplete(){
+  for(let i = 0; i < TRACKS.length; i++){
+    const s = statusOf(TRACKS[i].id);
+    if(s !== "done" && s !== "err") return i;
+  }
+  return -1;
+}
+
+function render(){
+  const t = cur(), r = rec(t.id);
+  const done = nDone();
+  $("n").textContent = done;
+  $("fill").style.width = (100 * done / TRACKS.length) + "%";
+  const rem = TRACKS.length - done;
+  $("left").textContent = rem ? ("còn " + rem + " bài") : "đã xong hết!";
+
+  $("id").textContent = t.id;
+  $("pos").textContent = "bài " + (state.idx + 1) + " / " + TRACKS.length;
+  const st = statusOf(t.id);
+  $("status-chip").hidden = (st !== "done");
+  $("name").textContent = t.name;
+  $("artist").textContent = t.artist;
+  $("spotify").href = t.sp;
+  const q = encodeURIComponent(`"${t.name}" "${t.artist}" lyrics chorus`);
+  $("lyrics-link").href = "https://www.google.com/search?q=" + q;
+
+  $("scale-v").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", r.v === b.dataset.val));
+  $("scale-e").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", r.e === b.dataset.val));
+  $("scale-l").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", r.l === b.dataset.val));
+
+  $("ok").querySelectorAll("button").forEach(b => b.classList.toggle("on", String(r.ok) === b.dataset.ok));
+  $("chorus").value = r.chorus || "";
+  $("note").value = r.note || "";
+
+  const cells = $("map").children;
+  for(let i = 0; i < TRACKS.length; i++){
+    const s = statusOf(TRACKS[i].id);
+    const c = cells[i];
+    c.className = "cell" + (s === "done" ? " done" : s === "part" ? " part" : s === "err" ? " err" : "") + (i === state.idx ? " now" : "");
+  }
+
+  $("prev").disabled = state.idx === 0;
+  $("next").disabled = state.idx === TRACKS.length - 1;
+  $("done").hidden = rem > 0;
+  if(rem === 0){
+    const fname = csvFilename();
+    $("done").innerHTML = `<b>Đã chấm xong cả ${TRACKS.length} bài!</b> Bấm <b>Lưu file CSV</b> để tải <code>${fname}</code> và lưu vào <code>mood-model/annotation/v2/</code>.`;
+  }
+  renderHeard();
+}
+
+function renderHeard(){
+  const s = Math.floor(heard);
+  const mm = Math.floor(s / 60), ss = String(s % 60).padStart(2, "0");
+  $("heard-txt").textContent = "đã nghe " + mm + ":" + ss + (s >= 20 ? " ✓ đủ 20s" : "");
+  $("heard").classList.toggle("enough", s >= 20);
+}
+
+/* ---------- CSV ---------- */
+function csvCell(s){
+  s = String(s == null ? "" : s);
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function toCSV(){
+  const lines = [COLS.join(",")];
+  TRACKS.forEach(t => {
+    const r = state.labels[t.id] || {};
+    const ok = r.ok != null ? String(r.ok) : "";
+    const row = [
+      t.id, t.url, t.sp, t.name, t.artist,
+      ok === "0" ? "" : (r.v || ""),
+      ok === "0" ? "" : (r.e || ""),
+      ok === "0" ? "" : (r.l || ""),
+      r.chorus || "",
+      (r.v || r.e || r.l || ok === "0") ? (ok || "1") : "",
+      r.note || ""
+    ];
+    lines.push(row.map(csvCell).join(","));
+  });
+  return lines.join("\n") + "\n";
+}
+function parseCSV(text){
+  const rows = []; let row = [], cell = "", q = false;
+  for(let i = 0; i < text.length; i++){
+    const ch = text[i], nx = text[i + 1];
+    if(q){
+      if(ch === '"' && nx === '"'){ cell += '"'; i++; }
+      else if(ch === '"'){ q = false; }
+      else cell += ch;
+    }else{
+      if(ch === '"') q = true;
+      else if(ch === ','){ row.push(cell); cell = ""; }
+      else if(ch === '\n'){ row.push(cell); rows.push(row); row = []; cell = ""; }
+      else if(ch === '\r'){}
+      else cell += ch;
+    }
+  }
+  if(cell.length || row.length){ row.push(cell); rows.push(row); }
+  return rows;
+}
+function csvFilename(){
+  const slug = (who || "ban").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_") || "ban";
+  return MODE === "calibration" ? `hieu_chuan_${slug}_v2.csv` : `nhan_${slug}_v2.csv`;
+}
+function downloadCSV(){
+  const blob = new Blob(["\ufeff" + toCSV()], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = csvFilename();
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+function importCSV(text){
+  const rows = parseCSV(text.replace(/^\ufeff/, ""));
+  if(rows.length < 2) return 0;
+  const hdr = rows[0].map(h => h.trim());
+  const idxOf = name => hdr.indexOf(name);
+  const iId = idxOf("item_id"), iV = idxOf("valence"), iE = idxOf("energy"),
+        iL = idxOf("lyrics_chorus"), iCh = idxOf("chorus_trich"),
+        iOk = idxOf("nghe_duoc"), iNote = idxOf("ghi_chu");
+  if(iId < 0) return 0;
+  let loaded = 0;
+  for(let i = 1; i < rows.length; i++){
+    const r = rows[i]; if(!r || !r[iId]) continue;
+    const id = r[iId].trim();
+    const v = iV >= 0 ? (r[iV] || "").trim() : "";
+    const e = iE >= 0 ? (r[iE] || "").trim() : "";
+    const l = iL >= 0 ? (r[iL] || "").trim().toUpperCase() : "";
+    const ch = iCh >= 0 ? (r[iCh] || "").trim() : "";
+    const ok = iOk >= 0 ? (r[iOk] || "").trim() : "";
+    const note = iNote >= 0 ? (r[iNote] || "").trim() : "";
+    if(v || e || l || ch || note || ok === "0"){
+      state.labels[id] = {v, e, l, chorus:ch, ok: ok === "0" ? "0" : "1", note};
+      loaded++;
+    }
+  }
+  save(); render();
+  return loaded;
+}
+
+/* ---------- sự kiện ---------- */
+function bindEvents(){
+  const p = $("player");
+  p.addEventListener("timeupdate", () => {
+    const dt = p.currentTime - lastT;
+    if(dt > 0 && dt < 1.5) heard += dt;
+    lastT = p.currentTime;
+    renderHeard();
+  });
+  p.addEventListener("seeked", () => { lastT = p.currentTime; });
+
+  $("who").addEventListener("input", e => {
+    who = e.target.value.trim().toLowerCase();
+    try{ localStorage.setItem("moodlabel:v2:lastwho", who); }catch(err){}
+    restore(); render(); loadAudio();
+  });
+
+  $("ok").querySelectorAll("button").forEach(b => {
+    b.onclick = () => {
+      const r = rec(cur().id);
+      r.ok = b.dataset.ok;
+      save(); render();
+    };
+  });
+  $("chorus").addEventListener("input", e => { rec(cur().id).chorus = e.target.value; save(); });
+  $("note").addEventListener("input", e => { rec(cur().id).note = e.target.value; save(); });
+
+  $("prev").onclick = () => go(state.idx - 1);
+  $("next").onclick = () => go(state.idx + 1);
+  $("jump").onclick = () => { const i = firstIncomplete(); if(i >= 0) go(i); };
+
+  $("save").onclick = downloadCSV;
+  $("show").onclick = () => {
+    $("dlg-ta").value = toCSV();
+    $("dlg-sm").textContent = "Copy toàn bộ và dán vào file " + csvFilename() + ".";
+    $("dlg").showModal();
+  };
+  $("dlg-copy").onclick = () => {
+    $("dlg-ta").select();
+    navigator.clipboard?.writeText($("dlg-ta").value);
+  };
+  $("load").onclick = () => $("file").click();
+  $("file").onchange = e => {
+    const f = e.target.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { const n = importCSV(String(rd.result || "")); alert("Đã nạp " + n + " bài."); };
+    rd.readAsText(f, "utf-8");
+    e.target.value = "";
+  };
+
+  const eMap = {q:"1", w:"2", e:"3", r:"4", t:"5"};
+  const lMap = {a:"1", s:"2", d:"3", f:"4", g:"5", n:"NA"};
+  document.addEventListener("keydown", ev => {
+    if(ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA") return;
+    if(ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const k = ev.key.toLowerCase();
+    if(k >= "1" && k <= "5"){
+      ev.preventDefault();
+      const r = rec(cur().id); r.v = k; r.ok = "1"; save(); render();
+    }else if(eMap[k]){
+      ev.preventDefault();
+      const r = rec(cur().id); r.e = eMap[k]; r.ok = "1"; save(); render();
+    }else if(k === "0"){
+      ev.preventDefault();
+      const pl = $("player"); pl.currentTime = 0; lastT = 0; pl.play();
+    }else if(lMap[k]){
+      ev.preventDefault();
+      const r = rec(cur().id); r.l = lMap[k]; r.ok = "1"; save(); render();
+    }else if(k === " "){
+      ev.preventDefault();
+      const pl = $("player"); pl.paused ? pl.play() : pl.pause();
+    }else if(k === "x"){
+      ev.preventDefault();
+      const r = rec(cur().id); r.ok = r.ok === "0" ? "1" : "0"; save(); render();
+    }else if(ev.key === "ArrowLeft"){
+      ev.preventDefault(); go(state.idx - 1);
+    }else if(ev.key === "ArrowRight" || ev.key === "Enter"){
+      ev.preventDefault(); go(state.idx + 1);
+    }
+  });
+}
+
+(function init(){
+  buildUI();
+  try{ who = localStorage.getItem("moodlabel:v2:lastwho") || ""; }catch(e){}
+  $("who").value = who;
+  restore();
+  bindEvents();
+  render();
+  loadAudio();
+})();
+</script>
+</body>
+</html>

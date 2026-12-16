@@ -20,3 +20,11 @@ models/
 seminar/
 
 TONG_QUAN_DU_AN.md
+
+# taste-model của TV2 nối bằng symlink ra ../taste-model (src/mood/taste.py cần),
+# không phải nội dung của repo này
+taste-model
+
+# Bộ chia của TV1 nối bằng symlink ra ../data (src/mood/splits.py cần), 1,1 GB
+data/train.csv
+data/test.csv
