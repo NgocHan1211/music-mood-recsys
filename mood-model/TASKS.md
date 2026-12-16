@@ -293,8 +293,9 @@ Còn lại của vòng 2:
       tổng 227/227 xanh. Mục 38
 - [x] **Nhúng lời bài hát vào phiếu** — `src/mood/fetch_lyrics.py` tải từ lrclib.net
       (187/200 khớp chính xác, 167 có lời, 21 instrumental, 12 không thấy), `tach_chorus()`
-      rút sẵn điệp khúc 129/167 bài. Bỏ nút tra Google (576 lượt chuyển tab, lại còn hiện
-      genre + mood). Lời bị che tới khi nghe đủ 20 giây. 18 test mới, tổng 245/245 xanh. Mục 39
+      rút sẵn điệp khúc 132/167 bài. Bỏ nút tra Google (576 lượt chuyển tab, lại còn hiện
+      genre + mood). Lời bị che tới khi nghe đủ 20 giây. Mở phiếu thật ra xem thì tìm được
+      2 lỗi của bộ rút chorus, đã sửa và khoá bằng test. 21 test mới, tổng 248/248 xanh. Mục 39
 - [x] Chốt: **không commit** 4 file `annotation/v2/*.html` (nhúng lời, bản quyền) — gỡ khỏi
       git, chặn bằng `.gitignore`, gửi tay qua Drive/Zalo. Mục 39.6
 - [ ] **Gửi `gan_nhan_v2_han.html` cho Hân và `gan_nhan_v2_thy.html` cho Thy** qua Drive/Zalo

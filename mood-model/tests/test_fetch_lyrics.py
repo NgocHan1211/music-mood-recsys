@@ -180,3 +180,42 @@ def test_json_nhung_vao_html_phai_doc_lai_duoc(tmp_path):
     doan = html[html.index("[", i):html.index("\n", html.index("[", i))].rstrip(";")
     lai = json.loads(doan)
     assert lai[0]["loi"] == 'don\'t "stop" <b>me</b>\nnow\\yeah'
+
+
+# --- Hai ca dưới đây là lỗi tìm ra khi mở phiếu thật ra xem, không phải ca bịa ---
+
+def test_chon_hook_lap_nhieu_chu_khong_chon_kho_lap_nguyen_van():
+    """Bài thật: "Free Your Mind" (En Vogue).
+
+    Hook lặp 9 lần nhưng mỗi lần xuống dòng một kiểu, nên so trùng NGUYÊN KHỐI
+    đếm được ít và thua một khổ phụ lặp đúng 2 lần. Phải chấm điểm khối theo độ
+    lặp của từng dòng mới ra đúng điệp khúc.
+    """
+    loi = "\n".join([
+        "Khổ phụ dòng A", "Khổ phụ dòng B", "",
+        "Hook một", "Hook hai", "",
+        "Khổ phụ dòng A", "Khổ phụ dòng B", "",   # lặp nguyên văn 2 lần
+        "Hook một, hook hai",                      # cùng nội dung, khác cách ngắt dòng
+        "Hook một", "", "Hook một", "Hook hai", "",
+        "Hook một", "Hook hai",
+    ])
+    ch, cach = tach_chorus(loi)
+    assert "Hook" in ch and "Khổ phụ" not in ch
+    # Số lần báo ra phải là độ lặp thật của dòng tiêu biểu, không phải 2.
+    assert "2 lần" not in cach
+
+
+def test_khoi_qua_dai_khong_duoc_goi_la_diep_khuc():
+    """Khối 15 dòng là cả một đoạn, không phải chorus — phải rơi xuống nấc cửa sổ."""
+    dai = [f"dòng dài {i}" for i in range(15)]
+    loi = "\n".join(dai + [""] + dai + ["", "ngắn một", "ngắn hai", "", "ngắn một", "ngắn hai"])
+    ch, cach = tach_chorus(loi)
+    assert len(ch.split("\n")) <= 12
+    assert "dòng dài" not in ch
+    assert ch == "ngắn một\nngắn hai"
+
+
+def test_nhan_chorus_cung_phai_chiu_tran_do_dai():
+    loi = "[Chorus]\n" + "\n".join(f"dòng {i}" for i in range(20))
+    ch, _ = tach_chorus(loi)
+    assert len(ch.split("\n")) <= 12 if ch else True

@@ -2931,24 +2931,51 @@ Trên 200 bài không trùng (192 bài phiếu + 20 bài hiệu chuẩn, chồng
 12 bài không tìm thấy vẫn giữ nút tra Google riêng cho bài đó, kèm nhắc lại
 **không được đoán lời từ tên bài** (quy tắc ngoại lệ 2 của trục lời).
 
-### 39.3 Rút đoạn điệp khúc: 129/167 bài
+### 39.3 Rút đoạn điệp khúc: 132/167 bài
 
 Dán nguyên lời đầy đủ thì người chấm vẫn phải tự dò đoạn nào là chorus. `tach_chorus()`
 rút sẵn, theo ba nấc giảm dần độ tin cậy:
 
 | Cách tìm ra | Số bài |
 |---|---:|
-| Nhãn `[Chorus]` có sẵn trong lời | 2 |
-| Khối (cách nhau bằng dòng trống) lặp lại ≥ 2 lần | 66 |
-| Cụm 4 dòng liên tiếp lặp lại | 36 |
-| Cụm 3 dòng liên tiếp lặp lại | 12 |
-| Cụm 2 dòng liên tiếp lặp lại | 13 |
-| **Rút được** | **129 / 167 (77,2%)** |
-| Không có đoạn nào lặp → hiện thẳng lời đầy đủ | 38 |
+| Nhãn `[Chorus]` có sẵn trong lời | 1 |
+| Khối (cách nhau bằng dòng trống) có các dòng lặp nhiều nhất | 95 |
+| Cụm 4 dòng liên tiếp lặp lại | 23 |
+| Cụm 3 dòng liên tiếp lặp lại | 3 |
+| Cụm 2 dòng liên tiếp lặp lại | 10 |
+| **Rút được** | **132 / 167 (79,0%)** |
+| Không có đoạn nào lặp → hiện thẳng lời đầy đủ | 35 |
 
-Đoạn rút ra dài trung bình **4,0 dòng**. So trùng có hạ chuẩn (bỏ dấu câu, hạ chữ
-thường, gộp khoảng trắng) vì nguồn hay viết khác dấu câu giữa hai lần lặp —
-`"Oh, baby!"` và `"Oh baby"` phải tính là một.
+Đoạn rút ra dài trung bình **4,6 dòng**, dài nhất **12 dòng** (trần `TRAN_KHOI`).
+So trùng có hạ chuẩn (bỏ dấu câu, hạ chữ thường, gộp khoảng trắng) vì nguồn hay
+viết khác dấu câu giữa hai lần lặp — `"Oh, baby!"` và `"Oh baby"` phải tính là một.
+
+#### Hai lỗi tìm ra khi mở phiếu thật ra xem
+
+Bản đầu chấm điểm khối bằng cách **so trùng nguyên khối**: khối nào xuất hiện lại
+y hệt nhiều lần nhất thì là chorus. Mở phiếu ra, bài đầu tiên đã sai ngay.
+
+**B179 — *Free Your Mind* (En Vogue).** Hook thật là *"Free your mind / And the rest
+will follow"*, các dòng của nó lặp **9 lần**. Nhưng mỗi lần lặp nguồn lại ngắt dòng
+một kiểu (`"Free your mind"` đứng riêng, rồi `"Free your mind, and the rest will
+follow"` một dòng), nên **không khối nào trùng nguyên văn quá 2 lần** — và máy trả
+về một khổ phụ lặp đúng 2 lần, hoàn toàn không phải điệp khúc.
+
+Sửa: chấm điểm mỗi khối bằng **độ lặp trung bình của từng dòng trong khối** thay vì
+độ lặp của cả khối. Cách này miễn nhiễm với chuyện ngắt dòng khác nhau giữa các lần
+lặp. Tác động trên 167 bài có lời: **giữ nguyên 114, đổi 53**, trong đó 32 bài đoạn
+mới có độ lặp cao hơn hẳn (ví dụ *The Pimp and the Priest* — The Dear Hunter: lặp
+trung bình 4,0 → 16,0), 14 bài trả về **cả khối thay cho một cụm 2–4 dòng** nên điểm
+độ-lặp thấp hơn chút nhưng đoạn trọn vẹn hơn. Độ phủ 129 → 132.
+
+**Lỗi thứ hai lộ ra ngay sau đó:** đoạn dài nhất lên tới **24 dòng** — đó là cả một
+đoạn nhạc, gọi là "điệp khúc" là sai. Thêm trần `TRAN_KHOI = 12` (phân vị 90 của độ
+dài khối là 8 dòng, chỉ 4/132 bài vượt 12); khối vượt trần rơi xuống nấc cửa sổ
+trượt. Dài nhất còn 12, trung bình 5,0 → 4,6.
+
+Cả hai ca đã khoá lại bằng test (`test_chon_hook_lap_nhieu_chu_khong_chon_kho_lap_nguyen_van`,
+`test_khoi_qua_dai_khong_duoc_goi_la_diep_khuc`). Sửa `tach_chorus` không phải tải
+lại mạng: `python -m src.mood.fetch_lyrics --tinh-lai` rút lại từ lời đã có trong cache.
 
 Phiếu luôn in **cách máy tìm ra** ngay cạnh đoạn chorus ("khối lặp lại 4 lần",
 "cụm 2 dòng lặp lại 2 lần"), kèm nút mở lời đầy đủ. Người chấm thấy máy rút sai
@@ -2974,9 +3001,10 @@ bỏ hẳn việc gõ tay cột tùy chọn ấy.
 1. **Lời lrclib do cộng đồng đóng góp**, không phải bản chép chính thức. Khớp đúng
    (tên bài, nghệ sĩ) chặn được phần lớn nhầm lẫn nhưng không chặn hết: lời có thể
    chép từ một bản phát hành khác của cùng bài.
-2. **Đoạn chorus là máy đoán.** 38/167 bài không có đoạn lặp nào nên không rút được;
-   với 129 bài còn lại, nấc "cụm 2 dòng" (13 bài) yếu nhất — hai dòng trùng nhau
-   chưa chắc đã là điệp khúc.
+2. **Đoạn chorus là máy đoán.** 35/167 bài không có đoạn lặp nào nên không rút được;
+   với 132 bài còn lại, nấc "cụm 2 dòng" (10 bài) yếu nhất — hai dòng trùng nhau
+   chưa chắc đã là điệp khúc. Mục 39.3 kể hai ca sai tìm được chỉ bằng việc mở
+   phiếu thật ra xem bài đầu tiên; rất có thể còn ca khác chưa lộ.
 3. **21 bài báo instrumental vẫn nên nghe kiểm.** Cờ `instrumental` của lrclib cũng
    do cộng đồng đặt; trục lời chấm `NA` thì cứ theo tai mình, đừng theo cờ.
 4. **Lời bài hát có bản quyền.** Kho tải về nằm ở `data/external/loi_bai_hat.json`,
@@ -3005,4 +3033,11 @@ Những gì **vẫn nằm trong git** và đủ để kiểm chứng số liệu
 `NEO_KEY_KHONG_MO.csv`, và `tests/test_fetch_lyrics.py`. Người đọc báo cáo dựng
 lại được phiếu y hệt mà không cần file HTML trong repo.
 
-Đã chạy: **245/245 test xanh** (227 cũ + 18 mới trong `tests/test_fetch_lyrics.py`).
+Đã chạy: **248/248 test xanh** (227 cũ + 21 mới trong `tests/test_fetch_lyrics.py`).
+
+Ngoài pytest, phiếu còn được kiểm bằng **DOM giả (jsdom)**: nạp đúng file HTML sinh
+ra, nhập tên người gán nhãn, rồi kiểm 8 nhóm hành vi — lời bị che lúc đầu, mở ra sau
+khi `heard = 20`, nút lời đầy đủ, nút chép vào ô trích, khoá đóng lại khi đổi bài,
+nhánh instrumental, nhánh không tìm thấy lời, và việc xem lời **không** làm bài bị
+tính nhầm là đã chấm. Kiểm này chạy một lần bằng tay (jsdom không nằm trong
+`requirements.txt`, dự án không có hạ tầng test JS), không phải test hồi quy.
