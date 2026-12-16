@@ -64,6 +64,25 @@ h1{font:700 17px/1.2 var(--font-display);margin:0;letter-spacing:-0.01em}
 audio{width:100%;height:38px;display:block}
 .heard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px;font:500 12.5px/1.2 var(--font-mono);color:var(--fg-faint);font-variant-numeric:tabular-nums}
 .heard.enough{color:var(--ok)}
+/* --- Khung lời bài hát nhúng sẵn --- */
+.lyr{margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);overflow:hidden}
+.lyr-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel)}
+.lyr-t{font:700 12.5px/1.2 var(--font-display);color:var(--l);letter-spacing:.02em}
+.lyr-src{font:400 11.5px/1.3 var(--font-mono);color:var(--fg-faint)}
+.lyr-btn{margin-left:auto;font:500 11.5px/1 var(--font-body);padding:5px 9px;border:1px solid var(--line);
+  border-radius:6px;background:var(--panel-2);color:var(--fg-dim);cursor:pointer}
+.lyr-btn + .lyr-btn{margin-left:0}
+.lyr-btn:hover{border-color:var(--accent);color:var(--accent)}
+.lyr-body{margin:0;padding:11px 13px;font:400 13.5px/1.62 var(--font-body);color:var(--fg);
+  white-space:pre-wrap;word-break:break-word;max-height:230px;overflow:auto}
+.lyr-all{border-top:1px dashed var(--line);color:var(--fg-dim);font-size:12.5px;max-height:300px}
+.lyr-note{padding:11px 13px;font:400 12.5px/1.55 var(--font-body);color:var(--fg-dim)}
+.lyr-note b{color:var(--warn)}
+.lyr-lock{padding:12px 13px;font:400 12.5px/1.55 var(--font-body);color:var(--fg-faint);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lyr-lock button{font:600 12px/1 var(--font-body);padding:6px 11px;border:1px solid var(--line);
+  border-radius:6px;background:var(--panel);color:var(--fg-dim);cursor:pointer}
+.lyr-lock button:hover{border-color:var(--accent);color:var(--accent)}
 .links{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap;font-family:var(--font-body);font-size:12.5px}
 .links a{color:var(--accent);text-decoration:none}
 .links a:hover{text-decoration:underline}
@@ -143,8 +162,9 @@ dialog textarea{width:100%;height:240px;font:400 12px/1.5 var(--font-mono);borde
   <b>Quy tắc chấm v2 (thang 1–5 theo 3 trục)</b>
   <ul>
     <li><b>Nghe trước, tra lời sau:</b> phát ít nhất 20 giây rồi chấm <b>Valence</b> và <b>Energy</b> theo âm thanh trước khi đọc lời chorus.</li>
-    <li><b>Chỉ tra lời đoạn Chorus:</b> được bấm nút "Tìm lời Chorus" để đọc câu chữ, <b>TUYỆT ĐỐI KHÔNG</b> xem tag Last.fm, genre, mood hay hỏi ChatGPT.</li>
+    <li><b>Lời đã nhúng sẵn trong trang:</b> không cần ra Google nữa. Lời hiện ra sau khi nghe đủ 20 giây. <b>TUYỆT ĐỐI KHÔNG</b> xem tag Last.fm, genre, mood hay hỏi ChatGPT.</li>
     <li><b>Tách bạch nhạc & lời:</b> bài nhạc vui nhưng lời buồn thì cứ chấm Valence cao và Lời thấp. Nhạc không lời / không tìm được lời → bấm <b>NA</b>.</li>
+    <li><b>Đoạn chorus do máy rút, có thể sai:</b> dòng chữ nhỏ ghi rõ máy dựa vào đâu. Thấy đáng ngờ thì mở <b>lời đầy đủ</b> rồi tự chọn đoạn lặp.</li>
     <li><b>Độ đồng thuận theo khoảng:</b> chênh <b>≤ 1 bậc</b> được coi là đồng thuận; chỉ bài chênh <b>≥ 2 bậc</b> mới đưa sang người thứ 3 phán quyết.</li>
   </ul>
 </div>
@@ -163,9 +183,25 @@ dialog textarea{width:100%;height:240px;font:400 12px/1.5 var(--font-mono);borde
   <div class="heard" id="heard">
     <span id="heard-txt">đã nghe 0:00</span>
     <div class="links">
-      <a id="lyrics-link" href="#" target="_blank" rel="noopener">🔍 Tìm lời Chorus (Google)</a>
       <a id="spotify" href="#" target="_blank" rel="noopener">Mở trên Spotify</a>
     </div>
+  </div>
+
+  <div class="lyr" id="lyr">
+    <div class="lyr-head">
+      <span class="lyr-t" id="lyr-t">LỜI ĐIỆP KHÚC</span>
+      <span class="lyr-src" id="lyr-src"></span>
+      <button class="lyr-btn" id="lyr-full" hidden>lời đầy đủ ▾</button>
+      <button class="lyr-btn" id="lyr-copy" hidden>chép vào ô trích</button>
+    </div>
+    <div class="lyr-lock" id="lyr-lock" hidden>
+      <span>Lời bị che tới khi bạn nghe đủ <b>20 giây</b> — để câu chữ không làm lệch
+        cảm nhận về nhạc (quy tắc 1: nghe trước, tra lời sau).</span>
+      <button id="lyr-open">đã chấm xong nhạc, mở lời</button>
+    </div>
+    <pre class="lyr-body" id="lyr-chorus" hidden></pre>
+    <pre class="lyr-body lyr-all" id="lyr-all" hidden></pre>
+    <div class="lyr-note" id="lyr-note" hidden></div>
   </div>
 </div>
 
@@ -272,6 +308,7 @@ const L_OPTS = [
 let state = {labels:{}, idx:0};
 let who = "";
 let heard = 0, lastT = 0;
+let lyrOpen = false, lyrFull = false;  // mở khoá lời / đang xem lời đầy đủ
 
 const $ = id => document.getElementById(id);
 const storageKey = () => "moodlabel:v2:" + MODE + ":" + (who || "_");
@@ -335,7 +372,7 @@ function buildUI(){
 
 function go(i){
   state.idx = Math.max(0, Math.min(TRACKS.length - 1, i));
-  heard = 0; lastT = 0;
+  heard = 0; lastT = 0; lyrOpen = false; lyrFull = false;
   save(); render(); loadAudio();
 }
 function loadAudio(){
@@ -365,8 +402,7 @@ function render(){
   $("name").textContent = t.name;
   $("artist").textContent = t.artist;
   $("spotify").href = t.sp;
-  const q = encodeURIComponent(`"${t.name}" "${t.artist}" lyrics chorus`);
-  $("lyrics-link").href = "https://www.google.com/search?q=" + q;
+  renderLyrics();
 
   $("scale-v").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", r.v === b.dataset.val));
   $("scale-e").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", r.e === b.dataset.val));
@@ -398,6 +434,68 @@ function renderHeard(){
   const mm = Math.floor(s / 60), ss = String(s % 60).padStart(2, "0");
   $("heard-txt").textContent = "đã nghe " + mm + ":" + ss + (s >= 20 ? " ✓ đủ 20s" : "");
   $("heard").classList.toggle("enough", s >= 20);
+  if(!lyrOpen && heard >= 20) renderLyrics();
+}
+
+/* ---------- lời bài hát ---------- */
+// Lời nhúng sẵn trong file, không phải tra mạng. Nhưng vẫn che tới khi nghe đủ
+// 20 giây: trục valence/energy phải chấm theo âm thanh, đọc lời trước thì hỏng.
+function lyrUnlocked(){
+  // Không dùng rec(): rec() tự tạo bản ghi rỗng, sẽ làm bẩn trạng thái bài chưa chấm.
+  const r = state.labels[TRACKS[state.idx].id] || {};
+  return lyrOpen || heard >= 20 || (r.v && r.e) || String(r.ok) === "0";
+}
+
+function renderLyrics(){
+  const t = TRACKS[state.idx];
+  const co = !!(t.loi || "").trim();
+  const mo = lyrUnlocked();
+
+  $("lyr-lock").hidden = mo;
+  $("lyr-full").hidden = !(mo && co);
+  $("lyr-copy").hidden = !(mo && (t.chorus || "").trim());
+  $("lyr-chorus").hidden = true;
+  $("lyr-all").hidden = true;
+  $("lyr-note").hidden = true;
+  $("lyr-src").textContent = "";
+
+  if(!mo) return;
+
+  if(!co){
+    $("lyr-note").hidden = false;
+    $("lyr-note").innerHTML = t.khong_loi
+      ? 'Bài <b>không có lời</b> (nguồn lời đánh dấu là instrumental) → chấm trục Lời là <b>NA</b>.'
+      : 'Không tìm thấy lời trong kho đã tải (' + esc(t.cach_tim || "") + ').'
+        + ' Nếu nghe thấy có hát thì tra tay, còn không thì chấm <b>NA</b> — '
+        + '<b>tuyệt đối không đoán từ tên bài</b>.'
+        + ' <a href="https://www.google.com/search?q='
+        + encodeURIComponent('"' + t.name + '" "' + t.artist + '" lyrics')
+        + '" target="_blank" rel="noopener">tra Google</a>';
+    return;
+  }
+
+  const ch = (t.chorus || "").trim();
+  if(ch){
+    $("lyr-chorus").hidden = false;
+    $("lyr-chorus").textContent = ch;
+    $("lyr-src").textContent = "máy rút: " + (t.cach_chorus || "");
+    $("lyr-t").textContent = "LỜI ĐIỆP KHÚC";
+  }else{
+    $("lyr-t").textContent = "LỜI BÀI HÁT";
+    $("lyr-src").textContent = t.cach_chorus || "";
+    $("lyr-all").hidden = false;
+    $("lyr-all").textContent = t.loi;
+    lyrFull = true;
+  }
+  if(lyrFull && ch){
+    $("lyr-all").hidden = false;
+    $("lyr-all").textContent = t.loi;
+  }
+  $("lyr-full").textContent = lyrFull ? "ẩn lời đầy đủ ▴" : "lời đầy đủ ▾";
+}
+
+function esc(s){
+  return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 }
 
 /* ---------- CSV ---------- */
@@ -492,6 +590,14 @@ function bindEvents(){
     renderHeard();
   });
   p.addEventListener("seeked", () => { lastT = p.currentTime; });
+
+  $("lyr-open").addEventListener("click", () => { lyrOpen = true; renderLyrics(); });
+  $("lyr-full").addEventListener("click", () => { lyrFull = !lyrFull; renderLyrics(); });
+  $("lyr-copy").addEventListener("click", () => {
+    const t = TRACKS[state.idx];
+    $("chorus").value = (t.chorus || "").replace(/\s*\n\s*/g, " / ").trim();
+    $("chorus").dispatchEvent(new Event("input", {bubbles:true}));
+  });
 
   $("who").addEventListener("input", e => {
     who = e.target.value.trim().toLowerCase();

@@ -2699,3 +2699,310 @@ lệch. Bỏ bước này là lý do phổ biến nhất khiến κ ra ~0,2.
 phán quyết là Như — cũng là người đọc báo cáo này. Đưa tỷ lệ khớp của máy ra trước khi phán quyết
 xong là mở một đường cho nhãn máy ảnh hưởng tới nhãn gold, đúng cái mà thiết kế gán mù dựng lên
 để chặn.
+
+---
+
+## 37. Neo ẩn trong phiếu v2: đo **trôi hiệu chuẩn** thay vì đoán mò
+
+Vòng 2 chuyển sang chấm điểm 1–5 trên ba trục (mục 36.7). Buổi hiệu chuẩn 20 bài
+(`C001`–`C020`, nằm ngoài 180 bài chính) đã xong, cả ba người chốt chung một bản
+điểm: `annotation/v2/hieu_chuan_ban_v2.csv`, 20/20 bài đủ `valence` và `energy`.
+
+### 37.1 Bản hiệu chuẩn có mạch lạc không
+
+Đối chiếu với mô tả `valence`/`energy` của Spotify trên đúng 20 bài đó:
+
+| Trục | Spearman ρ | p |
+|---|---:|---:|
+| `valence` | **+0,644** | 0,0022 |
+| `energy` | **+0,720** | 0,0003 |
+
+Cả hai dương và có ý nghĩa trên n = 20 — thang 1–5 của nhóm xếp hạng cùng chiều
+với Spotify, không tùy tiện.
+
+Đáng chú ý là **chỗ lệch**: C005 *Wandering Star* (Portishead) Spotify chấm
+valence 0,710 còn nhóm cho 2; C016 *The Black Pearl* (Klaus Badelt) Spotify
+0,069 còn nhóm cho 4. Ở cả hai bài con người đúng hơn — trip-hop u ám bị Spotify
+đọc thành tích cực, nhạc phim hùng tráng bị đọc thành tiêu cực. Tức là ba người
+**nghe thật** chứ không bám theo con số có sẵn.
+
+### 37.2 Điểm yếu của bản hiệu chuẩn
+
+Mức 1 và mức 5 **mỗi trục chỉ tựa vào đúng một bài**: `energy` = 5 chỉ có C012,
+`energy` = 1 chỉ có C014, `valence` = 1 chỉ có C012. Bốn bài Spotify chấm
+`energy` 0,78–0,87 đều được nhóm cho 4. Mà `energy` lại đúng là trục đã lệch hệ
+thống ở vòng 1 (57:16, sign test p = 1,53·10⁻⁶), nên đây là chỗ mỏng nhất.
+`chon_neo()` vì vậy **ghim hai đầu mỗi trục trước**, phần còn lại mới trải đều
+các ô — có test chạy qua 25 seed xác nhận không seed nào đánh rơi hai đầu.
+
+### 37.3 Thiết kế neo ẩn
+
+12 bài neo rút từ bản hiệu chuẩn, trộn vào 180 bài chính, **đánh lại mã trung
+lập `B001`–`B192`**. Để nguyên `C0xx` là lộ ngay từ cái nhìn đầu tiên.
+
+| Thuộc tính | Giá trị |
+|---|---|
+| Phiếu | 192 bài = 180 chính + 12 neo |
+| Phủ của neo | `valence` 1–5 đủ, `energy` 1–5 đủ |
+| Mã | `B001`–`B192`, không suy ra được mã gốc |
+| Ba phiếu | **cùng tập mã, khác thứ tự dòng** |
+| Rải neo | mỗi khối 16 dòng đúng 1 bài neo |
+| Đáp án | `annotation/v2/NEO_KEY_KHONG_MO.csv`, người gán không mở |
+
+Ba người cùng mã để chấm chéo được theo mã; khác thứ tự để không ai đối chiếu
+phiếu với nhau theo số dòng. Hệ quả: không còn một trang HTML dùng chung, mỗi
+người một trang `gan_nhan_v2_<tên>.html`.
+
+**Rải đều, không xáo thuần.** Bản đầu xáo ngẫu nhiên thuần cho kết quả dồn cục:
+phiếu của Hân có 7/12 neo nằm trong một phần ba đầu và một khoảng trống **75
+dòng** liền (dòng 98 → 173) không bài neo nào. Neo tồn tại chính là để bắt trôi
+hiệu chuẩn **giữa chừng**, nên chỗ không có neo là chỗ không đo được. Sau khi
+chia khối:
+
+| Phiếu | Vị trí 12 bài neo | Chia 1/3 | Khoảng trống lớn nhất |
+|---|---|---|---:|
+| `nhu` | 4, 24, 34, 54, 69, 92, 110, 121, 144, 156, 173, 185 | 4/4/4 | 23 |
+| `han` | 8, 27, 44, 51, 66, 95, 102, 117, 129, 150, 164, 189 | 4/4/4 | 29 |
+| `thy` | 3, 19, 39, 51, 79, 89, 98, 116, 141, 145, 169, 179 | 4/4/4 | 28 |
+
+Đánh đổi: người gán biết "cứ khoảng 16 bài có 1 bài neo", nhưng vẫn không suy ra
+được **bài nào**, nên thông tin đó không dùng được để gian lận.
+
+### 37.4 Vì sao thang số hơn hẳn bài chứng vòng 1
+
+Bài chứng vòng 1 ép chọn 1 trong 2 nhãn nên có **sàn đoán mò 50%**: với n = 25
+phải đạt ≥ 19/25 (76%) thì KTC Wilson mới loại được giả thuyết đoán bừa; 17/25
+cho [48,4%; 82,8%], không kết luận được gì. Thang 1–5 **không có sàn đoán mò** —
+đo được **độ lệch có dấu**, tức biết luôn người đó chấm *cao hơn* hay *thấp hơn*
+thước chung bao nhiêu, chứ không chỉ đúng/sai.
+
+Độ nhạy phụ thuộc nhiễu chấm `sd`, hiện **chưa biết** vì chưa có phiếu nào nộp.
+Mức lệch trung bình nhỏ nhất mà KTC 95% không chứa 0:
+
+| `sd` | n = 12 | n = 20 | n = 25 |
+|---:|---:|---:|---:|
+| 0,5 | 0,28 | 0,22 | 0,20 |
+| 0,7 | 0,40 | 0,31 | 0,27 |
+| 0,8 | 0,45 | 0,35 | 0,31 |
+| 1,0 | 0,57 | 0,44 | 0,39 |
+| 1,2 | 0,68 | 0,53 | 0,47 |
+
+Với `sd` ≈ 0,8 thì 12 neo bắt được lệch từ **0,45 bậc** trở lên. Nếu phiếu nộp
+về cho thấy `sd` lớn hơn 1,0 thì 12 neo là hơi mỏng, cần nâng lên 20 — đó là lý
+do `--neo N` để tham số chứ không đóng cứng.
+
+### 37.5 Giới hạn phải nói rõ
+
+1. **Neo chỉ kín trước mắt thường, không kín trước người cố tình.** `mood_gold_blind_v2.csv`
+   nằm trong repo, ai dò hiệu hai tập theo tên bài là ra ngay 12 bài thừa. Đây là
+   biện pháp **thủ tục** (hướng dẫn ghi rõ không được tìm), đúng bằng mức bảo đảm
+   mà bài chứng vòng 1 có.
+2. **Không đo được buổi hiệu chuẩn đã giúp bao nhiêu.** Chỉ bản chốt chung được
+   lưu, không còn phiếu riêng từng người *trước* khi thảo luận. Vì vậy không có
+   số trước/sau cho mục phương pháp. Nếu ba phiếu riêng còn trong Downloads hoặc
+   trong localStorage của `hieu_chuan_20_bai.html` thì nên lấy lại.
+3. **Chưa có bước chấm.** Module đọc phiếu đã nộp để tính độ lệch có dấu theo
+   từng người × từng trục (kèm KTC, và Krippendorff's α interval / ICC cho mức
+   đồng thuận chung) **chưa viết**. Phải có trước khi ba người nộp phiếu.
+
+Đã chạy: 199/199 test xanh (180 cũ + 19 test mới trong `tests/test_neo_v2.py`).
+
+---
+
+## 38. Bước chấm phiếu v2: đo được những gì vòng 1 không đo nổi
+
+`src/mood/score_neo_v2.py`. Chưa ai nộp phiếu nên **chưa có số thật**; toàn bộ
+phần dưới là kiểm chứng trên dữ liệu giả có **cài sẵn độ lệch biết trước**, để
+chắc module tìm đúng thứ cần tìm trước khi phiếu thật về.
+
+### 38.1 α và ICC tự cài, đối chiếu số tính tay
+
+Môi trường không có `krippendorff`, `pingouin` hay `statsmodels`, nên cài bằng
+numpy thay vì thêm phụ thuộc. Kiểm trên ma trận lệch hằng số 1 bậc
+(A = [1,2,3,4], B = A + 1):
+
+| Đại lượng | Tính tay | Code |
+|---|---:|---:|
+| Krippendorff's α (interval) | 0,70833 | **0,70833** |
+| ICC(2,1) đồng thuận tuyệt đối | 0,76923 | **0,76923** |
+| ICC(2,k) | 0,86957 | **0,86957** |
+| α sau chuẩn hoá z từng người | 1,0 | **1,0** |
+
+Dòng cuối là cả luận điểm của vòng 2: **lệch hiệu chuẩn hằng số bị trừ sạch khỏi
+điểm số**, α nhảy từ 0,708 lên 1,0. Không có phép nào tương ứng cho tên nhóm rời
+(mục 36.8) — đó là lý do vòng 1 không cứu được bằng cách này.
+
+Dùng ICC **đồng thuận tuyệt đối**, không phải nhất quán: hai người xếp hạng giống
+hệt nhau nhưng một người luôn cộng 1 bậc thì vẫn phải bị trừ điểm, vì đó đúng là
+thứ đang truy. ICC nhất quán sẽ cho 1,0 và bỏ sót hoàn toàn.
+
+### 38.2 Phục hồi lệch và trôi cài sẵn
+
+Dựng ba người chấm giả trên đúng phiếu thật (192 bài, nhiễu sd = 0,45):
+`han` lệch **+0,80 bậc** `energy` suốt buổi, `thy` **trôi +1,50 bậc** `energy` từ
+đầu đến cuối, `nhu` chuẩn.
+
+| Cài sẵn | Module đo được | Kết luận |
+|---|---|---|
+| `han` lệch +0,80 | **+0,67** bậc, KTC [+0,35; +0,98], cờ `dang_ke` bật | bắt được, KTC chứa giá trị thật |
+| `thy` trôi +1,50 (dốc thật +0,78/100 bài) | **+0,61/100 bài**, p_holm = 7,0·10⁻¹⁴ | bắt được |
+| `nhu` không lệch | mọi trục `dang_ke = False` | không báo động giả |
+| `han` lệch nhưng **không** trôi | dốc −0,10/100, p_holm = 1,0 | **không nhầm lệch thành trôi** |
+
+### 38.3 Hai phát hiện phải ghi ra
+
+**(a) `lech_tb` là ước lượng CHẶN DƯỚI, không phải ước lượng đúng.**
+Bộ neo cố ý phủ cả thang 1–5 nên luôn có bài nằm ở biên, mà đáp án 5 thì chấm cao
+hơn kiểu gì cũng vẫn ra 5. Cài +0,80 đo ra +0,42 đến +0,67 tuỳ bộ neo rơi vào
+đâu — **luôn hụt, không bao giờ vượt**. Đã thêm cột `n_het_tran`/`n_het_san` đếm
+số bài neo không còn chỗ lệch, và test khẳng định `0 < đo được < cài sẵn` ở cả ba
+mức 0,8 / 1,2 / 1,6. Bộ neo thật đỡ hơn bộ giả: trục `energy` chỉ có 1 bài kịch
+trần và 1 bài kịch sàn.
+
+**(b) Trôi KHÔNG đo được trên 12 bài neo.** Cùng trần thang đó: 6/12 bài neo có
+đáp án `energy` ≥ 4 nên trôi lên chỉ đi được 0–1 bậc. Với trôi cài sẵn +1,50 bậc,
+`do_troi()` trên bài neo chỉ ra **+0,11/100 bài, p = 0,70** — trượt hoàn toàn. Ví
+dụ cụ thể: bài neo ở dòng 141 có đáp án `energy` = 5, trôi tại đó là +1,10, nhưng
+độ lệch ghi nhận **buộc phải bằng 0**.
+
+Vì vậy thêm `do_troi_180()`: đo trôi trên **180 bài thật**, mốc so là trung bình
+những người còn lại. n = 180 thay vì 12, và kết quả là +0,61/100 (p_holm =
+7,0·10⁻¹⁴) thay vì +0,11 (p = 0,70). Đánh đổi: chỉ bắt được trôi **tương đối** —
+cả nhóm cùng trôi một hướng thì triệt tiêu, mà đó đúng là phần bài neo (có mốc
+tuyệt đối) bắt được. **Hai cách bù nhau, phải đọc cùng nhau.**
+
+### 38.4 Hiệu chỉnh nhiều phép kiểm
+
+Bảng trôi có 3 người × 3 trục = 9 phép kiểm. Lần chạy thử có `thy lyrics_chorus`
+ra p = 0,039 — dương tính giả đúng như kỳ vọng khi kiểm 9 lần ở mức 0,05. Thêm
+Holm–Bonferroni: p = 0,039 → **p_holm = 0,311** (hết ý nghĩa), còn trôi thật giữ
+nguyên 7,0·10⁻¹⁴. Báo cáo đọc `p_holm`, không đọc `p` thô.
+
+### 38.5 Ngưỡng và chặn
+
+- `dang_ke` = KTC 95% không chứa 0 **và** |lệch| ≥ **0,5 bậc**. Chỉ dùng p < 0,05
+  thì một lệch 0,1 bậc cũng kêu, mà 0,1 bậc trên thang 5 mức không có nghĩa thực
+  tiễn nào — hai người về cơ bản đang chọn cùng một mức và làm tròn khác nhau.
+- Chưa ai nộp đủ thì **dừng**, phải có `--cho-phep-thieu` mới chạy. Chấm giữa
+  chừng là tự nhìn kết quả rồi chấm tiếp — cùng loại nhiễm như xem nhãn máy.
+- Điểm ngoài thang 1–5, thiếu cột, hoặc phiếu không khớp key đều báo lỗi rõ thay
+  vì bỏ qua âm thầm.
+- Đồng thuận chỉ tính trên **180 bài thật**; tính cả bài neo vào là thổi phồng, vì
+  neo là bài cả nhóm đã thống nhất từ trước.
+
+Đã chạy: **227/227 test xanh** (199 cũ + 28 mới trong `tests/test_score_neo_v2.py`).
+
+---
+
+## 39. Nhúng lời bài hát vào phiếu: bỏ 576 lượt bấm ra Google
+
+### 39.1 Vì sao phải bỏ nút Google
+
+Phiếu v2 có trục `lyrics_chorus`, tức là người chấm **bắt buộc** phải đọc lời điệp
+khúc. Bản phiếu cũ chỉ có một nút mở Google với truy vấn dựng sẵn. Với 192 bài ×
+3 người là **576 lượt** chuyển tab, đợi tải, tìm đoạn chorus, rồi quay lại.
+
+Ngoài chuyện chậm, cách đó còn **mâu thuẫn với chính quy tắc 2 của hướng dẫn**:
+trang kết quả Google cho một bài hát thường hiện ngay thể loại, và với nhiều bài
+là cả nhãn mood — đúng ba thứ quy tắc 2 cấm nhìn. Nút ấy vừa tốn thời gian vừa
+là lỗ rò phương pháp; bỏ được là lợi cả hai mặt.
+
+### 39.2 Nguồn lời và độ phủ thực tế
+
+Nguồn: **lrclib.net** — API công khai, không cần khóa, chỉ gửi đi tên bài và tên
+nghệ sĩ. Có cờ `instrumental`, nên biết **chắc** bài nào không lời thay vì để
+người chấm tự đoán rồi chấm `NA` nhầm.
+
+`src/mood/fetch_lyrics.py` tra ba nấc: khớp chính xác → cắt hậu tố phát hành
+(`- Remastered 2011`, `(Live)`, `(feat. X)`) rồi khớp lại → tra mờ và chỉ nhận kết
+quả **trùng tên nghệ sĩ**. Nấc ba chặt vì tra mờ dễ trả về bản cover của người
+khác, mà lời cover lệch thì trục `lyrics_chorus` sai thẳng.
+
+Trên 200 bài không trùng (192 bài phiếu + 20 bài hiệu chuẩn, chồng nhau 12 bài neo):
+
+| | Số bài |
+|---|---:|
+| Khớp chính xác ngay | 187 |
+| Phải tra mờ | 1 |
+| Không có trên lrclib | 12 |
+| **Có lời** | **167** |
+| Xác nhận là nhạc không lời | 21 |
+
+12 bài không tìm thấy vẫn giữ nút tra Google riêng cho bài đó, kèm nhắc lại
+**không được đoán lời từ tên bài** (quy tắc ngoại lệ 2 của trục lời).
+
+### 39.3 Rút đoạn điệp khúc: 129/167 bài
+
+Dán nguyên lời đầy đủ thì người chấm vẫn phải tự dò đoạn nào là chorus. `tach_chorus()`
+rút sẵn, theo ba nấc giảm dần độ tin cậy:
+
+| Cách tìm ra | Số bài |
+|---|---:|
+| Nhãn `[Chorus]` có sẵn trong lời | 2 |
+| Khối (cách nhau bằng dòng trống) lặp lại ≥ 2 lần | 66 |
+| Cụm 4 dòng liên tiếp lặp lại | 36 |
+| Cụm 3 dòng liên tiếp lặp lại | 12 |
+| Cụm 2 dòng liên tiếp lặp lại | 13 |
+| **Rút được** | **129 / 167 (77,2%)** |
+| Không có đoạn nào lặp → hiện thẳng lời đầy đủ | 38 |
+
+Đoạn rút ra dài trung bình **4,0 dòng**. So trùng có hạ chuẩn (bỏ dấu câu, hạ chữ
+thường, gộp khoảng trắng) vì nguồn hay viết khác dấu câu giữa hai lần lặp —
+`"Oh, baby!"` và `"Oh baby"` phải tính là một.
+
+Phiếu luôn in **cách máy tìm ra** ngay cạnh đoạn chorus ("khối lặp lại 4 lần",
+"cụm 2 dòng lặp lại 2 lần"), kèm nút mở lời đầy đủ. Người chấm thấy máy rút sai
+thì tự chọn lại — đây là gợi ý, không phải phán quyết.
+
+### 39.4 Lời bị che tới khi nghe đủ 20 giây
+
+Nhúng lời vào trang tạo ra một nguy cơ mà bản dùng nút Google không có: lời nằm
+ngay dưới nút phát, đọc trước khi nghe là hỏng đúng thứ vòng 2 dựng lên để đo —
+tách bạch nhạc và lời. Nên khung lời **bị che** cho tới khi một trong ba điều kiện
+đạt: nghe đủ 20 giây, hoặc đã chấm xong cả `valence` lẫn `energy`, hoặc đã đánh
+dấu `nghe_duoc = 0` (link hỏng thì không thể nghe).
+
+Vẫn có nút mở sớm. Khoá này là **nhắc nhở, không phải rào chắn** — trang chạy hoàn
+toàn trong trình duyệt người chấm, mọi rào chắn đều mở được bằng F12. Mục đích là
+làm việc đúng dễ hơn việc sai, không phải cưỡng chế.
+
+Thêm nút **chép vào ô trích**: điền đoạn chorus đang hiện vào cột `chorus_trich`,
+bỏ hẳn việc gõ tay cột tùy chọn ấy.
+
+### 39.5 Giới hạn, nói thẳng
+
+1. **Lời lrclib do cộng đồng đóng góp**, không phải bản chép chính thức. Khớp đúng
+   (tên bài, nghệ sĩ) chặn được phần lớn nhầm lẫn nhưng không chặn hết: lời có thể
+   chép từ một bản phát hành khác của cùng bài.
+2. **Đoạn chorus là máy đoán.** 38/167 bài không có đoạn lặp nào nên không rút được;
+   với 129 bài còn lại, nấc "cụm 2 dòng" (13 bài) yếu nhất — hai dòng trùng nhau
+   chưa chắc đã là điệp khúc.
+3. **21 bài báo instrumental vẫn nên nghe kiểm.** Cờ `instrumental` của lrclib cũng
+   do cộng đồng đặt; trục lời chấm `NA` thì cứ theo tai mình, đừng theo cờ.
+4. **Lời bài hát có bản quyền.** Kho tải về nằm ở `data/external/loi_bai_hat.json`,
+   bị `.gitignore` chặn nên không vào repo. Nhưng file HTML sinh ra **có nhúng lời
+   bên trong** và ba file ấy hiện đang được git theo dõi — xem mục 39.6.
+
+### 39.6 Phiếu HTML không vào git nữa
+
+`annotation/v2/gan_nhan_v2_*.html` nay nặng 312 KB mỗi file (trước 71 KB) vì chứa
+lời của 162 bài. Đẩy lên GitHub là **phát tán lại lời bài hát có bản quyền** trên
+một repo công khai, nên **bốn file HTML trong `annotation/v2/` bị gỡ khỏi git**
+(`git rm --cached`) và chặn bằng `.gitignore`: `annotation/v2/*.html`.
+
+Hệ quả với quy trình nhóm: **Hân và Thy không `git pull` ra phiếu của mình được
+nữa**, phải nhận file qua Drive/Zalo. Đổi lại repo không mang theo lời bài hát.
+
+Khả năng tái lập **không mất gì**: hai lệnh dựng lại toàn bộ từ đầu.
+
+```bash
+python -m src.mood.fetch_lyrics          # tải kho lời về data/external/
+python -m src.mood.make_label_tool_v2    # sinh lại 4 file HTML
+```
+
+Những gì **vẫn nằm trong git** và đủ để kiểm chứng số liệu mục này: mã nguồn
+(`fetch_lyrics.py`, `make_label_tool_v2.py`, template), ba phiếu CSV 192 dòng,
+`NEO_KEY_KHONG_MO.csv`, và `tests/test_fetch_lyrics.py`. Người đọc báo cáo dựng
+lại được phiếu y hệt mà không cần file HTML trong repo.
+
+Đã chạy: **245/245 test xanh** (227 cũ + 18 mới trong `tests/test_fetch_lyrics.py`).
