@@ -298,11 +298,32 @@ Còn lại của vòng 2:
       2 lỗi của bộ rút chorus, đã sửa và khoá bằng test. 21 test mới, tổng 248/248 xanh. Mục 39
 - [x] Chốt: **không commit** 4 file `annotation/v2/*.html` (nhúng lời, bản quyền) — gỡ khỏi
       git, chặn bằng `.gitignore`, gửi tay qua Drive/Zalo. Mục 39.6
-- [ ] **Gửi `gan_nhan_v2_han.html` cho Hân và `gan_nhan_v2_thy.html` cho Thy** qua Drive/Zalo
+- [x] **Gửi `gan_nhan_v2_han.html` cho Hân và `gan_nhan_v2_thy.html` cho Thy** qua Drive/Zalo
       (git không còn mang theo file này). Kèm nhắc: mỗi người chỉ mở đúng phiếu tên mình
+- [x] **Bước xuất phiếu phán quyết** — `src/mood/xuat_phan_quyet_v2.py`: xếp loại từng ô
+      (bài × trục) theo luật ±1, xuất phiếu mù `P001`… trộn `seed = 42` + 22 bài chứng ẩn
+      + key không mở + trang HTML có lời. Hai mở rộng so với hướng dẫn: ca 3 người không cặp
+      nào trong ±1, và giữ `NA` khác ô trống. 32 test mới, tổng 280/280 xanh. Mục 40
 - [ ] Tìm lại **phiếu hiệu chuẩn riêng từng người trước khi thảo luận** (Downloads, hoặc
       localStorage của `hieu_chuan_20_bai.html`) — có thì mới đo được buổi hiệu chuẩn giúp bao nhiêu
-- [ ] Ba người chấm 192 bài, mỗi người mở đúng `gan_nhan_v2_<tên>.html` của mình
+- [x] **Hân và Thy chấm xong 192 bài**, cả hai 192/192 trên ba trục, 0 ô sai thang,
+      0 dòng sửa metadata. Như không chấm — đóng vai người phán quyết. Mục 41.1
+- [x] **Bổ sung κ trọng số bậc hai** vào `score_neo_v2.py` (hướng dẫn gọi là chỉ số chính
+      cho 2 người chấm, repo chưa có). 7 test mới, tổng 287/287 xanh. Mục 41.2
+- [x] Chạy `xuat_phan_quyet_v2` → **77 bài** (55 tranh chấp + 22 chứng), **65 ô tranh chấp**.
+      Kiểm rò rỉ sạch: 0 mã gốc trong CSV lẫn HTML. Mục 41.4
+- [x] **Bước gộp nhãn gold** — `src/mood/gop_nhan_gold_v2.py`: chốt từng ô theo luật +-1 +
+      trung vị 3 người, đo người phán quyết trên 22 bài chứng, gỡ mù ba chặng ra `track_id`
+      (180/180 đủ), quy đổi `v_gold`/`e_gold` về [0,1]. 19 test mới, tổng 306/306 xanh. Mục 42
+- [ ] **Như phán quyết mù 77 bài** trong `annotation/v2/phan_quyet_v2.html`.
+      Gõ `phanquyet` vào ô "tên bạn" (GÕ `nhu` LÀ GHI ĐÈ PHIẾU GÁN NHÃN CỦA CHÍNH MÌNH).
+      Không mở `PHAN_QUYET_V2_KEY_KHONG_MO.csv` trước khi xong
+- [ ] Chạy `python -m src.mood.gop_nhan_gold_v2` -> `annotation/mood_gold_v2.csv`,
+      rồi quyết tay các ô `chua_chot` nếu có
+- [ ] **Bù lệch hiệu chuẩn khi gộp nhãn gold**: Hân chấm valence thấp hơn thước chung
+      0,58 bậc, KTC [−1,01; −0,16], đáng kể (mục 40.2). Hiện mới đo được, chưa trừ
+- [ ] **Module gộp ngược** đọc phiếu phán quyết đã chấm + key → `mood_gold_v2`, kèm độ tin
+      của người phán quyết tính trên 22 bài chứng (mục 40.7)
 
 ### A2 chạy lại với bộ phân loại sản xuất (30/11) — ✅ đã làm
 
@@ -369,3 +390,18 @@ nghĩa chính bài kiểm tra của A2 (số cặp 18.001 → 15.800). **Chưa �
 
 - [ ] `mood_space.py` ghi hình ra đường dẫn cố định `reports/figures/mood_space.png`, không theo
       `--out` → chạy cấu hình khác là ghi đè hình bản chính thức. Nên cho `--out` quyết cả hình.
+
+### ⚠️ Vòng 2: trục sắc thái không đạt (20/12) — cần người dùng quyết
+
+κw vòng 1 → vòng 2 theo từng trục: **energy 0,414 → 0,618** (cứu được, đúng mục tiêu
+vòng 2), **valence 0,354 → 0,348** (đứng yên), lyrics_chorus 0,617 (mới).
+
+Nguyên nhân đo được: **Thy chấm 150/192 bài ở mức 3 trên trục valence** (78%). Hệ quả:
+nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** → quy đổi ra
+0,47 ± 0,16 trên [0, 1], không phân biệt nổi `vui` với `buon`. Mục 41.5.
+
+- [ ] **Chọn một:** (a) Thy chấm lại **riêng trục valence** 192 bài, có bảng mức 1–5 mở
+      sẵn và mốc cụ thể cho mức 1 / mức 5 — rẻ nhất, cứu được trục; (b) báo cáo vòng 2
+      **theo 2 trục** energy + lyrics_chorus và nói thẳng valence không đạt kèm số đo
+- [ ] Ghi vào hạn chế báo cáo (dù chọn gì): **cả hai người cùng chấm valence thấp hơn**
+      bản hiệu chuẩn (−0,58 và −0,42 bậc). Chuẩn hoá z không trừ được lệch chung cả nhóm

@@ -16,6 +16,7 @@ from src.mood.build_label_set_v2 import ANSWER_COLS_V2, BASE_COLS, TRUC
 from src.mood.score_neo_v2 import (
     NGUONG_LECH,
     cham_dong_thuan,
+    cohen_kappa_quadratic,
     cham_neo,
     chuan_hoa_z,
     doc_phieu,
@@ -293,3 +294,70 @@ def test_chenh_co_dau_chi_dung_ai_cao_hon(tmp_path):
     _, cap = cham_dong_thuan(doc_phieu(["nhu", "han", "thy"], tmp_path), key)
     r = cap[(cap.truc == "energy") & (cap.cap == "han - nhu")].iloc[0]
     assert r.chenh_tb_co_dau > 0, "han chấm cao hơn mà dấu lại âm"
+
+
+# --- κ có trọng số bậc hai --------------------------------------------------
+
+
+def test_kappa_w_khop_so_tinh_tay():
+    """K=3, a=[1,1,2,3], b=[1,2,2,3] -> Σw·O = 0,0625; Σw·E = 0,3125; κw = 0,8.
+
+    Tính tay: w_ij = (i−j)²/4. Chỉ ô (1,2) có trọng số khác 0 trong O, góp
+    1/4 · 1/4 = 0,0625. Biên pa = [0,50; 0,25; 0,25], pb = [0,25; 0,50; 0,25]
+    cho Σw·E = 0,3125. κw = 1 − 0,0625/0,3125 = 0,8.
+    """
+    a = np.array([1.0, 1, 2, 3])
+    b = np.array([1.0, 2, 2, 3])
+    assert cohen_kappa_quadratic(a, b, thang=(1, 3)) == pytest.approx(0.8)
+
+
+def test_kappa_w_khop_hoan_toan_la_1():
+    x = np.array([1.0, 2, 3, 4, 5, 3, 1])
+    assert cohen_kappa_quadratic(x, x) == pytest.approx(1.0)
+
+
+def test_kappa_w_phat_lech_2_bac_nang_hon_han_lech_1_bac():
+    """Đây là lý do dùng trọng số bậc hai thay vì tuyến tính."""
+    goc = np.array([1.0, 2, 3, 4, 5] * 6)
+    mot_bac = np.clip(goc + np.resize([1.0, -1], len(goc)), 1, 5)
+    hai_bac = np.clip(goc + np.resize([2.0, -2], len(goc)), 1, 5)
+    k1 = cohen_kappa_quadratic(goc, mot_bac)
+    k2 = cohen_kappa_quadratic(goc, hai_bac)
+    assert k1 > k2
+    # phạt theo bình phương: hụt của lệch 2 bậc phải hơn gấp đôi hụt của 1 bậc
+    assert (1 - k2) > 2 * (1 - k1)
+
+
+def test_kappa_w_mot_nguoi_cham_hang_so_thi_kappa_ve_0():
+    """Người chấm cùng một mức cho mọi bài không mang thông tin -> quan sát
+    trùng khít kỳ vọng, κ = 0 đúng nghĩa. Quan trọng vì Thy chấm 150/192 bài
+    ở mức 3 trên trục valence (RESULTS mục 41.1) — κ valence thấp một phần vì
+    lý do này, không phải vì hai người đọc bài khác nhau.
+    """
+    a = np.array([3.0] * 8)
+    b = np.array([1.0, 2, 3, 4, 5, 1, 2, 3])
+    assert cohen_kappa_quadratic(a, b) == pytest.approx(0.0)
+
+
+def test_kappa_w_ca_hai_hang_so_cung_muc_thi_khong_xac_dinh():
+    """0/0 -> NaN, không được chia 0."""
+    assert np.isnan(cohen_kappa_quadratic(np.full(8, 3.0), np.full(8, 3.0)))
+
+
+def test_kappa_w_khong_doi_khi_noi_thang():
+    """Hệ số (K−1)² triệt tiêu giữa tử và mẫu, mức không ai chấm có biên 0.
+
+    Nên κw chỉ phụ thuộc bảng chéo thật, không phụ thuộc bề rộng thang khai
+    báo. Khoá lại để sau này không ai "sửa" hàm theo trực giác ngược.
+    """
+    a = np.array([1.0, 1, 2, 2, 1, 2])
+    b = np.array([1.0, 2, 2, 1, 1, 2])
+    goc = cohen_kappa_quadratic(a, b, thang=(1, 2))
+    for tran in (3, 5, 7):
+        assert cohen_kappa_quadratic(a, b, thang=(1, tran)) == pytest.approx(goc)
+
+
+def test_kappa_w_bo_qua_o_thieu():
+    a = np.array([1.0, 2, 3, np.nan, 5])
+    b = np.array([1.0, 2, 3, 4, np.nan])
+    assert cohen_kappa_quadratic(a, b) == pytest.approx(1.0)
