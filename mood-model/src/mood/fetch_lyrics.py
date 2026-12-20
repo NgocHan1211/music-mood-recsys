@@ -44,6 +44,11 @@ HAU_TO = re.compile(
     r"deluxe|bonus|explicit|clean|version|edit|mix|remix|feat\.?|ft\.?|with)\b.*$",
     re.IGNORECASE,
 )
+# Khối dài hơn ngần này không còn là điệp khúc mà là cả một đoạn: phân vị 90 của
+# độ dài khối rút được là 8 dòng, chỉ 4/132 bài vượt 12. Vượt trần thì rơi xuống
+# nấc cửa sổ trượt, trả về cụm 2-4 dòng lặp nhiều nhất.
+TRAN_KHOI = 12
+
 NHAN_DOAN = re.compile(r"^\s*[\[(]\s*(chorus|hook|refrain|verse|bridge|intro|outro|pre-?chorus)"
                        r"[^\])]*[\])]\s*$", re.IGNORECASE)
 
@@ -72,7 +77,7 @@ def tach_chorus(loi: str) -> tuple[str, str]:
                 if not d2.strip() or NHAN_DOAN.match(d2):
                     break
                 khoi.append(d2)
-            if len(khoi) >= 2:
+            if 2 <= len(khoi) <= TRAN_KHOI:
                 return "\n".join(khoi), "nhãn [Chorus] có sẵn trong lời"
 
     sach = [d for d in dong if not NHAN_DOAN.match(d)]
@@ -90,13 +95,23 @@ def tach_chorus(loi: str) -> tuple[str, str]:
         khoi.append(cur)
 
     if len(khoi) >= 2:
-        dem = Counter("\n".join(_chuan(d) for d in k) for k in khoi if len(k) >= 2)
-        if dem:
-            khoa, n = dem.most_common(1)[0]
-            if n >= 2:
-                for k in khoi:
-                    if "\n".join(_chuan(d) for d in k) == khoa:
-                        return "\n".join(k), f"khối lặp lại {n} lần"
+        # So trùng NGUYÊN KHỐI thì hỏng khi các lần lặp của điệp khúc xuống dòng
+        # khác nhau: mỗi biến thể đếm được ít, thua một khổ phụ lặp y hệt. Ví dụ
+        # thật: "Free Your Mind" (En Vogue) — hook lặp 9 lần nhưng cách cũ trả về
+        # một khổ chỉ lặp 2 lần. Nên chấm điểm khối theo độ lặp của TỪNG DÒNG.
+        tan = Counter(_chuan(d) for d in sach if d.strip())
+        ung_vien = [k for k in khoi if 2 <= len(k) <= TRAN_KHOI]
+        if ung_vien:
+            def diem(k: list[str]) -> tuple[float, int]:
+                f = [tan[_chuan(d)] for d in k]
+                return (sum(f) / len(f), len(k))
+
+            tot = max(ung_vien, key=diem)
+            tb, _ = diem(tot)
+            if tb >= 2:
+                # Số lần lặp báo ra = độ lặp của dòng tiêu biểu nhất trong khối.
+                n = max(tan[_chuan(d)] for d in tot)
+                return "\n".join(tot), f"khối lặp lại {n} lần"
 
     # 3) Không có khối rõ: trượt cửa sổ dòng, tìm cụm dòng lặp nhiều nhất.
     co_chu = [d for d in sach if d.strip()]
@@ -186,11 +201,33 @@ def main() -> None:
     p.add_argument("--chi-thieu", action="store_true",
                    help="chỉ tải bài chưa có trong cache")
     p.add_argument("--gioi-han", type=int, default=0, help="chỉ tải N bài đầu (để thử)")
+    p.add_argument("--tinh-lai", action="store_true",
+                   help="rút lại đoạn chorus từ lời đã có trong cache, không gọi mạng "
+                        "(dùng khi sửa `tach_chorus`)")
     args = p.parse_args()
 
     kho: dict[str, dict] = {}
     if args.cache.exists():
         kho = json.loads(args.cache.read_text(encoding="utf-8"))
+
+    if args.tinh_lai:
+        if not kho:
+            raise SystemExit(f"Chưa có {args.cache} để tính lại.")
+        doi = 0
+        for v in kho.values():
+            if not v.get("loi"):
+                continue
+            ch, cach = tach_chorus(v["loi"])
+            if (ch, cach) != (v.get("chorus"), v.get("cach_chorus")):
+                doi += 1
+            v["chorus"], v["cach_chorus"] = ch, cach
+        args.cache.write_text(
+            json.dumps(kho, ensure_ascii=False, indent=1), encoding="utf-8")
+        co = sum(1 for v in kho.values() if v["co"])
+        print(f"[tính lại] {doi} bài đổi đoạn chorus | rút được "
+              f"{sum(1 for v in kho.values() if v['chorus'])}/{co} bài có lời")
+        print(f"[ghi] {args.cache}")
+        return
 
     bai = danh_sach_bai(args.v2_dir)
     can = [b for b in bai if not (args.chi_thieu and f"{b[0]}\t{b[1]}" in kho)]

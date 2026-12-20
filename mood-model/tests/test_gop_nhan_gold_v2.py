@@ -1,0 +1,193 @@
+"""Test cho bước gộp nhãn gold v2.
+
+Trọng tâm là **luật chốt ô tranh chấp**, nhất là nhánh `NA` ở trục lời: ở đó
+lá phiếu thứ ba có thể bị tiêu vào câu hỏi "bài này có lời dùng được không"
+thay vì vào câu hỏi "lời buồn hay vui", và khi đó ô vẫn kẹt. Ép một con số cho
+ô kẹt là bịa nhãn, nên phải trả None và đánh cờ.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.mood.build_label_set_v2 import TRUC
+from src.mood.gop_nhan_gold_v2 import (
+    _ten_nguon,
+    chot_o_tranh_chap,
+    do_tin_nguoi_phan_quyet,
+    gop,
+)
+from src.mood.xuat_phan_quyet_v2 import phan_loai_o
+
+
+# --- Luật chốt ô tranh chấp -------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "hai, pq, gold, nguon",
+    [
+        # Ba điểm số: trung vị
+        ([1.0, 5.0], 4.0, 4.0, "phan_quyet_trung_vi"),
+        ([1.0, 4.0], 2.0, 2.0, "phan_quyet_trung_vi"),
+        ([2.0, 5.0], 3.0, 3.0, "phan_quyet_trung_vi"),
+        # Trung vị không bị kéo bởi điểm cực đoan của người phán quyết
+        ([3.0, 4.0], 1.0, 3.0, "phan_quyet_trung_vi"),
+    ],
+)
+def test_ba_diem_so_lay_trung_vi(hai, pq, gold, nguon):
+    assert chot_o_tranh_chap(hai, pq) == (gold, nguon)
+
+
+def test_hai_phieu_na_thi_gold_la_na():
+    """han cho số, thy `NA`, người phán quyết `NA` -> 2/3 nói không có lời."""
+    assert chot_o_tranh_chap([3.0, "NA"], "NA") == ("NA", "na_da_so")
+
+
+def test_mot_phieu_na_thi_bo_na_ra_lay_trung_binh():
+    """Đa số 2/3 nói CÓ lời -> `NA` là phiếu thiểu số, bỏ ra."""
+    gold, nguon = chot_o_tranh_chap([3.0, "NA"], 4.0)
+    assert (gold, nguon) == (3.5, "da_so_co_loi")
+
+
+def test_mot_phieu_na_ma_hai_so_con_lai_van_lech_xa_thi_chua_chot():
+    """Lá phiếu thứ ba tiêu vào chuyện 'có lời hay không' nên hết người gỡ.
+
+    Hai kiểu đều phải ra `chua_chot`, không được ép trung bình:
+    trung bình của 1 và 5 là 3 — một con số không ai trong ba người chấm.
+    """
+    # người phán quyết cho NA, hai người chấm lệch 4 bậc
+    assert chot_o_tranh_chap([1.0, 5.0], "NA") == (None, "chua_chot")
+    # một người chấm cho NA, người kia và người phán quyết lệch 3 bậc
+    assert chot_o_tranh_chap([5.0, "NA"], 2.0) == (None, "chua_chot")
+
+
+def test_mot_phieu_na_va_hai_so_gan_nhau_thi_van_chot_duoc():
+    """Ranh giới: lệch 1 bậc thì chốt, lệch 2 bậc thì kẹt."""
+    assert chot_o_tranh_chap([4.0, "NA"], 3.0) == (3.5, "da_so_co_loi")
+    assert chot_o_tranh_chap([4.0, "NA"], 2.0) == (None, "chua_chot")
+
+
+def test_chua_phan_quyet_thi_khong_bia_gold():
+    assert chot_o_tranh_chap([1.0, 5.0], None) == (None, "chua_phan_quyet")
+
+
+# --- Tên nguồn chốt phải khớp đúng chuỗi của `xep_loai` ---------------------
+
+
+@pytest.mark.parametrize(
+    "cach, mong",
+    [
+        ("khớp hoàn toàn", "khop"),
+        ("trong khoảng ±1, gold = trung bình", "trong_khoang"),
+        ("cả nhóm đều NA", "na_dong_thuan"),
+        ("đa số trong ±1, gold = trung vị (lệch 2)", "trung_vi_3_nguoi"),
+    ],
+)
+def test_ten_nguon_khop_chuoi_co_dau(cach, mong):
+    """Lỗi đã gặp thật: bảng tra viết khoá không dấu nên mọi ô rơi vào
+    `chot_khac`, crosstab mất hết thông tin phân loại."""
+    assert _ten_nguon(cach) == mong
+
+
+def test_moi_cach_chot_cua_xep_loai_deu_co_ten():
+    """Khoá chặt: `xep_loai` đổi chuỗi mà quên cập nhật bảng tra thì test đỏ."""
+    from src.mood.xuat_phan_quyet_v2 import xep_loai
+
+    mau = [
+        [3.0, 3.0],            # khớp hoàn toàn
+        [3.0, 4.0],            # trong khoảng ±1
+        ["NA", "NA"],          # cả nhóm đều NA
+        [2.0, 3.0, 5.0],       # đa số trong ±1
+    ]
+    for gia_tri in mau:
+        loai, _, cach = xep_loai(gia_tri)
+        assert loai == "chot"
+        assert _ten_nguon(cach) != "chot_khac", f"chưa đặt tên cho {cach!r}"
+
+
+# --- Gộp cả bảng ------------------------------------------------------------
+
+
+def _hang(ma, v, e, l, nghe_duoc="1"):
+    return {
+        "item_id": ma, "link_nghe_30s": "u", "link_spotify": "s",
+        "ten_bai": f"Khuc {ma[1:]}", "nghe_si": "NS",
+        "valence": v, "energy": e, "lyrics_chorus": l,
+        "chorus_trich": "", "nghe_duoc": nghe_duoc, "ghi_chu": "",
+    }
+
+
+@pytest.fixture
+def bo_ba():
+    """B001 đồng thuận (làm chứng), B002 valence lệch 3 bậc (tranh chấp)."""
+    phieu = {
+        "han": {"B001": _hang("B001", "3", "3", "3"),
+                "B002": _hang("B002", "1", "3", "3")},
+        "thy": {"B001": _hang("B001", "3", "4", "3"),
+                "B002": _hang("B002", "4", "3", "3")},
+    }
+    pq = {
+        "P001": _hang("P001", "3", "3", "3"),   # bài chứng B001
+        "P002": _hang("P002", "2", "3", "3"),   # bài tranh chấp B002
+    }
+    key = pd.DataFrame([
+        {"ma_pq": "P001", "item_id": "B001", "loai": "chung", "truc_tranh_chap": ""},
+        {"ma_pq": "P002", "item_id": "B002", "loai": "tranh_chap",
+         "truc_tranh_chap": "valence"},
+    ])
+    return phieu, pq, key
+
+
+def test_gop_chot_dung_tung_o(bo_ba):
+    phieu, pq, key = bo_ba
+    o = phan_loai_o(phieu, ["B001", "B002"])
+    dai = gop(phieu, pq, key, o).set_index(["item_id", "truc"])
+
+    # B001 khớp/±1 -> chốt sẵn, không đụng tới điểm người phán quyết
+    assert dai.loc[("B001", "valence"), "gold"] == 3.0
+    assert dai.loc[("B001", "valence"), "nguon"] == "khop"
+    assert dai.loc[("B001", "energy"), "gold"] == 3.5
+    assert dai.loc[("B001", "energy"), "nguon"] == "trong_khoang"
+
+    # B002 valence: han=1, thy=4, pq=2 -> trung vị 2
+    assert dai.loc[("B002", "valence"), "gold"] == 2.0
+    assert dai.loc[("B002", "valence"), "nguon"] == "phan_quyet_trung_vi"
+
+
+def test_gop_giu_duoc_diem_goc_tung_nguoi(bo_ba):
+    phieu, pq, key = bo_ba
+    o = phan_loai_o(phieu, ["B001", "B002"])
+    dai = gop(phieu, pq, key, o).set_index(["item_id", "truc"])
+    r = dai.loc[("B002", "valence")]
+    assert (r.diem_han, r.diem_thy, r.diem_phan_quyet) == (1.0, 4.0, 2.0)
+
+
+def test_gop_khong_dung_diem_pq_cho_o_da_chot(bo_ba):
+    """Người phán quyết chấm đủ ba trục trên bài chứng, nhưng điểm đó KHÔNG
+    được thay nhãn gold đã chốt — nếu không thì bài chứng hết là bài chứng."""
+    phieu, pq, key = bo_ba
+    pq["P001"]["energy"] = "1"          # lệch hẳn khỏi gold 3,5
+    o = phan_loai_o(phieu, ["B001", "B002"])
+    dai = gop(phieu, pq, key, o).set_index(["item_id", "truc"])
+    assert dai.loc[("B001", "energy"), "gold"] == 3.5
+
+
+def test_do_tin_chi_tinh_tren_bai_chung(bo_ba):
+    phieu, pq, key = bo_ba
+    o = phan_loai_o(phieu, ["B001", "B002"])
+    dai = gop(phieu, pq, key, o)
+    tin = do_tin_nguoi_phan_quyet(dai, key).set_index("truc")
+    # chỉ B001 là bài chứng -> n = 1 trên mỗi trục
+    for t in TRUC:
+        assert tin.loc[t, "n_bai_chung"] == 1
+
+
+def test_ma_pq_la_khoa_vao_bang_khong_phai_item_id(bo_ba):
+    """Phiếu phán quyết mang mã `P###`; gộp nhầm theo `item_id` là lệch hết bài."""
+    phieu, pq, key = bo_ba
+    o = phan_loai_o(phieu, ["B001", "B002"])
+    dai = gop(phieu, pq, key, o).set_index(["item_id", "truc"])
+    # P002 -> B002, điểm phán quyết valence phải là 2, không phải 3 (của P001)
+    assert dai.loc[("B002", "valence"), "diem_phan_quyet"] == 2.0
+    assert dai.loc[("B001", "valence"), "diem_phan_quyet"] == 3.0

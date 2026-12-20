@@ -77,6 +77,57 @@ def krippendorff_alpha_interval(m: np.ndarray) -> float:
     return 1.0 - d_o / d_e
 
 
+def cohen_kappa_quadratic(
+    a: np.ndarray, b: np.ndarray, thang: tuple[int, int] = THANG
+) -> float:
+    """Cohen's κ có trọng số bậc hai, w_ij = (i−j)² / (K−1)².
+
+    Hướng dẫn mục 5 lớp 2 gọi đây là **chỉ số chính cho 2 người chấm**: phạt rất
+    nhẹ khi lệch 1 bậc (1/16) nhưng tăng theo bình phương khi lệch xa, nên nó
+    phân biệt được "hai người làm tròn khác nhau" với "hai người đọc bài khác
+    hẳn nhau" — thứ mà κ không trọng số gộp chung làm một.
+
+    `thang` chỉ dùng để dựng bảng chéo và chặn điểm ngoài thang; nó **không**
+    đổi giá trị κ. Hệ số (K−1)² triệt tiêu giữa tử và mẫu, còn mức không ai
+    chấm thì biên bằng 0 nên không góp gì vào Σw·E. Nới thang 1–5 thành 1–7
+    cho ra đúng một con số — có test khoá tính chất này.
+
+    Cảnh báo khi đọc: nếu một người gần như chỉ chấm một mức, κ kéo về 0 **kể
+    cả khi hai người hay trùng nhau**, vì người đó không mang thông tin gì để
+    đối chiếu. Ca này phải đọc kèm phân bố điểm, không đọc κ một mình.
+    """
+    a = np.asarray(a, dtype=float)
+    b = np.asarray(b, dtype=float)
+    ok = ~np.isnan(a) & ~np.isnan(b)
+    a, b = a[ok], b[ok]
+    if len(a) < 2:
+        return float("nan")
+
+    muc = np.arange(thang[0], thang[1] + 1)
+    k = len(muc)
+    chi = {v: i for i, v in enumerate(muc)}
+
+    o = np.zeros((k, k))
+    for x, y in zip(a, b):
+        o[chi[int(x)], chi[int(y)]] += 1
+    o /= o.sum()
+
+    pa = o.sum(axis=1)
+    pb = o.sum(axis=0)
+    e = np.outer(pa, pb)
+
+    i, j = np.meshgrid(np.arange(k), np.arange(k), indexing="ij")
+    w = (i - j) ** 2 / (k - 1) ** 2
+
+    mau = float((w * e).sum())
+    if mau == 0:
+        # Chỉ xảy ra khi CẢ HAI người chấm đúng một mức và là cùng một mức:
+        # tử lẫn mẫu đều 0 -> 0/0, κ không xác định. Một người hằng số thôi thì
+        # mẫu vẫn khác 0 và κ ra 0, đó là câu trả lời đúng (xem docstring).
+        return float("nan")
+    return 1.0 - float((w * o).sum()) / mau
+
+
 def icc(m: np.ndarray) -> dict[str, float]:
     """ICC hai chiều ngẫu nhiên, mức **đồng thuận tuyệt đối** (ICC(2,1) và ICC(2,k)).
 
@@ -402,6 +453,7 @@ def cham_dong_thuan(
                 "chenh_tuyet_doi_tb": float(np.abs(hieu).mean()),
                 "trung_khop_y_het_pct": float((hieu == 0).mean() * 100),
                 "lech_tu_2_bac_tro_len_pct": float((np.abs(hieu) >= 2).mean() * 100),
+                "kappa_w": cohen_kappa_quadratic(va[ok], vb[ok]),
                 "spearman": float(stats.spearmanr(va[ok], vb[ok]).statistic),
             })
     return pd.DataFrame(tong), pd.DataFrame(cap)
@@ -509,7 +561,7 @@ def main() -> None:
                     "icc1", "icck", "icc1_sau_chuan_z"])
     print()
     print("Từng cặp (`chenh_tb_co_dau` > 0 nghĩa là người đứng trước chấm cao hơn):")
-    _in_bang(cap, ["truc", "cap", "n", "chenh_tb_co_dau", "chenh_tuyet_doi_tb",
+    _in_bang(cap, ["truc", "cap", "n", "kappa_w", "chenh_tb_co_dau", "chenh_tuyet_doi_tb",
                    "trung_khop_y_het_pct", "lech_tu_2_bac_tro_len_pct", "spearman"])
 
     print()

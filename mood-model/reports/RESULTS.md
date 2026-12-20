@@ -2931,24 +2931,51 @@ Trên 200 bài không trùng (192 bài phiếu + 20 bài hiệu chuẩn, chồng
 12 bài không tìm thấy vẫn giữ nút tra Google riêng cho bài đó, kèm nhắc lại
 **không được đoán lời từ tên bài** (quy tắc ngoại lệ 2 của trục lời).
 
-### 39.3 Rút đoạn điệp khúc: 129/167 bài
+### 39.3 Rút đoạn điệp khúc: 132/167 bài
 
 Dán nguyên lời đầy đủ thì người chấm vẫn phải tự dò đoạn nào là chorus. `tach_chorus()`
 rút sẵn, theo ba nấc giảm dần độ tin cậy:
 
 | Cách tìm ra | Số bài |
 |---|---:|
-| Nhãn `[Chorus]` có sẵn trong lời | 2 |
-| Khối (cách nhau bằng dòng trống) lặp lại ≥ 2 lần | 66 |
-| Cụm 4 dòng liên tiếp lặp lại | 36 |
-| Cụm 3 dòng liên tiếp lặp lại | 12 |
-| Cụm 2 dòng liên tiếp lặp lại | 13 |
-| **Rút được** | **129 / 167 (77,2%)** |
-| Không có đoạn nào lặp → hiện thẳng lời đầy đủ | 38 |
+| Nhãn `[Chorus]` có sẵn trong lời | 1 |
+| Khối (cách nhau bằng dòng trống) có các dòng lặp nhiều nhất | 95 |
+| Cụm 4 dòng liên tiếp lặp lại | 23 |
+| Cụm 3 dòng liên tiếp lặp lại | 3 |
+| Cụm 2 dòng liên tiếp lặp lại | 10 |
+| **Rút được** | **132 / 167 (79,0%)** |
+| Không có đoạn nào lặp → hiện thẳng lời đầy đủ | 35 |
 
-Đoạn rút ra dài trung bình **4,0 dòng**. So trùng có hạ chuẩn (bỏ dấu câu, hạ chữ
-thường, gộp khoảng trắng) vì nguồn hay viết khác dấu câu giữa hai lần lặp —
-`"Oh, baby!"` và `"Oh baby"` phải tính là một.
+Đoạn rút ra dài trung bình **4,6 dòng**, dài nhất **12 dòng** (trần `TRAN_KHOI`).
+So trùng có hạ chuẩn (bỏ dấu câu, hạ chữ thường, gộp khoảng trắng) vì nguồn hay
+viết khác dấu câu giữa hai lần lặp — `"Oh, baby!"` và `"Oh baby"` phải tính là một.
+
+#### Hai lỗi tìm ra khi mở phiếu thật ra xem
+
+Bản đầu chấm điểm khối bằng cách **so trùng nguyên khối**: khối nào xuất hiện lại
+y hệt nhiều lần nhất thì là chorus. Mở phiếu ra, bài đầu tiên đã sai ngay.
+
+**B179 — *Free Your Mind* (En Vogue).** Hook thật là *"Free your mind / And the rest
+will follow"*, các dòng của nó lặp **9 lần**. Nhưng mỗi lần lặp nguồn lại ngắt dòng
+một kiểu (`"Free your mind"` đứng riêng, rồi `"Free your mind, and the rest will
+follow"` một dòng), nên **không khối nào trùng nguyên văn quá 2 lần** — và máy trả
+về một khổ phụ lặp đúng 2 lần, hoàn toàn không phải điệp khúc.
+
+Sửa: chấm điểm mỗi khối bằng **độ lặp trung bình của từng dòng trong khối** thay vì
+độ lặp của cả khối. Cách này miễn nhiễm với chuyện ngắt dòng khác nhau giữa các lần
+lặp. Tác động trên 167 bài có lời: **giữ nguyên 114, đổi 53**, trong đó 32 bài đoạn
+mới có độ lặp cao hơn hẳn (ví dụ *The Pimp and the Priest* — The Dear Hunter: lặp
+trung bình 4,0 → 16,0), 14 bài trả về **cả khối thay cho một cụm 2–4 dòng** nên điểm
+độ-lặp thấp hơn chút nhưng đoạn trọn vẹn hơn. Độ phủ 129 → 132.
+
+**Lỗi thứ hai lộ ra ngay sau đó:** đoạn dài nhất lên tới **24 dòng** — đó là cả một
+đoạn nhạc, gọi là "điệp khúc" là sai. Thêm trần `TRAN_KHOI = 12` (phân vị 90 của độ
+dài khối là 8 dòng, chỉ 4/132 bài vượt 12); khối vượt trần rơi xuống nấc cửa sổ
+trượt. Dài nhất còn 12, trung bình 5,0 → 4,6.
+
+Cả hai ca đã khoá lại bằng test (`test_chon_hook_lap_nhieu_chu_khong_chon_kho_lap_nguyen_van`,
+`test_khoi_qua_dai_khong_duoc_goi_la_diep_khuc`). Sửa `tach_chorus` không phải tải
+lại mạng: `python -m src.mood.fetch_lyrics --tinh-lai` rút lại từ lời đã có trong cache.
 
 Phiếu luôn in **cách máy tìm ra** ngay cạnh đoạn chorus ("khối lặp lại 4 lần",
 "cụm 2 dòng lặp lại 2 lần"), kèm nút mở lời đầy đủ. Người chấm thấy máy rút sai
@@ -2974,9 +3001,10 @@ bỏ hẳn việc gõ tay cột tùy chọn ấy.
 1. **Lời lrclib do cộng đồng đóng góp**, không phải bản chép chính thức. Khớp đúng
    (tên bài, nghệ sĩ) chặn được phần lớn nhầm lẫn nhưng không chặn hết: lời có thể
    chép từ một bản phát hành khác của cùng bài.
-2. **Đoạn chorus là máy đoán.** 38/167 bài không có đoạn lặp nào nên không rút được;
-   với 129 bài còn lại, nấc "cụm 2 dòng" (13 bài) yếu nhất — hai dòng trùng nhau
-   chưa chắc đã là điệp khúc.
+2. **Đoạn chorus là máy đoán.** 35/167 bài không có đoạn lặp nào nên không rút được;
+   với 132 bài còn lại, nấc "cụm 2 dòng" (10 bài) yếu nhất — hai dòng trùng nhau
+   chưa chắc đã là điệp khúc. Mục 39.3 kể hai ca sai tìm được chỉ bằng việc mở
+   phiếu thật ra xem bài đầu tiên; rất có thể còn ca khác chưa lộ.
 3. **21 bài báo instrumental vẫn nên nghe kiểm.** Cờ `instrumental` của lrclib cũng
    do cộng đồng đặt; trục lời chấm `NA` thì cứ theo tai mình, đừng theo cờ.
 4. **Lời bài hát có bản quyền.** Kho tải về nằm ở `data/external/loi_bai_hat.json`,
@@ -3005,4 +3033,355 @@ Những gì **vẫn nằm trong git** và đủ để kiểm chứng số liệu
 `NEO_KEY_KHONG_MO.csv`, và `tests/test_fetch_lyrics.py`. Người đọc báo cáo dựng
 lại được phiếu y hệt mà không cần file HTML trong repo.
 
-Đã chạy: **245/245 test xanh** (227 cũ + 18 mới trong `tests/test_fetch_lyrics.py`).
+Đã chạy: **248/248 test xanh** (227 cũ + 21 mới trong `tests/test_fetch_lyrics.py`).
+
+Ngoài pytest, phiếu còn được kiểm bằng **DOM giả (jsdom)**: nạp đúng file HTML sinh
+ra, nhập tên người gán nhãn, rồi kiểm 8 nhóm hành vi — lời bị che lúc đầu, mở ra sau
+khi `heard = 20`, nút lời đầy đủ, nút chép vào ô trích, khoá đóng lại khi đổi bài,
+nhánh instrumental, nhánh không tìm thấy lời, và việc xem lời **không** làm bài bị
+tính nhầm là đã chấm. Kiểm này chạy một lần bằng tay (jsdom không nằm trong
+`requirements.txt`, dự án không có hạ tầng test JS), không phải test hồi quy.
+
+---
+
+## 40. Phiếu phán quyết v2: luật chốt nhãn và bộ xuất phiếu mù
+
+### 40.1. Trạng thái phiếu lúc kiểm (2026-12-20)
+
+| Người | valence | energy | lyrics_chorus | Ghi chú |
+|---|---|---|---|---|
+| han | 192/192 | 192/192 | 192/192 (161 số + 31 `NA`) | nộp đủ |
+| thy | 0/192 | 0/192 | 0/192 | file chỉ thêm một dấu BOM, chưa chấm ô nào |
+| nhu | 0/192 | 0/192 | 0/192 | chưa chấm |
+
+Kiểm toàn vẹn phiếu của Hân: 192 mã `item_id` khớp đúng tập gốc, **0 dòng bị sửa
+metadata** (`link_nghe_30s`, `link_spotify`, `ten_bai`, `nghe_si`), **0 ô ngoài thang**
+1–5 (hoặc `NA` ở trục lời). Phân bố không bị dồn một mức: valence 10/45/84/40/13,
+energy 6/30/49/77/30, lyrics 27/55/29/28/22 + 31 `NA`.
+
+Thay đổi duy nhất trong `nhan_thy_v2.csv` là **một dấu BOM ở đầu file** — dấu vết
+của việc mở bằng Excel rồi lưu lại mà không điền gì (`git diff` đúng 1 dòng
+thêm, 1 dòng bớt, cùng là dòng tiêu đề).
+
+### 40.2. Chấm bài neo của Hân: lệch thấp 0,58 bậc ở trục valence
+
+Chạy `python -m src.mood.score_neo_v2 --labellers han` trên 12 bài neo ẩn:
+
+| Trục | n_neo | lệch_tb | KTC 95% | đáng kể |
+|---|---|---|---|---|
+| valence | 12 | **−0,583** | [−1,008; −0,159] | **có** |
+| energy | 12 | +0,083 | [−0,420; +0,587] | không |
+| lyrics_chorus | 10 | 0,000 | [−0,674; +0,674] | không |
+
+Hân chấm valence **thấp hơn thước chung 0,58 bậc**, và đây là **chặn dưới**: 3/12 bài
+neo có đáp án chạm trần thang nên phần lệch về phía đó không ghi nhận được (mục 38).
+Không có dấu hiệu trôi giữa buổi: dốc trên 100 bài là −0,29 (valence), −0,08 (energy),
+−0,50 (lời), `p_holm = 1,0` cả ba.
+
+Hệ quả: khi gộp nhãn gold phải xét bù lệch này cho trục valence, nếu không thì
+nhãn gold bị kéo thấp theo một người.
+
+### 40.3. Luật xếp loại từng ô (bài × trục)
+
+`src/mood/xuat_phan_quyet_v2.py` cài đúng luật ở `docs/huong_dan_gan_nhan_v2.md`
+mục 5 lớp 1, cộng hai mở rộng cần thiết:
+
+| Tình huống | Loại | Nhãn gold |
+|---|---|---|
+| lệch 0 bậc | `chot` | điểm chung |
+| lệch 1 bậc (2 người) | `chot` | trung bình (có thể là `x,5`) |
+| lệch ≥ 2 bậc (2 người) | `tranh_chap` | — |
+| 3 người, **có** cặp trong ±1 | `chot` | trung vị |
+| 3 người, **không** cặp nào trong ±1 | `tranh_chap` | — |
+| một bên `NA`, một bên số (trục lời) | `tranh_chap_na` | — |
+| cả nhóm đều `NA` | `chot` | `NA` |
+| dưới 2 người chấm | `thieu` | — |
+
+Hai mở rộng so với hướng dẫn, và lý do:
+
+1. **Ca 3 người không cặp nào trong ±1** (ví dụ 1–3–5). Hướng dẫn chỉ nói "lấy
+   trung vị", nhưng ở ca này trung vị là 3 trong khi hai trong ba người cho rằng
+   bài nằm hẳn ở một đầu thang — trung vị không đại diện cho ai. Xếp là tranh chấp.
+2. **`NA` phải khác ô trống.** `pd.to_numeric(errors="coerce")` biến cả `"NA"` lẫn
+   ô trống thành `NaN`, mất hẳn loại `tranh_chap_na`. Nên module tự đọc CSV bằng
+   `csv.DictReader` và giữ chuỗi thô. `nghe_duoc = 0` thì bỏ hết điểm của người đó
+   trên cả ba trục, kể cả khi còn điểm sót trong ô.
+
+### 40.4. Vì sao phiếu phán quyết bắt chấm đủ cả ba trục
+
+Thiết kế đầu tiên là mỗi dòng ghi rõ "chỉ chấm trục valence". Cách đó **làm hỏng
+bài chứng**: bài chứng lấy từ các bài đã đồng thuận cả ba trục, nên nó là dòng duy
+nhất phải chấm đủ ba — người phán quyết nhìn là biết ngay dòng nào đang bị kiểm,
+và bài chứng hết tác dụng.
+
+Nên phiếu để mỗi dòng chấm đủ ba trục, bài tranh chấp và bài chứng trông y hệt
+nhau. Điểm thừa ở các trục không tranh chấp bị bỏ qua lúc gộp, chỉ giữ để đối
+chiếu. Có một test khoá riêng tính chất này
+(`test_bai_chung_trong_y_het_bai_tranh_chap`): bỏ cột `item_id` ra thì tập "hình
+dạng dòng" của hai nhóm phải bằng nhau.
+
+### 40.5. Tính mù của phiếu
+
+Phiếu `phan_quyet_v2.csv` đánh mã mới `P001`…, trộn thứ tự (`seed = 42`), và chỉ
+giữ link nghe + tên bài + nghệ sĩ. Không có mã gốc `B\d{3}`, không có điểm cũ,
+không có tên người chấm. Đường về nằm trong `PHAN_QUYET_V2_KEY_KHONG_MO.csv` —
+**không mở trước khi phán quyết xong**, cùng quy ước với `NEO_KEY_KHONG_MO.csv`.
+
+Trang `phan_quyet_v2.html` dùng lại `load_tracks` + `build_html` của
+`make_label_tool_v2` nên có sẵn lời bài hát và khoá 20 giây như phiếu chính; file
+này bị `.gitignore` chặn (dòng 47, `annotation/v2/*.html`) vì nhúng lời có bản quyền.
+
+### 40.6. Chạy thử — chưa phải kết quả thật
+
+**Chưa xuất được phiếu phán quyết thật**: phán quyết là so điểm giữa các người
+chấm, cần ít nhất 2 phiếu đã chấm, hiện chỉ có 1. Module dừng và báo lỗi rõ thay
+vì ghi ra một phiếu rỗng nghĩa.
+
+Để kiểm đường ống, đã chạy thử với **một phiếu thứ hai dựng giả** (nhiễu quanh
+điểm của Hân: ~45% lệch 0 bậc, ~40% lệch 1 bậc, ~15% lệch 2–3 bậc) trong thư mục
+tạm, không ghi vào `annotation/`. Mọi con số dưới đây là **của dữ liệu giả, không
+phải của nhóm**, chỉ dùng để xác nhận đường ống chạy và phiếu đúng hình dạng:
+81 bài vào phiếu (59 bài có ô tranh chấp + 22 bài chứng), 67 ô tranh chấp, HTML
+146 KB có lời 66/81 bài. Kiểm rò rỉ trên phiếu sinh ra: 0 mã `B\d{3}`, 3 trục đều
+trống, thứ tự HTML khớp CSV, khoá JSON mỗi bài đúng 10 khoá không định danh.
+
+**Cập nhật 20/12 (chiều):** Thy đã nộp phiếu, phiếu phán quyết thật đã xuất —
+số thật ở **mục 41**, không phải mục này.
+
+### 40.7. Hạn chế đã biết
+
+1. Ô `thieu` (dưới 2 người chấm) **không** vào phiếu phán quyết vì không có tranh
+   chấp để xử, nhưng cũng chưa chốt được nhãn gold. Module in cảnh báo riêng kèm
+   danh sách bài; cách xử lý là người còn thiếu chấm bù, không phải phán quyết.
+2. Bù lệch hiệu chuẩn (mục 40.2) **chưa** được cài vào bước gộp nhãn gold — hiện
+   mới đo được lệch, chưa trừ.
+3. Bài chứng chỉ đo được **tính nhất quán của người phán quyết với thước chung**,
+   không đo được người đó có đúng hơn hai người kia hay không.
+4. Phiếu phán quyết chưa có bước gộp ngược về nhãn gold; cần một module nữa đọc
+   phiếu đã chấm + key để xuất `mood_gold_v2`.
+
+Đã chạy: **280/280 test xanh** (248 cũ + 32 mới trong `tests/test_xuat_phan_quyet_v2.py`).
+
+---
+
+## 41. Hai phiếu đủ: vòng 2 **cứu được trục năng lượng**, nhưng **mất trục sắc thái**
+
+Hân và Thy đã nộp đủ 192/192 bài trên cả ba trục. Như chưa chấm (sẽ đóng vai
+người phán quyết). Mọi số dưới đây là **số thật**, chạy bằng
+`python -m src.mood.score_neo_v2 --labellers han,thy` và
+`python -m src.mood.xuat_phan_quyet_v2`.
+
+### 41.1. Kiểm toàn vẹn và phân bố điểm
+
+Cả hai phiếu: 192 mã khớp đúng tập gốc, 0 dòng bị sửa metadata, 0 ô ngoài thang,
+thứ tự dòng khác nhau (mỗi người một phiếu trộn riêng, đúng thiết kế).
+
+| Người | Trục | 1 | 2 | 3 | 4 | 5 | `NA` | mức trội |
+|---|---|---|---|---|---|---|---|---|
+| han | valence | 10 | 45 | 84 | 40 | 13 | — | 44% |
+| han | energy | 6 | 30 | 49 | 77 | 30 | — | 40% |
+| han | lyrics_chorus | 27 | 55 | 29 | 28 | 22 | 31 | 29% |
+| thy | valence | 9 | 25 | **150** | 7 | 1 | — | **78%** |
+| thy | energy | 19 | 31 | 88 | 42 | 12 | — | 46% |
+| thy | lyrics_chorus | 17 | 58 | 44 | 21 | 8 | 44 | 30% |
+
+**Thy chấm 150/192 bài ở mức 3 trên trục valence** — 78%, gần như không dùng
+thang. Các trục khác của Thy và cả ba trục của Hân đều rải bình thường (trội
+29–46%). Đây là xu hướng dồn về giữa (central tendency), và nó chi phối gần hết
+phần còn lại của mục này.
+
+### 41.2. Đồng thuận: κw tăng mạnh ở năng lượng, đứng yên ở sắc thái
+
+Đã bổ sung **Cohen's κ có trọng số bậc hai** vào `score_neo_v2.py` — hướng dẫn mục
+5 lớp 2 gọi đây là chỉ số chính cho 2 người chấm nhưng repo chưa hề có. Tự cài
+bằng numpy, đối chiếu số tính tay (K=3, a=[1,1,2,3], b=[1,2,2,3] → κw = 0,8).
+
+| Trục | **κw** | α | α sau chuẩn z | ICC(2,1) | ICC(2,k) | Spearman | vòng 1 (trục nhị phân) |
+|---|---|---|---|---|---|---|---|
+| valence | **0,348** yếu | 0,339 | 0,410 | 0,349 | 0,518 | 0,373 | 0,354 |
+| energy | **0,618** tốt | 0,595 | 0,701 | 0,619 | 0,765 | 0,702 | 0,414 |
+| lyrics_chorus | **0,617** tốt | 0,616 | 0,643 | 0,619 | 0,764 | 0,640 | — |
+
+Đọc kết quả này theo đúng câu hỏi vòng 2 đặt ra (mục 36.8):
+
+* **Trục năng lượng — thành công.** Đây là trục hỏng của vòng 1 (κ 0,414, lệch
+  hiệu chuẩn 57:16). Nay κw = 0,618, **vào hẳn mức "tốt"**. Và quan trọng hơn: lệch
+  hệ thống vẫn còn (Hân chấm energy cao hơn Thy **0,52 bậc**) nhưng nay **trừ được**
+  — α nhảy 0,595 → 0,701 sau chuẩn hoá z. Đây đúng là luận điểm để bỏ nhãn rời
+  sang thang số: lệch thước đo trừ được khỏi điểm số, không trừ được khỏi tên nhóm.
+* **Trục sắc thái — thất bại.** κw 0,354 (vòng 1) → 0,348 (vòng 2): **không nhúc
+  nhích**. Chuẩn hoá z cũng chỉ kéo α 0,339 → 0,410, vẫn yếu.
+
+Nguyên nhân trục sắc thái không cải thiện đọc thẳng ra từ 41.1: κ đo lượng thông
+tin hai người cùng mang, mà một người chấm 78% ở cùng một mức thì gần như không
+mang thông tin nào. Có test khoá riêng tính chất này
+(`test_kappa_w_mot_nguoi_cham_hang_so_thi_kappa_ve_0`): người chấm hằng số cho
+κ = 0 **kể cả khi hai người hay trùng nhau**.
+
+> **Bẫy phải tránh khi viết báo cáo:** đồng thuận ±1 trên trục valence là
+> **91,7%**, cao nhất trong ba trục, nghe như trục tốt nhất. Thực ra nó cao *vì*
+> Thy dồn về 3: chấm 3 cho mọi bài thì tự khắc nằm trong ±1 của gần hết mọi
+> điểm. Đây đúng là ca hướng dẫn mục 5 lớp 2 cảnh báo ("có thể cao một cách giả
+> tạo nếu cả hai người đều chỉ chấm quanh mức 3"). **Phải báo κw kèm phân bố
+> điểm, không báo ±1 một mình.**
+
+### 41.3. Bài neo: cả hai cùng chấm valence thấp hơn thước chung
+
+| Người | Trục | lệch_tb | KTC 95% | đáng kể |
+|---|---|---|---|---|
+| han | valence | −0,583 | [−1,008; −0,159] | **có** |
+| han | energy | +0,083 | [−0,420; +0,587] | không |
+| han | lyrics_chorus | 0,000 | [−0,674; +0,674] | không |
+| thy | valence | −0,417 | [−0,989; +0,155] | không |
+| thy | energy | −0,333 | [−0,828; +0,161] | không |
+| thy | lyrics_chorus | −0,111 | [−0,921; +0,699] | không |
+
+Chỉ lệch valence của Hân vượt ngưỡng đáng kể, nhưng **cả hai người đều âm trên
+trục valence** (−0,58 và −0,42) và đều là chặn dưới (3/12 neo chạm trần thang).
+Hai người cùng lệch một chiều so với bản hiệu chuẩn chốt trong buổi họp nghĩa là
+buổi hiệu chuẩn chốt điểm valence cao hơn cách cả hai thật sự chấm khi làm một
+mình — lệch này **không** trừ được bằng chuẩn hoá z (z chỉ trừ lệch *giữa hai
+người*, không trừ lệch *chung của cả nhóm*).
+
+Không ai trôi trong buổi: `p_holm = 1,0` cho cả 6 tổ hợp người × trục trên neo,
+và cho cả 6 tổ hợp trên 180 bài thật.
+
+### 41.4. Phiếu phán quyết thật
+
+```
+         truc  n_so_sanh_duoc  n_khop_0_bac  n_lech_1_bac  n_tranh_chap  n_tranh_chap_na  ty_le_±1
+      valence             192            92            84            16                0     91,7%
+       energy             192            78            96            18                0     90,6%
+lyrics_chorus             192            72            60            14               17     83,9%
+```
+
+**77 bài vào phiếu = 55 bài có ô tranh chấp + 22 bài chứng trộn ẩn**, tổng **65 ô
+tranh chấp**. Trục lời đóng góp nhiều nhất (14 lệch ≥ 2 bậc + **17 ca một bên `NA`
+một bên số**) — hai người bất đồng cả về chuyện bài đó *có* lời chorus dùng được hay
+không, không chỉ về sắc thái của lời.
+
+Tám ô lệch xa nhất:
+
+| item_id | trục | điểm | lệch |
+|---|---|---|---|
+| B109 | lyrics_chorus | han=5, thy=1 | 4 |
+| B184 | valence | han=5, thy=2 | 3 |
+| B120 | lyrics_chorus | han=4, thy=1 | 3 |
+| B003 | lyrics_chorus | han=5, thy=2 | 3 |
+| B009 | lyrics_chorus | han=4, thy=1 | 3 |
+| B190 | energy | han=1, thy=3 | 2 |
+| B135 | lyrics_chorus | han=5, thy=3 | 2 |
+| B119 | energy | han=4, thy=2 | 2 |
+
+Kiểm rò rỉ trên phiếu thật: 0 mã gốc `B\d{3}` trong cả CSV lẫn HTML, ba trục đều
+trống, không lộ điểm cũ / tên người / loại dòng, mã `P001`–`P077` liên tục, 22 bài
+chứng rải từ vị trí 1 đến 76, key khớp 1–1 với phiếu, khoá JSON mỗi bài đúng 10
+khoá không định danh.
+
+### 41.5. Hệ quả nghiêm trọng: nhãn gold trục valence gần như không có độ phân giải
+
+Nhãn gold tạm (chỉ các ô đã chốt, chưa tính phán quyết):
+
+| Trục | n chốt | TB | SD | % nằm trong [2,5; 3,5] |
+|---|---|---|---|---|
+| valence | 176 | 2,89 | **0,63** | **84,1%** (148/176) |
+| energy | 174 | 3,27 | 0,95 | 55,2% (96/174) |
+| lyrics_chorus | 161 | 2,67 | 1,09 | 31,7% (51/161) |
+
+Quy đổi sang hệ mô hình theo hướng dẫn ($v = (\bar v - 1)/4$): valence gold ra
+**0,47 ± 0,16** trên đoạn [0, 1]. Hơn 4/5 số bài nằm trong một dải rộng 0,25.
+
+Đây là vấn đề cho đúng mục đích vòng 2: tập gold sinh ra để chấm thẳng toạ độ và
+xác suất 5 nhóm qua `api.group_probabilities(v, e)`. Trục valence mà chỉ còn dải
+0,47 ± 0,16 thì **không phân biệt nổi `vui` với `buon`** — đúng cặp nhóm mà trục
+valence sinh ra để tách. Trục energy (SD 0,95) và trục lời (SD 1,09) thì dùng được
+bình thường.
+
+Lưu ý điều này **không** phải do luật chốt "lệch 1 bậc thì lấy trung bình". Luật đó
+chỉ làm mịn, không làm co: trục energy chịu đúng luật ấy mà SD vẫn 0,95. Nguồn co
+là phân bố đầu vào ở 41.1.
+
+### 41.6. Khuyến nghị
+
+1. **Thy chấm lại trục valence** trên 192 bài, có bảng mức 1–5 của hướng dẫn mục 3
+   mở sẵn bên cạnh, và một mốc cụ thể cho mức 1 và mức 5. Hai trục kia giữ nguyên,
+   không chấm lại. Đây là việc rẻ nhất có thể cứu được trục valence.
+2. Nếu không kịp: **báo cáo vòng 2 theo hai trục energy + lyrics_chorus**, và nói
+   thẳng trục valence không đạt (κw 0,348) kèm nguyên nhân đo được ở 41.1. Thà
+   báo hai trục chắc còn hơn ba trục mà một trục không có độ phân giải.
+3. Lệch chung của cả nhóm trên trục valence (41.3) phải ghi là hạn chế dù có chấm
+   lại hay không — chuẩn hoá z không trừ được nó.
+
+Đã chạy: **287/287 test xanh** (280 cũ + 7 mới cho κ trọng số bậc hai).
+
+---
+
+## 42. Bước gộp nhãn gold v2: chốt từ hai phiếu + phán quyết
+
+`src/mood/gop_nhan_gold_v2.py`. Chạy sau khi người phán quyết điền xong
+`phan_quyet_v2.html` và xuất ra `annotation/v2/nhan_phanquyet_v2.csv`.
+
+### 42.1. Luật chốt, và chỗ luật hướng dẫn chưa phủ
+
+| Tình huống ô | Gold | `nguon` |
+|---|---|---|
+| đã chốt sẵn, lệch 0 bậc | điểm chung | `khop` |
+| đã chốt sẵn, lệch 1 bậc | trung bình | `trong_khoang` |
+| đã chốt sẵn, cả nhóm `NA` | `NA` | `na_dong_thuan` |
+| tranh chấp, 3 điểm số | **trung vị 3 người** | `phan_quyet_trung_vi` |
+| tranh chấp `NA`, ≥ 2 phiếu `NA` | `NA` | `na_da_so` |
+| tranh chấp `NA`, 1 phiếu `NA`, hai số còn lại lệch ≤ 1 | trung bình hai số | `da_so_co_loi` |
+| tranh chấp `NA`, 1 phiếu `NA`, hai số còn lại lệch ≥ 2 | **không chốt** | `chua_chot` |
+
+Hàng cuối là ca hướng dẫn mục 5 không phủ, và nó có thật. Trục lời có hai câu
+hỏi chồng lên nhau: *bài này có lời chorus dùng được không* và *lời đó buồn hay
+vui*. Khi đúng một phiếu trả lời `NA`, đa số 2/3 đã quyết là **có** lời — nên
+không lấy `NA` làm gold được. Nhưng lá phiếu thứ ba đã tiêu vào câu hỏi thứ
+nhất, còn hai phiếu cho số thì vẫn cách nhau ≥ 2 bậc, nên **không còn ai gỡ thế
+kẹt** ở câu hỏi thứ hai.
+
+Hai kiểu rơi vào ca này:
+
+* người phán quyết cho `NA`, hai người chấm lệch nhau ≥ 2 bậc;
+* một người chấm cho `NA`, người kia và người phán quyết lệch ≥ 2 bậc.
+
+Chọn **trả `None` và đánh cờ `chua_chot`** thay vì ép trung bình: trung bình của
+1 và 5 là 3, một con số **không ai trong ba người chấm**. Module in ra danh sách
+kèm cả ba điểm để quyết tay. Chạy thử với phán quyết ngẫu nhiên ra 6/180 ô kiểu
+này; phán quyết thật sẽ ít hơn vì không ai chấm ngẫu nhiên.
+
+### 42.2. Đo người phán quyết bằng 22 bài chứng
+
+Bài chứng là bài hai người đã đồng thuận, nhãn gold ở đó chốt xong **trước** khi
+phán quyết — nên so điểm người phán quyết với nhãn đó là một phép kiểm độc lập.
+Có một test khoá riêng việc điểm người phán quyết trên bài chứng **không** được
+thay nhãn gold đã chốt (`test_gop_khong_dung_diem_pq_cho_o_da_chot`): nếu thay
+thì bài chứng hết là bài chứng.
+
+Không tính κ trên bài chứng: nhãn gold của ô lệch 1 bậc là trung bình nên có giá
+trị `x,5`, không xếp vào bảng chéo 5×5 được. Báo lệch có dấu + đồng thuận ±1.
+Riêng trên các ô **đã phán quyết** thì hai bên đều là số nguyên, nên có tính κw
+của người phán quyết với từng người chấm — nghiêng hẳn về một người thì thấy ngay.
+
+Chạy thử bằng phán quyết **ngẫu nhiên** cho đồng thuận ±1 chỉ 32% (valence), 55%
+(energy), 58% (lời) — dưới xa ngưỡng 80%. Tức bài chứng **bắt được** người phán
+quyết không nhất quán, đúng việc nó sinh ra để làm.
+
+### 42.3. Đầu ra
+
+`annotation/mood_gold_v2.csv`, **180 bài chính** (12 bài neo để ngoài: đã có điểm
+chốt từ buổi hiệu chuẩn và không phải bài đánh giá). Gỡ mù qua ba chặng:
+`P###` → `PHAN_QUYET_V2_KEY_KHONG_MO.csv` → `B###` →
+`NEO_KEY_KHONG_MO.csv` → `M###` → `KEY_KHONG_MO_TRUOC_KHI_GAN.csv` → `track_id`.
+Đã kiểm: 180/180 bài ra đủ `track_id`, 0 bài thiếu.
+
+Cột: `item_id`, `ma_goc`, `track_id`, `ten_bai`, `nghe_si`, `<trục>_gold`,
+`nguon_<trục>`, và `v_gold`, `e_gold` quy đổi về [0, 1] theo công thức
+$(\bar s - 1)/4$ của hướng dẫn. Kèm `mood_gold_v2_tung_o.csv` giữ điểm gốc từng
+người để truy ngược.
+
+**Số gold thật chưa có** — chờ phán quyết. Mọi con số trong mục này là của lần
+chạy thử bằng phiếu phán quyết dựng ngẫu nhiên, chỉ để xác nhận đường ống và
+các nhánh luật chạy đúng.
+
+Đã chạy: **306/306 test xanh** (287 cũ + 19 mới trong `tests/test_gop_nhan_gold_v2.py`).
