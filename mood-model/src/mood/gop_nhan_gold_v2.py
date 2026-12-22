@@ -42,6 +42,15 @@ KEY_VONG_1 = ANNOTATION_DIR / "KEY_KHONG_MO_TRUOC_KHI_GAN.csv"
 PHAN_QUYET_MAC_DINH = V2_DIR / "nhan_phanquyet_v2.csv"
 GOLD = ANNOTATION_DIR / "mood_gold_v2.csv"
 
+# Ngưỡng "trong ±1" mà người phán quyết phải đạt trên 22 bài chứng thì điểm
+# của họ mới dùng được (hướng dẫn mục 5 lớp 2).
+NGUONG_TIN_CAY = 0.80
+
+# Nguồn chốt mà giá trị gold đến từ CON SỐ 1–5 của người phán quyết.
+# `na_da_so` không nằm đây: nó là phán đoán *có lời hay không*, và trên bài
+# chứng phán đoán `NA` đúng 8/8 trong khi thang 1–5 mới là chỗ trượt (mục 43.2).
+NGUON_THEO_SO_PHAN_QUYET = frozenset({"phan_quyet_trung_vi", "da_so_co_loi"})
+
 # Tên nguồn chốt, ghi vào cột `nguon_<trục>` để đọc báo cáo truy được.
 # Khoá phải khớp ĐÚNG chuỗi `cach_chot` của `xep_loai`, dấu tiếng Việt và tất.
 NGUON = {
@@ -189,8 +198,31 @@ def do_tin_tren_bai_tranh_chap(dai: pd.DataFrame, nguoi: list[str]) -> pd.DataFr
     return pd.DataFrame(ra)
 
 
-def dung_bang_gold(dai: pd.DataFrame, phieu: dict[str, dict]) -> pd.DataFrame:
-    """Bảng rộng cho 180 bài chính, kèm `track_id` và toạ độ [0, 1]."""
+def truc_phan_quyet_kem(tin_cay: pd.DataFrame) -> set[str]:
+    """Trục mà người phán quyết KHÔNG đạt ngưỡng ±1 trên bài chứng.
+
+    Tính từ số đo thật chứ không gõ cứng tên trục: người phán quyết khác, hoặc
+    vòng gán nhãn khác, sẽ trượt ở trục khác.
+    """
+    if tin_cay.empty or "trong_khoang_1_pct" not in tin_cay:
+        return set()
+    # Phải tách `NaN` ra TRƯỚC khi so sánh: `NaN < 80` cho `False`, nên trục
+    # không đủ bài chứng để đo sẽ lọt qua như thể đã đạt. Không đo được thì
+    # phải nghi ngờ, không được cho qua.
+    pct = pd.to_numeric(tin_cay["trong_khoang_1_pct"], errors="coerce")
+    kem = pct.isna() | (pct < NGUONG_TIN_CAY * 100)
+    return set(tin_cay.loc[kem, "truc"])
+
+
+def dung_bang_gold(dai: pd.DataFrame, phieu: dict[str, dict],
+                   truc_kem: set[str] | None = None) -> pd.DataFrame:
+    """Bảng rộng cho 180 bài chính, kèm `track_id` và toạ độ [0, 1].
+
+    `truc_kem`: các trục mà người phán quyết trượt ngưỡng trên bài chứng. Ô nào
+    lấy giá trị từ con số của họ trên trục đó thì cột `tin_cay_<trục>` ghi
+    `thap`, để ai dùng nhãn gold biết đường lọc ra.
+    """
+    truc_kem = truc_kem or set()
     neo = pd.read_csv(NEO_KEY, dtype=str).set_index("item_id")
     k1 = pd.read_csv(KEY_VONG_1, dtype=str).set_index("item_id")
     chinh = neo.index[neo.loai == "chinh"]
@@ -208,6 +240,9 @@ def dung_bang_gold(dai: pd.DataFrame, phieu: dict[str, dict]) -> pd.DataFrame:
     for truc in TRUC:
         bang[f"{truc}_gold"] = rong[truc].reindex(chinh)
         bang[f"nguon_{truc}"] = nguon[truc].reindex(chinh)
+        if truc in truc_kem:
+            tu_so_pq = bang[f"nguon_{truc}"].isin(NGUON_THEO_SO_PHAN_QUYET)
+            bang[f"tin_cay_{truc}"] = np.where(tu_so_pq, "thap", "cao")
 
     # Quy đổi sang hệ mô hình: v = (v̄ − 1)/4 (hướng dẫn mục 5, phần quy đổi)
     for truc, cot in (("valence", "v_gold"), ("energy", "e_gold")):
@@ -277,11 +312,25 @@ def main() -> None:
     print("\n" + "=" * 72)
     print("ĐỘ TIN NGƯỜI PHÁN QUYẾT — trên 22 bài chứng (so với nhãn gold đã chốt)")
     print("=" * 72)
-    print(do_tin_nguoi_phan_quyet(dai, key_pq).to_string(index=False))
+    tin_cay = do_tin_nguoi_phan_quyet(dai, key_pq)
+    print(tin_cay.to_string(index=False))
     print("\nTrên các ô đã phán quyết, κw với từng người chấm:")
     print(do_tin_tren_bai_tranh_chap(dai, sorted(phieu)).to_string(index=False))
 
-    bang = dung_bang_gold(dai, phieu)
+    truc_kem = truc_phan_quyet_kem(tin_cay)
+    bang = dung_bang_gold(dai, phieu, truc_kem)
+    if truc_kem:
+        print(
+            f"\n[CỜ ĐỘ TIN] Người phán quyết không đạt ngưỡng "
+            f"{NGUONG_TIN_CAY:.0%} trong ±1 trên bài chứng ở trục: "
+            f"{', '.join(sorted(truc_kem))}.\n"
+            "Ô nào lấy giá trị từ con số của họ trên trục đó được đánh "
+            "`thap` ở cột `tin_cay_<trục>`.\n"
+            "Phán đoán `NA` (có lời hay không) KHÔNG bị gắn cờ — xem mục 43.2."
+        )
+        for truc in sorted(truc_kem):
+            dem = bang[f"tin_cay_{truc}"].value_counts()
+            print(f"  {truc}: thấp {dem.get('thap', 0)} / cao {dem.get('cao', 0)}")
     print("\n" + "=" * 72)
     print(f"NHÃN GOLD — {len(bang)} bài chính")
     print("=" * 72)
