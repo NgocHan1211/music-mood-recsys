@@ -42,6 +42,7 @@
       <button data-tab="discover" aria-current="page"><span aria-hidden="true">⌂</span> Trang chủ</button>
       <button data-tab="tracks"><span aria-hidden="true">⌕</span> Tìm kiếm</button>
       <button data-tab="recommend"><span aria-hidden="true">◈</span> Theo tâm trạng</button>
+      <button data-tab="journey"><span aria-hidden="true">↝</span> Hành trình</button>
     </nav>
     <div class="content">
     <form class="global-search" id="search-wrap" role="search">
@@ -109,6 +110,30 @@
           <p id="taste-help">Nghe một bài để bắt đầu tạo gu nghe.</p>
 
         </div>
+      </section>
+      <section class="controls panel" id="journey-controls" aria-labelledby="journey-title" hidden>
+        <div class="section-heading">
+          <h2 id="journey-title">Hành trình cảm xúc</h2>
+          <output id="journey-arc" class="mood-label" aria-live="polite"></output>
+        </div>
+        <p class="secondary">Chọn tâm trạng đang có và tâm trạng muốn tới. Danh sách đi dần từ đầu này sang đầu kia, mỗi bước một bài.</p>
+        <svg id="journey-map" class="journey-map" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-labelledby="journey-map-desc">
+          <desc id="journey-map-desc">Đường đi của hành trình trên mặt phẳng sắc thái và năng lượng.</desc>
+        </svg>
+        <div class="range-field">
+          <label for="journey-from">Đang thấy</label>
+          <select id="journey-from"></select>
+        </div>
+        <div class="range-field">
+          <label for="journey-to">Muốn tới</label>
+          <select id="journey-to"></select>
+        </div>
+        <div class="range-field">
+          <label for="journey-steps">Số bài <output id="journey-steps-value" for="journey-steps"></output></label>
+          <input id="journey-steps" type="range" min="2" max="12" step="1" value="8">
+          <div class="range-ends"><span>2</span><span>12</span></div>
+        </div>
+        <p id="journey-help" class="secondary">Hành trình chỉ xếp theo tâm trạng, không trộn điểm gu — giống bước T7 trong module.</p>
       </section>
       <section class="recommendations panel" aria-labelledby="recommendations-title">
         <div class="section-heading">

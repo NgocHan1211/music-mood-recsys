@@ -24,6 +24,9 @@ ASSETS = {
     "/web.css": ("frontend/web.css", "text/css"),
 }
 SESSION_SECONDS = 7 * 24 * 60 * 60
+# Giới hạn số bước của hành trình cảm xúc. Trần đặt thấp hơn 180 bài rất nhiều vì đây
+# là bản trình diễn: dài hơn thì danh sách hết ý nghĩa mà vẫn tốn 1 lần chấm/bước.
+MIN_STEPS, MAX_STEPS = 2, 12
 
 
 class RequestError(Exception):
@@ -141,7 +144,8 @@ class Handler(BaseHTTPRequestHandler):
         user_id = user["id"]
         model = self.server.model
         if not post and url.path == "/api/session":
-            return {"email": user["email"], "presets": model.presets, "model": model.source}, None
+            return {"email": user["email"], "presets": model.presets, "model": model.source,
+                    "mood": model.mood_source}, None
         if post and url.path == "/api/logout":
             db.execute("DELETE FROM sessions WHERE token=?", (user["token"],))
             return {}, "moodwave=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0"
@@ -189,6 +193,20 @@ class Handler(BaseHTTPRequestHandler):
                 WHERE plays.user_id=? ORDER BY plays.played_at DESC, plays.id DESC LIMIT 30
             """, (user_id,))
             return {"tracks": [dict(row) for row in rows]}, None
+        if not post and url.path == "/api/journey":
+            query = parse_qs(url.query)
+            diem = {preset["id"]: (preset["v"], preset["e"]) for preset in model.presets}
+            dau, cuoi = query.get("from", [""])[0], query.get("to", [""])[0]
+            if dau not in diem or cuoi not in diem:
+                raise RequestError(400, "Phải chọn nhóm bắt đầu và nhóm kết thúc.")
+            try:
+                steps = int(query.get("steps", ["8"])[0])
+            except ValueError:
+                raise RequestError(400, "Số bước phải là số nguyên.") from None
+            if not MIN_STEPS <= steps <= MAX_STEPS:
+                raise RequestError(400, f"Số bước phải từ {MIN_STEPS} đến {MAX_STEPS}.")
+            return {**model.journey(diem[dau], diem[cuoi], steps),
+                    "from": dau, "to": cuoi}, None
         if not post and url.path == "/api/recommend":
             query = parse_qs(url.query)
             try:

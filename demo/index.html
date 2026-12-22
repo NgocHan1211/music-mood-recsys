@@ -44,6 +44,21 @@
           <div class="range-ends"><span>Nhẹ nhàng</span><span>Mạnh mẽ</span></div>
         </div>
         <div id="presets" class="presets" role="group" aria-label="Chọn nhanh tâm trạng"></div>
+        <div class="range-field journey-box">
+          <label for="journey-steps">Hành trình cảm xúc <output id="journey-steps-value" for="journey-steps"></output></label>
+          <div class="journey-arc-row">
+            <select id="journey-from" aria-label="Tâm trạng đang có"></select>
+            <span aria-hidden="true">→</span>
+            <select id="journey-to" aria-label="Tâm trạng muốn tới"></select>
+          </div>
+          <input id="journey-steps" type="range" min="2" max="12" step="1" value="8">
+          <div class="range-ends"><span>2 bài</span><span>12 bài</span></div>
+          <svg id="journey-map" class="journey-map" viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-labelledby="journey-map-desc" hidden>
+            <desc id="journey-map-desc">Đường đi của hành trình trên mặt phẳng sắc thái và năng lượng.</desc>
+          </svg>
+          <button id="journey-toggle" class="text-button" type="button">Tạo hành trình</button>
+          <p id="journey-help">Danh sách đi dần từ tâm trạng này sang tâm trạng kia, mỗi bước một bài. Chỉ xếp theo tâm trạng, không trộn điểm gu.</p>
+        </div>
         <div class="range-field balance">
           <label for="taste">Cân bằng gợi ý <output id="taste-value" for="taste"></output></label>
           <input id="taste" type="range" min="0" max="100" step="1" value="50" disabled aria-describedby="taste-help">
@@ -58,7 +73,7 @@
           <span id="track-count" class="secondary"></span>
         </div>
         <ol id="tracks" aria-label="Danh sách bài gợi ý"></ol>
-        <p class="demo-note">Danh mục mẫu DS300 · Điểm gu đo độ giống bài đã thích trong phiên.</p>
+        <p id="demo-note" class="demo-note">Danh mục mẫu DS300.</p>
       </section>
     </div>
     <section class="player panel" aria-label="Trình nghe thử">

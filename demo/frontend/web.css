@@ -54,3 +54,6 @@
 #library > .player { grid-column: 1 / -1; margin: 0; }
 @media (max-width: 940px) { #library { grid-template-columns: minmax(0, 1fr); } .rail { position: static; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); } }
 @media (max-width: 425px) { .track { grid-template-columns: 2.7rem minmax(0, 1fr) auto; } }
+.track.track-step { grid-template-columns: 1.7rem 2.7rem minmax(0, 1fr) auto auto; }
+#journey-controls select { width: 100%; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: .4rem; background: #21192c; color: inherit; font: inherit; }
+@media (max-width: 425px) { .track.track-step { grid-template-columns: 1.7rem 2.7rem minmax(0, 1fr) auto; } }

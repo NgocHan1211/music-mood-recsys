@@ -89,6 +89,14 @@ audio{width:100%;height:38px;display:block}
 
 /* ---- khối chấm 3 trục ---- */
 .axis-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.moc-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.moc-row{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel-2)}
+.moc-lv{flex:0 0 28px;height:28px;border-radius:6px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--v)}
+.moc-txt{flex:1;min-width:0;font-size:13px;line-height:1.35}
+.moc-txt b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.moc-txt span{color:var(--muted)}
+.moc-btn{flex:0 0 auto;padding:5px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:12px}
+.moc-btn.playing{background:var(--v);color:#fff;border-color:var(--v)}
 .axis-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .axis-title{font:700 14.5px/1.2 var(--font-display);display:flex;align-items:center;gap:8px}
 .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
@@ -215,7 +223,7 @@ dialog textarea{width:100%;height:240px;font:400 12px/1.5 var(--font-mono);borde
 </div>
 
 <!-- Trục 2: Energy -->
-<div class="axis-box" style="--c:var(--e)">
+<div class="axis-box" id="box-e" style="--c:var(--e)">
   <div class="axis-head">
     <div class="axis-title"><span class="dot" style="background:var(--e)"></span>2. Energy — Cường độ & năng lượng âm thanh</div>
     <div class="axis-sub">1 = rất yên tĩnh/êm &nbsp;↔&nbsp; 3 = nhịp vừa đều &nbsp;↔&nbsp; 5 = rất dữ dội/bùng nổ</div>
@@ -224,7 +232,7 @@ dialog textarea{width:100%;height:240px;font:400 12px/1.5 var(--font-mono);borde
 </div>
 
 <!-- Trục 3: Lyrics Chorus -->
-<div class="axis-box" style="--c:var(--l)">
+<div class="axis-box" id="box-l" style="--c:var(--l)">
   <div class="axis-head">
     <div class="axis-title"><span class="dot" style="background:var(--l)"></span>3. Lời bài hát — Sắc thái đoạn Chorus</div>
     <div class="axis-sub">Chấm SAU khi chấm nhạc · Nhạc không lời / không rõ lời → chọn NA</div>
@@ -232,8 +240,18 @@ dialog textarea{width:100%;height:240px;font:400 12px/1.5 var(--font-mono);borde
   <div class="scale scale-6" id="scale-l"></div>
 </div>
 
+<!-- Thang mốc, chỉ hiện ở chế độ chỉ-chấm-valence. Vòng 2 trục này hỏng vì
+     người chấm dồn về mức 3; mốc nghe được cho CẢ NĂM mức là cách chữa. -->
+<div class="axis-box" id="box-moc" hidden style="--c:var(--v)">
+  <div class="axis-head">
+    <div class="axis-title"><span class="dot" style="background:var(--v)"></span>Thang mốc — bấm nghe để so trước khi chấm</div>
+    <div class="axis-sub">Lấy từ buổi hiệu chuẩn 20 bài, là điểm <b>cả ba người đã thống nhất</b>. Không nằm trong 192 bài phải chấm.</div>
+  </div>
+  <div id="moc-list" class="moc-list"></div>
+</div>
+
 <div class="card" style="padding:14px 16px">
-  <div class="row">
+  <div class="row" id="row-chorus">
     <span class="lab">trích chorus</span>
     <input class="note" id="chorus" placeholder="(tùy chọn) dán ngắn 1–2 câu chorus dùng để chấm..." autocomplete="off">
   </div>
@@ -279,8 +297,19 @@ dialog textarea{width:100%;height:240px;font:400 12px/1.5 var(--font-mono);borde
 "use strict";
 const TRACKS = /*__TRACKS__*/null;
 const MODE = /*__MODE__*/"main";
-const COLS = ["item_id","link_nghe_30s","link_spotify","ten_bai","nghe_si",
-              "valence","energy","lyrics_chorus","chorus_trich","nghe_duoc","ghi_chu"];
+// Mốc nghe được cho từng mức valence; rỗng ở mọi chế độ trừ `valence_only`.
+const MOC = /*__MOC__*/[];
+
+// Chế độ chấm lại RIÊNG trục valence (vòng 3). Vòng 2 trục này hỏng vì người
+// chấm dồn 78% về mức 3, nên phiếu vòng 3 bỏ hai trục kia đi, giấu luôn lời
+// (valence vốn phải chấm CHỈ bằng tai) và mở sẵn thang mốc cả 5 mức.
+const CHI_VALENCE = MODE === "valence_only";
+
+const COLS = CHI_VALENCE
+  ? ["item_id","link_nghe_30s","link_spotify","ten_bai","nghe_si",
+     "valence","nghe_duoc","ghi_chu"]
+  : ["item_id","link_nghe_30s","link_spotify","ten_bai","nghe_si",
+     "valence","energy","lyrics_chorus","chorus_trich","nghe_duoc","ghi_chu"];
 
 const V_OPTS = [
   {v:"1", lbl:"Rất tiêu cực", hk:"1"},
@@ -331,6 +360,8 @@ function statusOf(id){
   const r = state.labels[id];
   if(!r) return "empty";
   if(String(r.ok) === "0") return "err";
+  // Chế độ chỉ-valence: xong là xong, không chờ hai trục kia.
+  if(CHI_VALENCE) return r.v ? "done" : "empty";
   if(r.v && r.e && r.l) return "done";
   if(r.v || r.e || r.l) return "part";
   return "empty";
@@ -354,12 +385,54 @@ function buildScale(containerId, opts, field){
   });
 }
 
+/* Thang mốc: mỗi mức một bài đã được cả ba người thống nhất ở buổi hiệu chuẩn,
+   nghe thử ngay trong trang. Dùng player riêng để không đụng đồng hồ 20 giây
+   của bài đang chấm. */
+let mocAu = null;
+function buildMoc(){
+  const box = $("moc-list");
+  MOC.forEach(m => {
+    const row = document.createElement("div");
+    row.className = "moc-row";
+    row.innerHTML = '<div class="moc-lv">' + esc(m.muc) + '</div>'
+      + '<div class="moc-txt"><b>' + esc(m.ten_bai) + '</b>'
+      + '<span>' + esc(m.nghe_si) + '</span></div>';
+    const b = document.createElement("button");
+    b.className = "moc-btn"; b.textContent = "▶ nghe";
+    b.onclick = () => {
+      const dangChay = mocAu && !mocAu.paused && mocAu.dataset.muc === String(m.muc);
+      if(mocAu){ mocAu.pause(); }
+      document.querySelectorAll(".moc-btn").forEach(x => x.classList.remove("playing"));
+      if(dangChay){ return; }
+      mocAu = new Audio(m.url);
+      mocAu.dataset.muc = String(m.muc);
+      mocAu.play().catch(() => {});
+      b.classList.add("playing");
+      mocAu.onended = () => b.classList.remove("playing");
+    };
+    row.appendChild(b);
+    box.appendChild(row);
+  });
+}
+
 function buildUI(){
   $("tot").textContent = TRACKS.length;
   $("map-title").textContent = "Bản đồ " + TRACKS.length + " bài";
   buildScale("scale-v", V_OPTS, "v");
-  buildScale("scale-e", E_OPTS, "e");
-  buildScale("scale-l", L_OPTS, "l");
+
+  if(CHI_VALENCE){
+    // Bỏ hẳn hai trục kia và ô trích chorus khỏi trang.
+    ["box-e", "box-l", "row-chorus", "lyr"].forEach(id => {
+      const el = $(id); if(el) el.remove();
+    });
+    // Valence phải chấm CHỈ bằng tai (hướng dẫn mục 3), mà vòng này không chấm
+    // trục lời nữa, nên không có lý do gì để hiện lời.
+    $("box-moc").hidden = false;
+    buildMoc();
+  } else {
+    buildScale("scale-e", E_OPTS, "e");
+    buildScale("scale-l", L_OPTS, "l");
+  }
 
   const map = $("map");
   TRACKS.forEach((t, i) => {
@@ -405,11 +478,13 @@ function render(){
   renderLyrics();
 
   $("scale-v").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", r.v === b.dataset.val));
-  $("scale-e").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", r.e === b.dataset.val));
-  $("scale-l").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", r.l === b.dataset.val));
+  if(!CHI_VALENCE){
+    $("scale-e").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", r.e === b.dataset.val));
+    $("scale-l").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", r.l === b.dataset.val));
+    $("chorus").value = r.chorus || "";
+  }
 
   $("ok").querySelectorAll("button").forEach(b => b.classList.toggle("on", String(r.ok) === b.dataset.ok));
-  $("chorus").value = r.chorus || "";
   $("note").value = r.note || "";
 
   const cells = $("map").children;
@@ -447,6 +522,7 @@ function lyrUnlocked(){
 }
 
 function renderLyrics(){
+  if(CHI_VALENCE) return;  // khối lời đã bị gỡ khỏi DOM ở `buildUI`
   const t = TRACKS[state.idx];
   const co = !!(t.loi || "").trim();
   const mo = lyrUnlocked();
@@ -508,15 +584,22 @@ function toCSV(){
   TRACKS.forEach(t => {
     const r = state.labels[t.id] || {};
     const ok = r.ok != null ? String(r.ok) : "";
-    const row = [
-      t.id, t.url, t.sp, t.name, t.artist,
-      ok === "0" ? "" : (r.v || ""),
-      ok === "0" ? "" : (r.e || ""),
-      ok === "0" ? "" : (r.l || ""),
-      r.chorus || "",
-      (r.v || r.e || r.l || ok === "0") ? (ok || "1") : "",
-      r.note || ""
-    ];
+    const row = CHI_VALENCE
+      ? [
+          t.id, t.url, t.sp, t.name, t.artist,
+          ok === "0" ? "" : (r.v || ""),
+          (r.v || ok === "0") ? (ok || "1") : "",
+          r.note || ""
+        ]
+      : [
+          t.id, t.url, t.sp, t.name, t.artist,
+          ok === "0" ? "" : (r.v || ""),
+          ok === "0" ? "" : (r.e || ""),
+          ok === "0" ? "" : (r.l || ""),
+          r.chorus || "",
+          (r.v || r.e || r.l || ok === "0") ? (ok || "1") : "",
+          r.note || ""
+        ];
     lines.push(row.map(csvCell).join(","));
   });
   return lines.join("\n") + "\n";
@@ -542,7 +625,9 @@ function parseCSV(text){
 }
 function csvFilename(){
   const slug = (who || "ban").trim().toLowerCase().replace(/[^a-z0-9_-]+/g, "_") || "ban";
-  return MODE === "calibration" ? `hieu_chuan_${slug}_v2.csv` : `nhan_${slug}_v2.csv`;
+  if(MODE === "calibration") return `hieu_chuan_${slug}_v2.csv`;
+  if(CHI_VALENCE) return `nhan_${slug}_v3_valence.csv`;
+  return `nhan_${slug}_v2.csv`;
 }
 function downloadCSV(){
   const blob = new Blob(["\ufeff" + toCSV()], {type:"text/csv;charset=utf-8"});
@@ -591,13 +676,15 @@ function bindEvents(){
   });
   p.addEventListener("seeked", () => { lastT = p.currentTime; });
 
-  $("lyr-open").addEventListener("click", () => { lyrOpen = true; renderLyrics(); });
-  $("lyr-full").addEventListener("click", () => { lyrFull = !lyrFull; renderLyrics(); });
-  $("lyr-copy").addEventListener("click", () => {
-    const t = TRACKS[state.idx];
-    $("chorus").value = (t.chorus || "").replace(/\s*\n\s*/g, " / ").trim();
-    $("chorus").dispatchEvent(new Event("input", {bubbles:true}));
-  });
+  if(!CHI_VALENCE){  // khối lời và ô trích chorus đã bị gỡ ở chế độ chỉ-valence
+    $("lyr-open").addEventListener("click", () => { lyrOpen = true; renderLyrics(); });
+    $("lyr-full").addEventListener("click", () => { lyrFull = !lyrFull; renderLyrics(); });
+    $("lyr-copy").addEventListener("click", () => {
+      const t = TRACKS[state.idx];
+      $("chorus").value = (t.chorus || "").replace(/\s*\n\s*/g, " / ").trim();
+      $("chorus").dispatchEvent(new Event("input", {bubbles:true}));
+    });
+  }
 
   $("who").addEventListener("input", e => {
     who = e.target.value.trim().toLowerCase();
@@ -612,7 +699,9 @@ function bindEvents(){
       save(); render();
     };
   });
-  $("chorus").addEventListener("input", e => { rec(cur().id).chorus = e.target.value; save(); });
+  if(!CHI_VALENCE){
+    $("chorus").addEventListener("input", e => { rec(cur().id).chorus = e.target.value; save(); });
+  }
   $("note").addEventListener("input", e => { rec(cur().id).note = e.target.value; save(); });
 
   $("prev").onclick = () => go(state.idx - 1);
@@ -638,8 +727,10 @@ function bindEvents(){
     e.target.value = "";
   };
 
-  const eMap = {q:"1", w:"2", e:"3", r:"4", t:"5"};
-  const lMap = {a:"1", s:"2", d:"3", f:"4", g:"5", n:"NA"};
+  // Chế độ chỉ-valence: tắt phím tắt của hai trục đã gỡ, nếu không các phím
+  // q/w/e/r/t và a/s/d/f/g vẫn ghi ngầm vào `r.e`, `r.l` và bị nuốt mất.
+  const eMap = CHI_VALENCE ? {} : {q:"1", w:"2", e:"3", r:"4", t:"5"};
+  const lMap = CHI_VALENCE ? {} : {a:"1", s:"2", d:"3", f:"4", g:"5", n:"NA"};
   document.addEventListener("keydown", ev => {
     if(ev.target.tagName === "INPUT" || ev.target.tagName === "TEXTAREA") return;
     if(ev.metaKey || ev.ctrlKey || ev.altKey) return;

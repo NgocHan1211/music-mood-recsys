@@ -117,8 +117,14 @@ def main() -> None:
         out_path.write_text(html, encoding="utf-8")
         co_loi = sum(1 for t in tracks if t["loi"])
         co_chorus = sum(1 for t in tracks if t["chorus"])
+        # `relative_to` ném ValueError khi `--v2-dir` nằm ngoài repo, làm hỏng
+        # cả lần chạy chỉ vì một dòng in. Ngoài repo thì in đường dẫn đầy đủ.
+        try:
+            ten = out_path.resolve().relative_to(MOOD_ROOT)
+        except ValueError:
+            ten = out_path
         print(
-            f"Đã ghi: {out_path.relative_to(MOOD_ROOT)} "
+            f"Đã ghi: {ten} "
             f"({len(tracks)} bài, {len(html) / 1024:.0f} KB, "
             f"có lời {co_loi}, rút được chorus {co_chorus})"
         )

@@ -13,10 +13,13 @@ import pytest
 
 from src.mood.build_label_set_v2 import TRUC
 from src.mood.gop_nhan_gold_v2 import (
+    NGUON_THEO_SO_PHAN_QUYET,
+    NGUONG_TIN_CAY,
     _ten_nguon,
     chot_o_tranh_chap,
     do_tin_nguoi_phan_quyet,
     gop,
+    truc_phan_quyet_kem,
 )
 from src.mood.xuat_phan_quyet_v2 import phan_loai_o
 
@@ -191,3 +194,51 @@ def test_ma_pq_la_khoa_vao_bang_khong_phai_item_id(bo_ba):
     # P002 -> B002, điểm phán quyết valence phải là 2, không phải 3 (của P001)
     assert dai.loc[("B002", "valence"), "diem_phan_quyet"] == 2.0
     assert dai.loc[("B001", "valence"), "diem_phan_quyet"] == 3.0
+
+
+# ---------------------------------------------------------------------------
+# Cờ độ tin: trục nào người phán quyết trượt ngưỡng bài chứng thì ô lấy theo
+# con số của họ trên trục đó phải bị đánh dấu (mục 43.2).
+# ---------------------------------------------------------------------------
+
+def _bang_tin_cay(**pct: float) -> pd.DataFrame:
+    """Bảng độ tin giả: {tên trục: % trong ±1}."""
+    return pd.DataFrame(
+        [{"truc": t, "n_bai_chung": 20, "trong_khoang_1_pct": v}
+         for t, v in pct.items()]
+    )
+
+
+def test_truc_duoi_nguong_bi_danh_dau():
+    kem = truc_phan_quyet_kem(
+        _bang_tin_cay(valence=86.4, energy=90.9, lyrics_chorus=57.1))
+    assert kem == {"lyrics_chorus"}
+
+
+def test_dung_nguong_80_thi_khong_bi_danh_dau():
+    """Ngưỡng là `< 80`, không phải `<= 80` — đúng 80% vẫn đạt."""
+    assert truc_phan_quyet_kem(_bang_tin_cay(valence=NGUONG_TIN_CAY * 100)) == set()
+    assert truc_phan_quyet_kem(_bang_tin_cay(valence=79.9)) == {"valence"}
+
+
+def test_truc_khong_do_duoc_thi_coi_la_kem():
+    """Không đủ bài chứng -> không có số -> phải nghi ngờ, không được cho qua."""
+    b = _bang_tin_cay(valence=90.0)
+    b.loc[len(b)] = {"truc": "lyrics_chorus", "n_bai_chung": 0,
+                     "trong_khoang_1_pct": np.nan}
+    assert truc_phan_quyet_kem(b) == {"lyrics_chorus"}
+
+
+def test_bang_do_tin_rong_thi_khong_gan_co():
+    assert truc_phan_quyet_kem(pd.DataFrame()) == set()
+
+
+def test_na_da_so_khong_bi_gan_co():
+    """`na_da_so` là phán đoán CÓ LỜI HAY KHÔNG, không phải điểm 1–5.
+
+    Trên bài chứng phán đoán `NA` đúng 8/8 trong khi thang 1–5 mới là chỗ
+    trượt, nên gắn cờ cả `na_da_so` là phạt nhầm.
+    """
+    assert "na_da_so" not in NGUON_THEO_SO_PHAN_QUYET
+    assert "na_dong_thuan" not in NGUON_THEO_SO_PHAN_QUYET
+    assert NGUON_THEO_SO_PHAN_QUYET == {"phan_quyet_trung_vi", "da_so_co_loi"}
