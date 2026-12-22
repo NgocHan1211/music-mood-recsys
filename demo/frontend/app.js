@@ -71,13 +71,24 @@ function showLibrary(data) {
   el("auth").hidden = true;
   el("library").hidden = false;
   accountMenu.hidden = false;
-  el("model-mode").textContent = "Danh mục mẫu DS300 · " + data.model;
+  el("model-mode").textContent = "Danh mục mẫu DS300 · " + data.mood + " · " + data.model;
   el("presets").replaceChildren(...data.presets.map(preset => {
     const button = node("button", "preset", preset.label);
     button.type = "button";
     button.onclick = () => choosePreset(preset);
     return button;
   }));
+  for (const id of ["journey-from", "journey-to"]) {
+    el(id).replaceChildren(...data.presets.map(preset => {
+      const option = document.createElement("option");
+      option.value = preset.id;
+      option.textContent = preset.label;
+      return option;
+    }));
+  }
+  el("journey-from").value = "buon";
+  el("journey-to").value = "vui";
+  el("journey-steps-value").value = el("journey-steps").value + " bài";
   taste.value = 50;
   taste.disabled = true;
   const preset = data.presets.find(item => item.id === "thu_gian");
@@ -135,6 +146,9 @@ async function loadList() {
     v: Number(valence.value) / 100, e: Number(energy.value) / 100, alpha: Number(taste.value) / 100,
   });
   const endpoint = activeTab === "recommend" ? "recommend?" + params
+    : activeTab === "journey" ? "journey?" + new URLSearchParams({
+        from: el("journey-from").value, to: el("journey-to").value, steps: el("journey-steps").value,
+      })
     : activeTab === "collection" ? "collection?" + new URLSearchParams({ [collection.key]: collection.value })
     : activeTab;
   try {
@@ -142,6 +156,12 @@ async function loadList() {
     if (controller.signal.aborted) return;
     if (activeTab === "discover") {
       renderDiscovery(data);
+      return;
+    }
+    if (activeTab === "journey") {
+      tracks = data.steps;
+      drawJourney(data);
+      renderTracks();
       return;
     }
     tracks = data.tracks;
@@ -187,18 +207,50 @@ function setTab(next) {
   el("discovery").hidden = next !== "discover";
   el("results").hidden = next === "discover" || next === "profile";
   el("mood-controls").hidden = next !== "recommend";
+  el("journey-controls").hidden = next !== "journey";
+  if (next !== "journey") clearJourney();
   el("results").classList.toggle("single-column", next !== "recommend");
   el("discover-status").textContent = next === "discover" ? "Đang tải…" : "";
   tracks = [];
   renderTracks();
   el("list-status").textContent = "Đang tải…";
   el("recommendations-title").textContent = next === "collection" ? collection.title
-    : { recommend: "Gợi ý cho bạn", tracks: "Tìm bài hát", history: "Lịch sử nghe" }[next] || "";
+    : { recommend: "Gợi ý cho bạn", tracks: "Tìm bài hát", history: "Lịch sử nghe",
+        journey: "Hành trình cảm xúc" }[next] || "";
   for (const button of document.querySelectorAll("[data-tab]")) {
     if (button.dataset.tab === next) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   }
   if (next !== "profile") loadList();
+}
+
+function clearJourney() {
+  el("journey-arc").textContent = "";
+  el("journey-map").replaceChildren(el("journey-map").querySelector("desc"));
+}
+
+function drawJourney(data) {
+  const svg = el("journey-map");
+  const ns = "http://www.w3.org/2000/svg";
+  const label = id => session?.presets.find(item => item.id === id)?.label || id;
+  el("journey-arc").textContent = label(data.from) + " → " + label(data.to);
+  // Chỉ vẽ ĐIỂM MỤC TIÊU, suy được từ tâm nhóm mà /api/session đã công khai.
+  // Tọa độ thật của từng bài là v_gold/e_gold — đáp án vòng gán nhãn, không gửi ra.
+  const x = v => v * 100;
+  const y = e => (1 - e) * 100;
+  const diem = data.steps.map(step => [x(step.target_v), y(step.target_e)]);
+  const ve = (tag, attrs) => {
+    const node = document.createElementNS(ns, tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    return node;
+  };
+  const con = [svg.querySelector("desc"),
+               ve("polyline", { class: "arc", points: diem.map(d => d.join(",")).join(" ") })];
+  diem.forEach(([cx, cy], index) => {
+    const cuoi = index === 0 || index === diem.length - 1;
+    con.push(ve("circle", { class: cuoi ? "stop ends" : "stop", cx, cy, r: cuoi ? 3.4 : 2 }));
+  });
+  svg.replaceChildren(...con);
 }
 
 function renderTracks() {
@@ -219,6 +271,10 @@ function renderTracks() {
     button.onclick = () => play(track);
     const info = node("div", "track-info", "");
     info.append(node("strong", "", track.title), node("span", "secondary", track.artist));
+    if (track.step) {
+      row.classList.add("track-step");
+      row.append(node("span", "step-badge", String(track.step)));
+    }
     const preset = session?.presets.find(item => item.id === track.mood);
     const meta = node("span", "track-mood", preset?.label || "");
     row.append(button, info, meta);
@@ -311,6 +367,14 @@ document.addEventListener("keydown", event => {
     accountMenu.open = false;
     accountMenu.querySelector("summary").focus();
   }
+});
+for (const id of ["journey-from", "journey-to"]) {
+  el(id).addEventListener("change", () => { if (tab === "journey") loadList(); });
+}
+el("journey-steps").addEventListener("input", () => {
+  el("journey-steps-value").value = el("journey-steps").value + " bài";
+  clearTimeout(timer);
+  timer = setTimeout(() => { if (tab === "journey") loadList(); }, 120);
 });
 el("mood-cta").onclick = () => {
   setTab("recommend");

@@ -28,3 +28,8 @@ taste-model
 # Bộ chia của TV1 nối bằng symlink ra ../data (src/mood/splits.py cần), 1,1 GB
 data/train.csv
 data/test.csv
+
+# Danh mục demo sinh từ nhãn gold v2: chứa ĐÁP ÁN vòng gán nhãn (tọa độ gold của
+# đúng 180 bài người gán nhãn đang chấm). Giữ ngoài Git tới khi vòng 3 khóa sổ,
+# rồi bỏ dòng này đi và commit lại. Dựng lại bằng: python demo/export_catalogue.py
+demo/catalogue.js

@@ -3385,3 +3385,491 @@ chạy thử bằng phiếu phán quyết dựng ngẫu nhiên, chỉ để xác
 các nhánh luật chạy đúng.
 
 Đã chạy: **306/306 test xanh** (287 cũ + 19 mới trong `tests/test_gop_nhan_gold_v2.py`).
+
+---
+
+## 43. Nhãn gold v2 — số thật: **cứu được trục năng lượng, mất trục sắc thái**
+
+Như phán quyết mù 77 bài (55 tranh chấp + 22 bài chứng) ngày 21/12, điền thẳng
+vào `annotation/v2/phan_quyet_v2.csv`. Chạy:
+
+```
+python -m src.mood.gop_nhan_gold_v2 --phan-quyet annotation/v2/phan_quyet_v2.csv
+```
+
+Đầu ra: `annotation/mood_gold_v2.csv` (180 bài, bảng rộng) và
+`mood_gold_v2_tung_o.csv` (bảng dài, giữ điểm gốc từng người).
+
+### 43.1. Phiếu phán quyết hợp lệ
+
+77/77 dòng có điểm, đủ ba trục, **0 ô trống**, **0 ô sai thang**, `nghe_duoc = 1`
+ở cả 77 dòng. Mã `P001`–`P077` khớp 1:1 với key.
+
+### 43.2. Độ tin người phán quyết trên 22 bài chứng — **trục lời không đạt**
+
+Bài chứng là bài hai người chấm đã đồng thuận trên **cả ba trục**, trộn ẩn vào
+phiếu. Gold của chúng không phụ thuộc người phán quyết, nên so được.
+
+| Trục | n | Lệch TB có dấu | Lệch tuyệt đối TB | Trong ±1 | Lệch ≥ 2 bậc |
+|---|---|---|---|---|---|
+| valence | 22 | +0,432 | 0,705 | **86,4%** | 4,5% |
+| energy | 22 | +0,273 | 0,455 | **90,9%** | 0,0% |
+| lyrics_chorus | 14 | +0,571 | 1,071 | **57,1%** | **35,7%** |
+
+Ngưỡng đặt ở 80% trong ±1. Valence và energy đạt; **trục lời trượt rõ**.
+
+Năm ô trượt ≥ 2 bậc đều rơi vào ô **hai người chấm khớp nhau tuyệt đối** —
+tức là những ô dễ nhất trong bộ:
+
+| Bài | Hân \| Thy | Gold | Phán quyết | Lệch |
+|---|---|---|---|---|
+| B016 | 2 \| 2 | 2,0 | 4 | +2,0 |
+| B042 | 2 \| 2 | 2,0 | 4 | +2,0 |
+| B116 | 1 \| 1 | 1,0 | 3 | +2,0 |
+| B138 | 1 \| 1 | 1,0 | 3 | +2,0 |
+| B106 | 5 \| 5 | 5,0 | 3 | −2,0 |
+
+Nguyên nhân đo được: **56% điểm lời của người phán quyết là mức 3** (36/64 ô có
+điểm), và tỷ lệ này **giống nhau ở bài chứng (57%) lẫn bài tranh chấp (56%)**,
+nên không phải do bài khó mà là thói quen chấm. Trên trục energy cùng người ấy
+trải tốt (mức 3 chỉ chiếm 22% ở bài tranh chấp, 41% ở bài chứng).
+
+Đây đúng là bệnh Thy mắc ở trục valence (78% mức 3, mục 41.5), lần này do bài
+chứng bắt được thay vì phải đợi so hai phiếu.
+
+**Ngược lại, phán đoán `NA` thì không có vấn đề:** 8/8 ô `NA` của người phán
+quyết khớp tuyệt đối với gold. Việc nhận ra bài nào không có chorus dùng được
+là đáng tin; chỉ thang 1–5 mới là chỗ trượt. Vì vậy nguồn `na_da_so` **không**
+bị gắn cờ độ tin.
+
+κw của người phán quyết với từng người chấm, tính trên các ô đã phán quyết:
+
+| Trục | n ô | κw với Hân | Lệch TB | κw với Thy | Lệch TB |
+|---|---|---|---|---|---|
+| valence | 16 | 0,271 | +0,06 | 0,259 | +0,88 |
+| energy | 18 | 0,439 | −0,61 | 0,457 | +0,94 |
+| lyrics_chorus | 25 | 0,252 | −0,38 | 0,438 | +0,33 |
+
+**Không đọc bảng này như số đo độ tin.** Các ô ở đây được chọn *vì* hai người
+lệch nhau ≥ 2 bậc, nên dải giá trị bị thu hẹp theo đúng chiều làm κ tụt. Bảng
+này chỉ để xem người phán quyết có nghiêng hẳn về một bên không — và câu trả
+lời là **không**: κw với hai người xấp xỉ nhau ở cả ba trục.
+
+### 43.3. Kiểm chứng ngoài: đối chiếu với mô tả Spotify
+
+| Trục | ρ trên 180 bài gold | ρ ở buổi hiệu chuẩn 20 bài (mục 37) |
+|---|---|---|
+| energy | **+0,691** (p = 6,6e-27, n = 180) | +0,720 (p = 0,0003, n = 20) |
+| valence | **+0,435** (p = 1,1e-09, n = 180) | +0,644 (p = 0,0022, n = 20) |
+
+Energy **giữ nguyên tương quan khi mẫu to gấp 9 lần** — nhãn energy đang đo một
+thứ có thật và tái lập được. Valence tụt từ +0,644 xuống +0,435.
+
+Tách theo nguồn chốt ô:
+
+| Nguồn chốt | n | valence ρ | n | energy ρ |
+|---|---|---|---|---|
+| hai người khớp hoàn toàn | 85 | +0,358 | 74 | +0,664 |
+| trong khoảng ±1 | 80 | +0,479 | 89 | +0,728 |
+| **người phán quyết chốt** | 15 | **+0,596** | 17 | **+0,757** |
+
+Ô do người phán quyết chốt là nhóm **khớp Spotify cao nhất ở cả hai trục**.
+Cỡ mẫu nhỏ (n = 15 và 17) và có thiên lệch chọn mẫu — bài gây tranh chấp có thể
+là bài âm thanh đặc trưng hơn — nên **không kết luận người phán quyết chấm chuẩn
+hơn hai người chấm**. Nhưng nó loại bỏ khả năng phán quyết bừa trên valence và
+energy, và ăn khớp với 86,4% / 90,9% ở mục 43.2.
+
+### 43.4. Cờ độ tin trên trục lời
+
+Chốt (người dùng quyết 21/12): **giữ 24 ô, gắn cờ**, không loại. Loại hẳn làm
+mất 14% dữ liệu của một trục vốn chỉ còn 147 bài; gắn cờ thì người dùng nhãn
+vẫn lọc được.
+
+`gop_nhan_gold_v2.py` thêm cột `tin_cay_<trục>` cho **trục nào người phán quyết
+trượt ngưỡng 80%**, tính từ số đo bài chứng chứ không gõ cứng tên trục — người
+phán quyết khác hoặc vòng gán nhãn khác sẽ trượt ở trục khác. Ô lấy giá trị từ
+*con số* của người phán quyết (`phan_quyet_trung_vi`, `da_so_co_loi`) ghi `thap`.
+
+Kết quả: `tin_cay_lyrics_chorus` = **thấp 24 / cao 156**. Valence và energy đạt
+ngưỡng nên không sinh cột cờ.
+
+Trong lúc viết test cho hàm này, test bắt được một lỗi: `NaN < 80` trả về
+`False`, nên trục **không đủ bài chứng để đo** sẽ lọt qua như thể đã đạt. Đã
+sửa bằng cách tách `NaN` ra trước khi so sánh — không đo được thì phải nghi ngờ.
+
+### 43.5. Mức phụ thuộc vào người phán quyết bị chặn
+
+| Trục | Ô phụ thuộc phán quyết | Hai người tự chốt |
+|---|---|---|
+| valence | 15 / 180 (8%) | 165 |
+| energy | 17 / 180 (9%) | 163 |
+| lyrics_chorus | 25 / 180 (14%) | 155 |
+
+Phân bố nguồn chốt đầy đủ trên 192 ô (gồm 12 bài neo):
+
+| Trục | khớp | trong ±1 | trung vị 3 người | NA đồng thuận | NA đa số | đa số có lời | chưa chốt |
+|---|---|---|---|---|---|---|---|
+| valence | 92 | 84 | 16 | — | — | — | 0 |
+| energy | 78 | 96 | 18 | — | — | — | 0 |
+| lyrics_chorus | 72 | 60 | 14 | 29 | 1 | 11 | 5 |
+
+### 43.6. Nhãn gold cuối
+
+```
+valence        n=180  TB 2,94  SD 0,64  [1,0; 5,0]   -> v_gold 0,485 ± 0,160
+energy         n=180  TB 3,26  SD 0,93  [1,0; 5,0]   -> e_gold 0,565 ± 0,231
+lyrics_chorus  n=147  TB 2,68  SD 1,01  (NA 29, trống 4)
+```
+
+**track_id thiếu: 0** — gỡ mù ba chặng (`P###` → `B###` → `M###` → `track_id`)
+phủ đủ 180/180 bài, TV2 dùng được ngay.
+
+Energy có độ trải **gấp 1,45 lần** valence và được Spotify xác nhận ở mục 43.3.
+Valence khớp đúng dự báo ở mục 41.5 (dự báo SD 0,63, thực tế 0,64): **84% số
+bài nằm trong [2,5; 3,5]**, quy ra 0,485 ± 0,160 trên [0, 1] — không tách nổi
+`vui` khỏi `buon`.
+
+### 43.7. Bốn ô còn kẹt, chờ quyết tay
+
+Cả bốn ở trục lời, cùng một thế: Thy cho `NA`, Hân cho số, người phán quyết cho
+số cách Hân ≥ 2 bậc (luật `chua_chot`, mục 42.1).
+
+| Bài | Mã gốc | Tên bài | Nghệ sĩ |
+|---|---|---|---|
+| B032 | M126 | Global A Go-Go | Joe Strummer and the Mescaleros |
+| B102 | M084 | Always Never | Porcupine Tree |
+| B127 | M168 | Bring Back the Apocalypse | Sleepytime Gorilla Museum |
+| B170 | M069 | Oh Jim | Lou Reed |
+
+Ô thứ năm (`chua_chot`) rơi vào bài neo, không thuộc 180 bài đánh giá.
+
+### 43.8. Kết luận dùng được gì
+
+| Trục | κw vòng 2 | Gold SD | ρ với Spotify | Phán quyết | Dùng được? |
+|---|---|---|---|---|---|
+| energy | 0,618 | 0,93 | +0,691 | 90,9% | **Có — kết quả chính của vòng 2** |
+| valence | 0,348 | 0,64 | +0,435 | 86,4% | **Không** — báo cáo là không đạt |
+| lyrics_chorus | 0,617 | 1,01 | — | 57,1% | Chỉ 156 ô cờ `cao`; phần `NA` dùng toàn bộ |
+
+Vòng 2 đạt đúng một nửa mục tiêu: **chấm theo trục cứu được trục năng lượng**
+(κw 0,414 → 0,618, mục 41.2) nhưng không cứu được trục sắc thái. Hạn chế phải
+ghi vào báo cáo cuối, ngoài chuyện valence không đạt:
+
+- **Cả hai người chấm đều lệch âm trên valence** so với bản hiệu chuẩn (−0,58
+  và −0,42 bậc, mục 40.2). Chuẩn hoá z không trừ được lệch chung cả nhóm.
+- **Lệch hiệu chuẩn của Hân chưa được trừ** khỏi nhãn gold. Quyết định 21/12:
+  không trừ — chỉ Hân đạt mức đáng kể còn Thy thì không, trừ một người mà không
+  trừ người kia tạo ra lệch mới; KTC rộng ([−1,01; −0,16]); nền chỉ có 12 bài
+  neo; và trục valence dù sao cũng đã hỏng nên trừ hay không không cứu được gì.
+- **24 ô trục lời có độ tin thấp**, đã gắn cờ.
+- Tỷ lệ đồng thuận ±1 của valence là 91,7% (mục 41.3) nhưng **cao giả tạo** vì
+  Thy dồn 78% về mức 3 — phải đọc kèm κw, không được trích riêng.
+
+Đã chạy: **311/311 test xanh** (306 cũ + 5 mới cho cờ độ tin).
+
+---
+
+## 44. Phiếu vòng 3 — chấm lại riêng trục valence
+
+Nhóm chốt 22/12: chọn phương án (a) ở TASKS — Thy chấm lại **chỉ trục valence**
+trên đúng 192 bài cũ. Hai trục kia giữ nguyên kết quả vòng 2.
+
+```
+python -m src.mood.xuat_phieu_valence_v3 --nguoi thy
+```
+
+Ra ba file trong `annotation/v2/`: `valence_v3_thy.csv` (phiếu trống),
+`VALENCE_V3_KEY_KHONG_MO_THY.csv` (key gỡ mù), `gan_nhan_v3_valence_thy.html`.
+
+### 44.1. Ba thứ phải khác vòng 2, nếu không sẽ lặp lại đúng lỗi cũ
+
+**Mã mới và thứ tự mới.** Thy đang giữ `nhan_thy_v2.csv` — có mã `B###` kèm
+điểm cũ của chính mình. Dùng lại mã đó là mời cô ấy tra ngược rồi neo vào đáp
+án cũ, và phép đo "chấm lại" mất sạch ý nghĩa. Phiếu vòng 3 đánh mã
+`V001`–`V192`, trộn bằng `seed = 43` (vòng 2 dùng 42). Đo được: **0/192 bài
+giữ nguyên vị trí** so với phiếu vòng 2 của Thy.
+
+**Thang mốc nghe được cho cả 5 mức, mở sẵn trong trang.** Đây là phần chữa
+đúng nguyên nhân. Vòng 2 Thy dồn 78% về mức 3 vì không có điểm tựa cho hai đầu
+thang — mô tả bằng chữ ("rất tiêu cực") không đủ để neo. Mốc lấy từ buổi hiệu
+chuẩn 20 bài, là **điểm cả ba người đã thống nhất**, và 20 bài đó nằm **ngoài**
+192 bài phải chấm nên không rò đáp án:
+
+| Mức | Bài mốc | Nghệ sĩ |
+|---|---|---|
+| 1 | Saffron's Curse | Cradle of Filth |
+| 2 | In Death - Is Death | Meshuggah |
+| 3 | Hidden Faces | Neurosis |
+| 4 | I Don't Wanna Dance | Eddy Grant |
+| 5 | Buggley Eyes | NOFX |
+
+Mỗi mốc có nút nghe riêng, dùng player tách khỏi bài đang chấm nên không làm
+rối đồng hồ 20 giây.
+
+**Giấu lời bài hát.** Hướng dẫn mục 3: valence chấm **chỉ bằng tai**. Vòng này
+không chấm trục lời nữa nên không còn lý do gì hiện lời — và hiện lời thì
+valence có nguy cơ trôi theo sắc thái ca từ, tức là đo nhầm trục. Chế độ
+`valence_only` gỡ hẳn khối lời khỏi DOM; module cũng xoá trường lời trước khi
+nhúng, nên file HTML **không mang theo lời** (99 KB so với 317 KB của phiếu v2).
+
+### 44.2. Chế độ `valence_only` trong template
+
+Thêm vào `label_tool_v2_template.html`, bật bằng `mode="valence_only"`:
+
+- gỡ khối trục Energy, trục Lời, ô trích chorus và toàn bộ khối lời
+- `statusOf` tính xong khi có điểm valence, không chờ hai trục kia
+- bộ cột CSV rút còn 8: `item_id, link_nghe_30s, link_spotify, ten_bai,
+  nghe_si, valence, nghe_duoc, ghi_chu`
+- tên file tải về `nhan_<tên>_v3_valence.csv`, không đụng phiếu vòng 2
+- **tắt phím tắt của hai trục đã gỡ** — `q/w/e/r/t` và `a/s/d/f/g` nếu để
+  nguyên vẫn ghi ngầm vào `r.e`, `r.l` và bị nuốt mất
+- khoá `localStorage` mang theo tên chế độ nên không đè trạng thái vòng 2
+
+### 44.3. Kiểm trước khi gửi
+
+Kiểm rò rỉ và tính đúng đắn trên file thật, **15/15 đạt**: không có mã `B###`
+trong CSV lẫn HTML; mọi ô điểm trống; đúng bộ 8 cột; không còn cột lời; lời đã
+rỗng trong HTML; đủ 192 bài; mã `V001`–`V192` liên tục; key 1:1 và phủ đúng tập
+bài vòng 2; 0/192 trùng vị trí; 0 dòng lệch metadata; `MODE = valence_only`;
+thang mốc đủ 5 mức và mốc nào cũng có link nghe.
+
+Chạy thử trang bằng DOM giả trong Node (không có jsdom nên tự dựng): trang
+**chạy hết `init()` không ném lỗi**, gỡ đúng 4 phần tử, xuất CSV đúng 8 cột,
+tên file đúng, `statusOf` trả `done` khi chỉ có valence. Dựng lại phiếu v2 và
+phiếu hiệu chuẩn từ template đã sửa rồi chạy cùng phép thử — **không hồi quy**:
+vẫn đủ 11 cột, vẫn trả `part` khi mới có một trục.
+
+Trong lúc kiểm, bắt được một lỗi có sẵn của `make_label_tool_v2.py`:
+`out_path.relative_to(MOOD_ROOT)` ném `ValueError` làm hỏng cả lần chạy khi
+`--v2-dir` nằm ngoài repo — cùng loại lỗi đã ghi cho `mood_space.py`. Đã sửa.
+
+11 test mới (`tests/test_xuat_phieu_valence_v3.py`), tổng **322/322 xanh**.
+
+### 44.4. Việc còn lại của vòng 3
+
+- Gửi `gan_nhan_v3_valence_thy.html` cho Thy qua Drive/Zalo (file bị
+  `.gitignore` chặn như mọi phiếu HTML khác). Dặn gõ `thy` vào ô "tên bạn" và
+  **không mở** `VALENCE_V3_KEY_KHONG_MO_THY.csv`.
+- Thy chấm xong → viết bước gộp vòng 3: thay cột valence của Thy, giữ nguyên
+  Hân, tính lại κw / α / ICC và dựng lại `mood_gold_v2.csv`.
+- **Phải báo cáo cả hai lần chấm.** Vòng 3 là lần chấm thứ hai trên cùng bài
+  sau khi đã biết kết quả vòng 2 không đạt — đó là một can thiệp, không phải
+  một phép đo độc lập. Báo cáo phải nói rõ đã chấm lại, lý do, và cả hai bộ số.
+
+---
+
+## 45. Demo web chuyển sang chạy bằng nhãn gold v2
+
+Ngày 22/12. Trước đó demo (`demo/`, một commit duy nhất `14f0b9c` ngày 29/11) chưa
+đụng tới kể từ khi dựng, trong khi nhãn gold v2 đã xong ngày 21/12.
+
+### 45.1 Phát hiện: bảng tâm trạng của demo chạy bằng số của Spotify
+
+`demo/export_catalogue.py` đọc `annotation/KEY_KHONG_MO_TRUOC_KHI_GAN.csv` rồi lấy
+hai cột `valence`, `energy` ở đó. Hai cột ấy bắt nguồn từ `track_mood.parquet`, và
+hợp đồng `docs/data_contracts.md` ghi rõ chúng là "**giá trị gốc**". Kiểm trực tiếp:
+
+| Cột | Số bài đối chiếu | Lệch tuyệt đối lớn nhất với `Music_Info.csv` |
+|---|---|---|
+| `valence` | 50.683 | 0,000000000 |
+| `energy` | 50.683 | 0,000000000 |
+
+Tức là **đặc trưng gốc của Spotify, giống từng số**. Hệ quả: tọa độ từng bài trên
+bảng 2 chiều, và số hạng độ gần — **40% điểm mood** — đều là số của Spotify. Phần
+mô hình nhóm đóng góp chỉ là vector xác suất `p_*` và `mood_pred`.
+
+Nặng hơn: trong danh mục 180 bài, ngay cả vector đó cũng không được giữ. Bản cũ chỉ
+lưu nhóm thắng kèm `confidence` rồi dựng lại phần còn lại bằng `(1 − confidence)/4`
+chia đều cho bốn nhóm kia. Vậy 60% còn lại của điểm mood cũng không phải xác suất thật.
+
+### 45.2 Đã sửa
+
+Danh mục nay dựng từ `annotation/mood_gold_v2.csv` ghép `annotation/mood_gold_blind.csv`
+qua cột `ma_goc`, nối **180/180 bài, không hụt bài nào**:
+
+- Tọa độ `v`, `e` = `v_gold`, `e_gold` — điểm 1–5 của hai người gán nhãn, đã gộp và
+  phán quyết theo hướng dẫn mục 5, quy về [0, 1].
+- Vector xác suất 5 nhóm tính bằng chính hỗn hợp Gaussian của
+  `mood_space.group_probabilities` áp lên tọa độ người chấm. Vì `demo/` không nạp
+  được `mood-model/src` (hai repo cùng có gói tên `src`), hàm được viết lại bằng thư
+  viện chuẩn; **khớp bản gốc tới 1,3e-15** trên 2.000 điểm ngẫu nhiên.
+- Trường `mood` suy từ chính tọa độ gold, không còn là `mood_pred` của máy.
+- Bỏ hẳn `mood_pred`, `mood_confidence`, `tags`.
+
+Công thức xếp hạng không đổi và vẫn khớp code thật: `0,6·p_target + 0,4·prox`,
+σ = 0,15 (`configs/mood_config.yaml` dòng 167–168), rồi
+`α·norm(taste) + (1−α)·norm(mood)` (`evaluate_catalogue.py` dòng 254).
+
+### 45.3 Đổi nguồn làm nhóm xô lệch hẳn — và đó là số phải báo cáo
+
+Mẫu 180 bài được phân tầng theo **nhãn máy**, đều 36 bài mỗi nhóm. Chấm lại nhóm
+bằng tọa độ người nghe thì phân bố vỡ:
+
+| Nhóm | Theo nhãn máy | Theo tọa độ gold |
+|---|---|---|
+| vui | 36 | 56 |
+| buon | 36 | **9** |
+| thu_gian | 36 | **65** |
+| nang_dong | 36 | 24 |
+| cang_thang | 36 | 26 |
+
+**109/180 bài (60,6%) đổi nhóm.** Nguyên nhân đọc được từ độ phân tán:
+
+| Nguồn tọa độ | valence TB ± SD | energy TB ± SD | Số bài trong bán kính 0,15 quanh tâm |
+|---|---|---|---|
+| Nhãn máy (Spotify) | 0,458 ± 0,265 | 0,688 ± 0,240 | 25 |
+| Gold v2 (người chấm) | 0,485 ± 0,160 | 0,565 ± 0,231 | **46** |
+
+Người chấm nén về giữa thang — đúng cái bệnh mục 43.8 đã ghi cho trục valence. Nhiều
+bài rơi quanh tâm không gian, mà `thu_gian` (tâm 0,402 / 0,478) là nhóm gần giữa
+nhất, nên nó hút 65 bài còn `buon` chỉ còn 9.
+
+Nghĩa là: **playlist "Buồn" trên demo chỉ có 9 bài.** Đây không phải lỗi code mà là
+hệ quả trực tiếp của độ nén trong nhãn người — chính thứ vòng 3 đang chữa. Khi trình
+bày phải nói rõ, đừng để người xem tưởng demo hỏng.
+
+### 45.4 Rò rỉ: đã bịt phần nhãn máy, nhưng nay file chứa đáp án gold
+
+`demo/catalogue.js` **nằm trong Git**. Đo đối chiếu với phiếu vòng 3 vừa xuất:
+**180 trong 192 bài của phiếu có mặt trong file đó**; chỉ 12 bài neo là không có.
+Cả 5 bài mốc của thang hiệu chuẩn đều **không** có mặt (kiểm cả 5, đều 0 kết quả),
+nên thang mốc vòng 3 an toàn.
+
+Bản cũ rò `mood_pred`, `mood_confidence` và `tags` — đã bỏ. Nhưng sau khi đổi nguồn,
+file lại chứa **chính điểm gold của 180 bài Thy đang chấm lại**, nên đã thêm vào
+`.gitignore`; file đang được theo dõi nên còn cần `git rm --cached demo/catalogue.js`.
+Khóa sổ vòng 3 thì bỏ dòng ignore và commit lại.
+
+Rò qua API phục vụ thì vẫn còn theo thiết kế: `/api/recommend` trả `mood` từng bài,
+`/api/collection?mood=` liệt kê trọn nhóm, giao diện in nhãn nhóm cạnh mỗi bài. Nay
+`mood` là nhóm suy từ gold chứ không phải nhãn máy, nhưng với người đang gán nhãn thì
+vẫn là đáp án. **Đừng gửi demo cho ai đang gán nhãn.**
+
+### 45.5 Đã kiểm
+
+- 21 test mới (`tests/test_demo_catalogue.py` 13, `tests/test_demo_recommender.py` 8),
+  **21/21 qua**. Có test chốt: không lọt `confidence`/`tags`/`mood_pred`; tọa độ khớp
+  từng ô với `v_gold`/`e_gold`; `mood` luôn là argmax của `p`; nghịch đảo 2×2 viết tay
+  khớp `np.linalg.inv`; đứng đúng tâm một nhóm thì nhóm đó thắng (chốt thứ tự nhóm).
+- Chạy thật máy chủ: đăng ký → phiên → `/api/recommend` → `/api/discover` đều 200.
+  Ở (v, e) = (0,8 / 0,8) danh sách đầu là Miles Kane, Ska-P, Bruce Springsteen
+  "Rosalita", En Vogue "Free Your Mind" — hợp với góc vui + mạnh.
+- `python -m demo.backend.seed_users --users 3` chạy được: 3 tài khoản, 205 lượt nghe.
+- Đường cá nhân hóa còn nguyên: có lịch sử thì `personalized = True` và kéo α đổi thứ
+  tự; không có lịch sử thì α bị bỏ qua, α = 0 và α = 1 cho cùng danh sách.
+- `node --check` qua trên cả 4 file JS đã sửa.
+- Cờ `--mood-profiles` giữ lại làm chế độ đối chiếu người/máy; giao diện in rõ đang
+  chạy nguồn nào.
+
+### 45.6 Còn thiếu
+
+- Chưa có hành trình cảm xúc T7 trong demo (`mood_journey` đã có trong hợp đồng API).
+  `PIPELINE_TONG.md` dòng 261–263 gọi đây là "thứ dễ gây ấn tượng nhất mà nhóm đang có".
+- `PIPELINE_TONG.md` vẫn ghi S14 giao diện demo `[ ]` **CHƯA CÓ** (dòng 62 và 88); tài
+  liệu đề ngày 22/11, demo về sau một tuần.
+- Nhánh gu của demo vẫn là ALS trên lịch sử **mô phỏng** (`make_synthetic`, 240 user).
+  README cũ trỏ `--als-model reports/results/taste_repro/als_model.npz`; **thư mục đó
+  không tồn tại**, đã sửa lại README.
+- Công thức mood vẫn tồn tại ba bản: `api.py`, `demo/backend/model.py`, `demo/ranking.js`.
+  Nay chốt bằng test nên lệch sẽ bị bắt, nhưng chưa gộp về một chỗ.
+- `tests/` ở gốc repo (của nhánh gu) **hỏng sẵn từ trước**: `test_core.py` không import
+  được `src.hybrid` và `src.run`, `test_split_evaluate.py` có 1 test đỏ. Không liên quan
+  thay đổi này.
+
+---
+
+## 46. Hành trình cảm xúc T7 trên demo
+
+Ngày 22/12. `PIPELINE_TONG.md` dòng 261–263 gọi T7 là "thứ dễ gây ấn tượng nhất mà
+nhóm đang có" nhưng demo chưa có. Nay có ở cả hai bản.
+
+### 46.1 Thuật toán giữ nguyên bản gốc
+
+Cùng `src/mood/journey.py`: nội suy tuyến tính từ tâm nhóm A tới tâm nhóm B **gồm cả
+hai đầu mút**, mỗi điểm lấy bài có `mood_score` cao nhất **chưa dùng**.
+
+Hai điểm bám sát bản gốc:
+
+- **Không chuẩn hóa điểm mood.** `recommend` chuẩn hóa vì còn trộn với điểm gu;
+  `journey` thì không, đúng như `build_playlist` dùng thẳng `api.mood_scores`.
+- **Không trộn điểm gu.** Bước T7 trong module cũng chỉ xếp theo tâm trạng.
+
+Nhân tiện gộp phần tính điểm trong demo về một chỗ: `slider_weights` và `mood_scores`
+nay là hàm riêng, `recommend` và `journey` cùng gọi. Đã kiểm việc gộp **không đổi kết
+quả** `recommend` trên 3 trường hợp (hai góc khác nhau và một tài khoản có lịch sử).
+
+Endpoint mới `GET /api/journey?from=&to=&steps=`, số bước 2–12. Kiểm đầu vào: nhóm
+sai → 400, `steps` = 1 / 99 / `abc` → 400, chưa đăng nhập → 401.
+
+### 46.2 Tọa độ gold trùng nhau rất nhiều — phát hiện ngoài dự tính
+
+Gold là trung bình hai điểm 1–5 rồi quy về [0, 1], nên mọi giá trị đều là **bội của
+0,125**: valence và energy mỗi trục chỉ nhận 9 giá trị. Hệ quả đo được:
+
+| Số liệu | Giá trị |
+|---|---|
+| Số bài | 180 |
+| Số tọa độ (valence, energy) khác nhau | **44** |
+| Số bài trùng tọa độ với ít nhất một bài khác | **163 / 180** |
+| Ô đông nhất | 19 bài tại (0,500 / 0,625) |
+
+Bài trùng tọa độ thì trùng luôn cả vector xác suất lẫn độ gần, tức **trùng điểm mood
+tuyệt đối**. Lúc dựng hành trình, "bài điểm cao nhất" ở mỗi bước thường là một thế hòa
+tới 19 bài, và bài được chọn phụ thuộc hoàn toàn vào cách phá hòa.
+
+Điều này không chỉ ảnh hưởng demo: **mọi thứ hạng dựng trên tọa độ gold đều gặp**.
+Bước gộp vòng 3 và phần so gold với 4 hệ nhãn máy phải tính tới — xếp hạng theo gold
+không phải một thứ tự xác định nếu chưa chốt cách phá hòa.
+
+### 46.3 Hai bản cài từng cho hai playlist khác nhau
+
+Bản tĩnh và bản máy chủ ban đầu ra **hai danh sách khác hẳn** trên cùng cung buồn → vui,
+dù điểm khớp tới 4 chữ số. Truy ra hai nguyên nhân, cả hai đã sửa:
+
+1. **Phá hòa khác nhau.** Bản máy chủ dùng `np.argsort(..., kind="stable")` trên danh
+   sách `track_id` đã sắp, tức hòa thì lấy id nhỏ hơn. Bản tĩnh duyệt theo thứ tự
+   danh mục và giữ bài gặp trước. Nay cả hai phá hòa theo `track_id` tăng dần.
+2. **Tâm nhóm khác nhau.** `ranking.js` gõ cứng hằng số làm tròn trong RESULTS T4,
+   lệch tâm thật tới 1,7e-4 ở hiệp phương sai → trọng số lệch 4,0e-4. Nay
+   `export_catalogue.py` nhúng tâm nhóm đã học vào `musicCatalogueMeta.tam_nhom` và
+   bản tĩnh dùng số đó; hằng số cũ chỉ còn là đường lui.
+
+Sau khi sửa, hai bản chọn **đúng cùng 8 bài, cùng thứ tự**, điểm khớp trong 2e-4.
+`tests/test_demo_hai_ban_khop.py` chạy thật `node` để chốt — đây là test bảo vệ chỗ
+dễ trôi nhất, vì cùng một công thức đang nằm ở ba nơi.
+
+### 46.4 Kết quả chạy thật
+
+Cung buồn → vui, 8 bước (bản máy chủ; bản tĩnh ra y hệt):
+
+| Bước | Mục tiêu (v, e) | Bài | Nhóm | mood_score |
+|---|---|---|---|---|
+| 1 | 0,310 / 0,589 | The Pimp and the Priest — The Dear Hunter | buon | 0,4942 |
+| 2 | 0,359 / 0,597 | Flying Officer — Skalpel | buon | 0,5191 |
+| 3 | 0,408 / 0,605 | Actionist Respoke — Mouse on Mars | buon | 0,5131 |
+| 4 | 0,457 / 0,612 | Should've Said No — Taylor Swift | vui | 0,5130 |
+| 5 | 0,506 / 0,620 | Party Weirdo — Moloko | vui | 0,5330 |
+| 6 | 0,555 / 0,627 | Love Bites — Def Leppard | vui | 0,5123 |
+| 7 | 0,604 / 0,635 | Sexual Eruption — Snoop Dogg | vui | 0,5574 |
+| 8 | 0,653 / 0,643 | With David Bowie — Veruca Salt | vui | 0,5606 |
+
+Nhóm chuyển từ `buon` sang `vui` ở bước 4, đúng giữa cung. Không bài nào lặp.
+
+### 46.5 Không mở thêm đường rò
+
+Thứ trả về **cố tình không có tọa độ từng bài**. `target_v`/`target_e` là điểm mục
+tiêu, suy được từ tâm nhóm mà `/api/session` vốn đã công khai; còn tọa độ bài là
+`v_gold`/`e_gold`, tức đáp án vòng gán nhãn. Hình vẽ cũng chỉ vẽ đoạn thẳng mục tiêu,
+không vẽ bài. Có test chốt tập trường trả về đúng 10 khóa và không chứa `v` hay `e`.
+
+### 46.6 Đã kiểm
+
+- **34 test demo, 34/34 qua** (13 danh mục + 17 bộ gợi ý + 4 đối chiếu hai bản);
+  mood-model vẫn **322/322**. Tổng 356.
+- Bản tĩnh chạy thật trong DOM giả dựng tay (máy không có jsdom): bấm *Tạo hành trình*
+  → 8 hàng đánh số 1–8, hình vẽ 10 phần tử; kéo còn 4 bài → 4 hàng; bấm lại → về gợi ý,
+  hình ẩn, hết số thứ tự.
+- Đối chiếu id trong DOM: cả 73 id mà hai file JS gọi đều có trong HTML tương ứng.
+- `node --check` qua trên 4 file JS.
+- Một test bị chính nó bắt lỗi: `target_v` làm tròn 4 chữ số nên hai bước liền nhau
+  lệch tới 1e-4; so bằng đúng là sai, đã đổi sang so trong sai số làm tròn.

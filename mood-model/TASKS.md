@@ -315,15 +315,17 @@ Còn lại của vòng 2:
 - [x] **Bước gộp nhãn gold** — `src/mood/gop_nhan_gold_v2.py`: chốt từng ô theo luật +-1 +
       trung vị 3 người, đo người phán quyết trên 22 bài chứng, gỡ mù ba chặng ra `track_id`
       (180/180 đủ), quy đổi `v_gold`/`e_gold` về [0,1]. 19 test mới, tổng 306/306 xanh. Mục 42
-- [ ] **Như phán quyết mù 77 bài** trong `annotation/v2/phan_quyet_v2.html`.
-      Gõ `phanquyet` vào ô "tên bạn" (GÕ `nhu` LÀ GHI ĐÈ PHIẾU GÁN NHÃN CỦA CHÍNH MÌNH).
-      Không mở `PHAN_QUYET_V2_KEY_KHONG_MO.csv` trước khi xong
-- [ ] Chạy `python -m src.mood.gop_nhan_gold_v2` -> `annotation/mood_gold_v2.csv`,
-      rồi quyết tay các ô `chua_chot` nếu có
-- [ ] **Bù lệch hiệu chuẩn khi gộp nhãn gold**: Hân chấm valence thấp hơn thước chung
-      0,58 bậc, KTC [−1,01; −0,16], đáng kể (mục 40.2). Hiện mới đo được, chưa trừ
-- [ ] **Module gộp ngược** đọc phiếu phán quyết đã chấm + key → `mood_gold_v2`, kèm độ tin
-      của người phán quyết tính trên 22 bài chứng (mục 40.7)
+- [x] **Như phán quyết mù 77 bài** (21/12) — 77/77 dòng, đủ ba trục, 0 ô trống,
+      0 ô sai thang. Điền thẳng vào `phan_quyet_v2.csv` nên chạy bước gộp với
+      `--phan-quyet annotation/v2/phan_quyet_v2.csv`
+- [x] Chạy bước gộp → `annotation/mood_gold_v2.csv`, **180/180 bài có `track_id`**. Mục 43
+- [x] **Bù lệch hiệu chuẩn khi gộp nhãn gold** → **quyết: KHÔNG trừ, chỉ báo cáo**
+      (21/12). Chỉ Hân đạt mức đáng kể còn Thy −0,42 thì không; trừ một người mà
+      không trừ người kia tạo lệch mới; KTC rộng; nền chỉ 12 bài neo. Mục 43.8
+- [x] **Module gộp ngược** — chính là `gop_nhan_gold_v2.py` (mục 42), dòng này sót chưa tick
+- [ ] **Quyết tay 4 ô `chua_chot`** ở trục lời: B032, B102, B127, B170. Mở lại bài,
+      xem có chorus dùng được không rồi điền vào cột `lyrics_chorus_gold`
+      của `mood_gold_v2.csv`. Mục 43.7
 
 ### A2 chạy lại với bộ phân loại sản xuất (30/11) — ✅ đã làm
 
@@ -375,7 +377,9 @@ Thêm Spotify vào làm **giảm** 0,0018 → đề xuất bỏ hẳn Spotify kh
       với bản ghép ra lệch 0,00e+00.
 - [ ] Tách vai kép của `mood_pred` trong `evaluate_four_sets` để A2 so được hai cấu hình (xem
       `decisions.md` 30/11 và mục 34.6).
-- [ ] Báo nhóm: `demo/catalogue.js` của Hân **lộ nhãn máy** cho 180 bài gán mù (`mood`, `confidence`).
+- [x] ~~Báo nhóm: `demo/catalogue.js` của Hân **lộ nhãn máy** cho 180 bài gán mù~~ → **đã bịt
+      ngày 22/12** khi đổi demo sang nhãn gold (mục 45.4). Vẫn phải hỏi Hân và Thy **đã từng mở
+      demo chưa** — nếu rồi thì vòng 3 hỏng và phải biết trước khi Thy trả phiếu.
 
 ### Cấu hình `ast` sản xuất + A2 lần ba (6/12) — ✅ đã làm
 
@@ -391,7 +395,7 @@ nghĩa chính bài kiểm tra của A2 (số cặp 18.001 → 15.800). **Chưa �
 - [ ] `mood_space.py` ghi hình ra đường dẫn cố định `reports/figures/mood_space.png`, không theo
       `--out` → chạy cấu hình khác là ghi đè hình bản chính thức. Nên cho `--out` quyết cả hình.
 
-### ⚠️ Vòng 2: trục sắc thái không đạt (20/12) — cần người dùng quyết
+### ⚠️ Vòng 2: trục sắc thái không đạt (20/12) — ✅ đã chốt 21/12
 
 κw vòng 1 → vòng 2 theo từng trục: **energy 0,414 → 0,618** (cứu được, đúng mục tiêu
 vòng 2), **valence 0,354 → 0,348** (đứng yên), lyrics_chorus 0,617 (mới).
@@ -400,8 +404,57 @@ Nguyên nhân đo được: **Thy chấm 150/192 bài ở mức 3 trên trục v
 nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** → quy đổi ra
 0,47 ± 0,16 trên [0, 1], không phân biệt nổi `vui` với `buon`. Mục 41.5.
 
-- [ ] **Chọn một:** (a) Thy chấm lại **riêng trục valence** 192 bài, có bảng mức 1–5 mở
-      sẵn và mốc cụ thể cho mức 1 / mức 5 — rẻ nhất, cứu được trục; (b) báo cáo vòng 2
-      **theo 2 trục** energy + lyrics_chorus và nói thẳng valence không đạt kèm số đo
-- [ ] Ghi vào hạn chế báo cáo (dù chọn gì): **cả hai người cùng chấm valence thấp hơn**
-      bản hiệu chuẩn (−0,58 và −0,42 bậc). Chuẩn hoá z không trừ được lệch chung cả nhóm
+- [x] ~~Chọn (b)~~ → **nhóm đảo sang (a) ngày 22/12**: Thy chấm lại riêng trục
+      valence. Vẫn giữ phần báo cáo của (b) làm số vòng 2
+- [x] Ghi vào hạn chế báo cáo: **cả hai người cùng chấm valence thấp hơn** bản hiệu
+      chuẩn (−0,58 và −0,42 bậc). Chuẩn hoá z không trừ được lệch chung cả nhóm. Mục 43.8
+
+### Vòng 3 — chấm lại riêng trục valence (22/12)
+
+- [x] **Xuất phiếu vòng 3** — `src/mood/xuat_phieu_valence_v3.py` + chế độ
+      `valence_only` trong template: mã `V001`–`V192` seed 43 (0/192 trùng vị trí
+      với vòng 2), thang mốc nghe được đủ 5 mức lấy từ buổi hiệu chuẩn, giấu lời,
+      bỏ hai trục kia. 15/15 phép kiểm rò rỉ đạt; chạy thử trang bằng DOM giả
+      trong Node, không ném lỗi; phiếu v2 dựng lại không hồi quy.
+      11 test mới, tổng 322/322 xanh. Mục 44
+- [x] Sửa lỗi có sẵn `make_label_tool_v2.py`: `relative_to` ném `ValueError`
+      khi `--v2-dir` nằm ngoài repo
+- [ ] **Gửi `gan_nhan_v3_valence_thy.html` cho Thy** qua Drive/Zalo (git không
+      mang theo file HTML). Dặn gõ `thy` vào ô "tên bạn", **không mở**
+      `VALENCE_V3_KEY_KHONG_MO_THY.csv`
+- [ ] Thy chấm xong → **bước gộp vòng 3**: thay cột valence của Thy, giữ nguyên
+      Hân, tính lại κw / α / ICC, dựng lại `mood_gold_v2.csv`
+- [ ] **Báo cáo phải nói rõ đã chấm lại.** Vòng 3 là lần chấm thứ hai trên cùng
+      bài sau khi đã biết vòng 2 không đạt — một can thiệp, không phải phép đo
+      độc lập. Phải đưa cả hai bộ số, không được chỉ đưa bộ đẹp hơn
+
+### Việc tiếp theo sau khi có nhãn gold (21/12)
+
+- [ ] **Đối chiếu gold v2 với 4 hệ nhãn máy** (T2 tag, T4 mô hình, L1 LLM, cấu hình
+      `ast`) — chính là mục 28 định làm từ đầu đồ án mà chưa bao giờ có nhãn người.
+      `compare_label_systems.py` đã có sẵn, chỉ cần nối đầu vào mới. **Ưu tiên cao nhất**
+- [ ] **Xem lại câu hỏi đổi cấu hình sang `ast` + `conghe_*`** bằng gold mới. Khuyến nghị
+      "đợi nhãn người" từng bị rút lại 8/12 vì κ vòng 1 chỉ 0,18; nay **trục energy đạt
+      κw 0,618**, có thể đã đủ phân giải để tách 0,6490 với 0,7237
+- [ ] Cập nhật slide: A2 dùng **+24,3%**, cá nhân hoá **+2,7%**, tổng test **311/311**
+
+### Demo web chạy bằng nhãn gold v2 (22/12)
+
+- [x] `export_catalogue.py` đổi nguồn sang `mood_gold_v2.csv`, nối 180/180 bài (mục 45.2)
+- [x] Bỏ `mood_pred`, `mood_confidence`, `tags` khỏi `catalogue.js` (mục 45.4)
+- [x] Vector xác suất 5 nhóm tính từ tọa độ gold, khớp `group_probabilities` tới 1,3e-15
+- [x] `--mood-profiles` giữ làm chế độ đối chiếu người/máy; giao diện in rõ nguồn đang chạy
+- [x] 21 test mới, 21/21 qua; chạy thật máy chủ và `seed_users`
+- [x] Sửa README demo: lệnh cũ trỏ `reports/results/taste_repro/als_model.npz` — không tồn tại
+- [ ] **Chạy `git rm --cached demo/catalogue.js`** — file đang được theo dõi nên `.gitignore`
+      chưa có tác dụng; nó chứa điểm gold của 180 bài Thy đang chấm
+- [ ] Khóa sổ vòng 3 → bỏ dòng ignore `demo/catalogue.js`, commit lại danh mục
+- [ ] Sửa `PIPELINE_TONG.md`: S14 vẫn ghi `[ ]` CHƯA CÓ (dòng 62 và 88)
+- [x] Thêm hành trình cảm xúc T7 vào demo — cả bản máy chủ (`/api/journey`) và bản tĩnh (mục 46)
+- [x] Chốt cách phá hòa: gold chỉ có 44 tọa độ cho 180 bài nên mỗi bước hành trình là một thế
+      hòa; hai bản cài từng ra hai playlist khác nhau (mục 46.2, 46.3)
+- [ ] **Xem lại phần so gold với 4 hệ nhãn máy**: xếp hạng theo tọa độ gold không phải một thứ
+      tự xác định nếu chưa chốt cách phá hòa (mục 46.2)
+- [ ] Bước gộp vòng 3 cũng phải tính tới chuyện trùng tọa độ này
+- [ ] Nói rõ khi trình bày: playlist "Buồn" chỉ còn 9 bài, do nhãn người nén về giữa thang
+      (mục 45.3), không phải demo hỏng

@@ -59,7 +59,7 @@ Ký hiệu trạng thái: `[x]` xong có bằng chứng · `[~]` làm dở · `[
                                      │
    S13 BẢNG KẾT QUẢ CHÍNH THỨC  ← ❗ CHƯA CÓ cho nhánh gu (Popularity/ALS/ALS+mood)
                                      │
-   S14 Giao diện demo  ← ❗ CHƯA CÓ
+   S14 Giao diện demo  ← ✅ có 29/11, chạy bằng nhãn gold + hành trình T7 từ 22/12
                                      │
    S15 Nhãn độc lập + khảo sát mù  ← ❗ CHƯA CÓ
                                      │
@@ -85,7 +85,7 @@ Ký hiệu trạng thái: `[x]` xong có bằng chứng · `[~]` làm dở · `[
 | S11 | T6 cá nhân hóa + A3 | TV3 | `[x]` | — |
 | S12 | A1 embedding / L1 LLM | TV3 | `[x]` A1, `[~]` **L1 dở** | S16 |
 | S13 | **Bảng G1 — kết quả trên catalogue** | TV2 + TV3 | `[x]` **đủ 3 dòng 22/11** | — |
-| S14 | **Giao diện demo** | cả nhóm | `[ ]` | **bảo vệ/seminar** |
+| S14 | **Giao diện demo** | cả nhóm | `[x]` **22/12** | — |
 | S15 | Nhãn độc lập + khảo sát mù | cả nhóm | `[ ]` | phần "hạn chế" |
 | S16 | Báo cáo + slide | cả nhóm | `[~]` chờ S13 | — |
 
@@ -256,11 +256,20 @@ Hai file đó **giống hệt từng byte** bản đã dùng dựng G1 → **s�
 `evaluate_catalogue.py` đã sửa để chọn nguồn **theo từng file** và tự nhận ra bản scaffold cũ,
 nên chạy đúng dù đã pull hay chưa.
 
-### ❗ G3 — Chưa có giao diện demo
+### ✅ G3 — Đã có giao diện demo *(cập nhật 22/12)*
 
-Seminar hứa thanh kéo tâm trạng + hai chế độ + α. Hiện chỉ có hàm Python. Một demo tối thiểu
-(Streamlit/Gradio, 1 file, gọi `api.mood_scores` + `taste.py`) đủ để trình diễn hành trình cảm
-xúc T7 — là thứ dễ gây ấn tượng nhất mà nhóm đang có.
+`demo/` có từ 29/11 (bản web có tài khoản, SQLite và ALS; kèm một bản HTML tĩnh mở thẳng bằng
+trình duyệt). Ngày 22/12 sửa hai chỗ lớn:
+
+- **Tọa độ tâm trạng đổi sang nhãn gold v2.** Trước đó demo lấy `valence`/`energy` từ
+  `KEY_KHONG_MO_TRUOC_KHI_GAN.csv`; hai cột ấy là **đặc trưng gốc của Spotify** (kiểm trực tiếp:
+  giống `Music_Info.csv` từng số trên cả 50.683 bài), nên bảng tâm trạng chạy bằng số của
+  Spotify chứ không phải kết quả nhóm. Chi tiết: `mood-model/reports/RESULTS.md` mục 45.
+- **Có hành trình cảm xúc T7**, cả bản máy chủ (`GET /api/journey`) lẫn bản tĩnh, giữ nguyên
+  thuật toán `src/mood/journey.py`. Chi tiết: mục 46.
+
+Còn thiếu: nhánh gu của demo vẫn là ALS huấn luyện trên lịch sử **mô phỏng** vì checkout chưa
+có artifact ALS chính thức — thanh α chỉ minh họa cơ chế, không phải số đánh giá.
 
 ### ❗ G4 — Git đang đặt sai chỗ, **không được `git add` lúc này**
 
