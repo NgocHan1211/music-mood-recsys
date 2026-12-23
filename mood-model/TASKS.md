@@ -422,8 +422,10 @@ nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** �
 - [ ] **Gửi `gan_nhan_v3_valence_thy.html` cho Thy** qua Drive/Zalo (git không
       mang theo file HTML). Dặn gõ `thy` vào ô "tên bạn", **không mở**
       `VALENCE_V3_KEY_KHONG_MO_THY.csv`
-- [ ] Thy chấm xong → **bước gộp vòng 3**: thay cột valence của Thy, giữ nguyên
-      Hân, tính lại κw / α / ICC, dựng lại `mood_gold_v2.csv`
+- [x] Thy chấm xong (192/192 ô) → **bước gộp vòng 3**: thay cột valence của Thy, giữ
+      nguyên Hân, tính lại κw / α / ICC — `src/mood/gop_valence_v3.py`, mục 48.
+      κw 0,348 → 0,509; dồn mức 3 78,1% → 35,4%; 163/180 ô chốt được.
+      **Chưa** dựng lại `mood_gold_v2.csv`: còn 17 ô lệch ≥ 2 bậc chờ phán quyết
 - [ ] **Báo cáo phải nói rõ đã chấm lại.** Vòng 3 là lần chấm thứ hai trên cùng
       bài sau khi đã biết vòng 2 không đạt — một can thiệp, không phải phép đo
       độc lập. Phải đưa cả hai bộ số, không được chỉ đưa bộ đẹp hơn
@@ -453,8 +455,49 @@ nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** �
 - [x] Thêm hành trình cảm xúc T7 vào demo — cả bản máy chủ (`/api/journey`) và bản tĩnh (mục 46)
 - [x] Chốt cách phá hòa: gold chỉ có 44 tọa độ cho 180 bài nên mỗi bước hành trình là một thế
       hòa; hai bản cài từng ra hai playlist khác nhau (mục 46.2, 46.3)
-- [ ] **Xem lại phần so gold với 4 hệ nhãn máy**: xếp hạng theo tọa độ gold không phải một thứ
-      tự xác định nếu chưa chốt cách phá hòa (mục 46.2)
+- [x] **So gold với 4 hệ nhãn máy** — `compare_gold_systems.py`, mục 47. Tránh được vấn đề phá
+      hòa bằng cách giữ gold liên tục thay vì quy về nhóm bằng argmax
+- [ ] Bootstrap CI cho các ρ ở mục 47 (n của T2 chỉ 60)
+- [ ] Ước lượng lại lệch +0,1 của trục energy **có trọng số theo phân bố nhóm thật** của
+      catalogue, rồi mới quyết có hiệu chỉnh tâm nhóm hay không (mục 47.6)
+- [x] Chạy lại mục 47 sau khi có valence vòng 3; nếu L1-đọc-tên vẫn vượt T4 trên valence thì
+      phải báo cáo chứ không được giấu (mục 47.4) → **vẫn vượt**, đã báo ở mục 48.5 kèm
+      mức thu hẹp: khoảng cách 0,264 → 0,178, mô hình âm thanh là hệ duy nhất tốt lên
 - [ ] Bước gộp vòng 3 cũng phải tính tới chuyện trùng tọa độ này
 - [ ] Nói rõ khi trình bày: playlist "Buồn" chỉ còn 9 bài, do nhãn người nén về giữa thang
       (mục 45.3), không phải demo hỏng
+
+### Vòng 3 — việc còn lại (23/12)
+
+- [x] **Xuất phiếu phán quyết 17 ô valence** — `src/mood/xuat_phan_quyet_v3.py`, mục 50.
+      39 bài = 17 tranh chấp + 12 neo + 10 chứng đồng thuận, mã `Q###` seed 44,
+      chỉ trục valence, có thang mốc 5 bậc. Đã chạy thử cả hai nhánh bằng phiếu giả
+- [ ] **Mở `annotation/v2/phan_quyet_v3_valence.html`, gõ `nhu`, chấm 39 bài.**
+      KHÔNG mở `PHAN_QUYET_V3_KEY_KHONG_MO.csv`. Xong đổi tên file tải về thành
+      `annotation/v2/phan_quyet_v3_valence_da_cham.csv` rồi chạy:
+      `python -m src.mood.gop_valence_v3 --phan-quyet annotation/v2/phan_quyet_v3_valence_da_cham.csv`
+- [ ] Đọc cờ `dat_nguong` của cả hai loại bài chứng; dưới 80% trong ±1 thì **phải ghi
+      vào hạn chế báo cáo**, không được bỏ qua
+- [ ] Đủ 180/180 → ghi đè `annotation/mood_gold_v2.csv` từ `data/processed/mood_gold_v3_tam.csv`,
+      rồi bỏ dòng ignore `annotation/v2/PHAN_QUYET_V3_KEY_KHONG_MO.csv`
+- [ ] Chạy lại mục 48.5 trên đủ 180 bài (hiện là 163) — con số so bốn hệ sẽ đổi chút ít
+- [ ] Sau khi chốt đủ 180 bài: dựng lại danh mục demo (`demo/export_catalogue.py`) — tọa độ
+      valence đổi ở 87/163 bài và 25 bài đổi nhóm, nên playlist trên demo sẽ khác
+- [ ] Cập nhật mục 45.3 và dòng "playlist Buồn chỉ còn 9 bài": với gold vòng 3 là **15 bài**
+- [ ] Báo lại slide: valence κw **0,509** (mức "vừa"), energy 0,618 (mức "tốt") — đừng gộp
+      hai trục làm một con số
+- [ ] Hỏi Hân có chấm lại valence không. Hiện một nửa mỗi cặp điểm vẫn là phiếu vòng 2 nên
+      không tách được phần cải thiện do thang mốc với phần do Thy quen việc (mục 48.7)
+- [ ] Trục energy còn chênh +0,106 giữa α và α-sau-chuẩn-z (valence vòng 3 chỉ còn +0,001):
+      tức energy vẫn còn lệch thang chưa gỡ. Cân nhắc thang mốc cho energy ở vòng sau
+
+### Bảng cảm xúc từ lời của TV2 (23/12, mục 49)
+
+- [x] Chuyển `lyrics_sentiment_presentation.csv` vào `data/external/`, xác nhận `.gitignore` phủ
+- [x] Soi bằng `src/mood/danh_gia_nhan_loi.py` → bản đã nối `track_id` ở
+      `data/processed/nhan_loi_da_noi.csv`
+- [ ] **Báo TV2**: 25.386/27.756 dòng (91,5%) là nhánh dự phòng chấm theo tên bài, không đọc lời.
+      Cần cột `method`, đổi tên cột `track_id` → `title_artist`, và chạy lại phần dự phòng
+- [ ] **Xin TV2 ưu tiên 180 bài gold**: hiện chỉ 6/180 bài có lời đọc thật nên nhãn lời chưa vào
+      được bảng mục 47/48.5. Có đủ 180 bài là có hệ nhãn thứ năm chấm được bằng trọng tài người
+- [ ] Không dùng `top_mood` của file hiện tại ở bất kỳ bước nào — 81,1% catalogue sẽ thành `thu_gian`

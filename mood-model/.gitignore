@@ -45,3 +45,9 @@ reports/results/**/*_recommendations.csv
 # Lời có bản quyền nên không đẩy lên repo công khai — gửi tay cho nhóm qua Drive/Zalo.
 # Dựng lại: python -m src.mood.fetch_lyrics && python -m src.mood.make_label_tool_v2
 annotation/v2/*.html
+
+# Đáp án của vòng phán quyết valence đang mở: key này gỡ `Q###` về `B###` và
+# chứa sẵn điểm hai người cùng gold tạm. Để trong repo là mời người phán quyết
+# (và Hân, nếu sau này chấm lại valence) mở ra xem trước.
+# Bỏ dòng này và commit lại SAU KHI phán quyết xong 17 ô.
+annotation/v2/PHAN_QUYET_V3_KEY_KHONG_MO.csv
