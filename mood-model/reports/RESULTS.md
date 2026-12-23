@@ -3873,3 +3873,491 @@ không vẽ bài. Có test chốt tập trường trả về đúng 10 khóa và
 - `node --check` qua trên 4 file JS.
 - Một test bị chính nó bắt lỗi: `target_v` làm tròn 4 chữ số nên hai bước liền nhau
   lệch tới 1e-4; so bằng đúng là sai, đã đổi sang so trong sai số làm tròn.
+
+---
+
+## 47. Chấm bốn hệ nhãn máy bằng nhãn người — lần đầu có trọng tài
+
+Ngày 22/12. Module `compare_label_systems.py` mở đầu bằng đúng giới hạn của nó: *"Lệch
+nhau chỉ khoanh được vùng có vấn đề, **không nói được hệ nào sai**. Muốn biết hệ nào sai
+thì phải có nhãn người."* Nhãn gold v2 xong ngày 21/12 nên giới hạn đó đã gỡ được.
+
+Module mới: `src/mood/compare_gold_systems.py` · `python -m src.mood.compare_gold_systems`
+· ra `data/processed/gold_vs_systems.csv`.
+
+### 47.1 Vì sao phải có nhãn người mới so được
+
+T2 chỉ tồn tại ở bài **có** tag cảm xúc, T4-mô-hình chỉ tồn tại ở bài **không** có tag.
+Đo trên 180 bài: **0 bài có cả hai**. Hai hệ loại trừ nhau theo thiết kế nên trước nay
+không có tập bài chung để so. Gold phủ **180/180** nên nó là thước đo chung đầu tiên.
+
+| Hệ | Đầu vào | Phủ trên tập gold |
+|---|---|---|
+| T2 bảng tag | tag | 60 / 180 |
+| T4 mô hình thật đoán | âm thanh | 120 / 180 |
+| L1 LLM tên bài | tên | 179 / 180 |
+| L1 LLM tên + tag | tên + tag | 173 / 180 |
+
+### 47.2 Cách chấm: giữ gold ở dạng liên tục
+
+Cố ý **không** quy gold về nhóm rồi so nhãn-với-nhãn. Argmax trên tọa độ gold làm lệch
+hẳn phân bố (65/180 bài dồn vào `thu_gian`, `buon` còn 9, 60,6% bài đổi nhóm — mục 45.3).
+Thay vào đó: hệ dự đoán nhóm m thì quy m về **tâm** của nó, rồi hỏi tâm ấy đoán tọa độ
+người chấm tốt tới đâu.
+
+### 47.3 Trục energy — trục đạt, nên đây là số dùng được
+
+| Hệ | n | Spearman | MAE | Lệch TB có dấu |
+|---|---|---|---|---|
+| T2 bảng tag | 60 | **+0,639** | 0,192 | +0,114 |
+| T4 mô hình thật đoán | 120 | +0,537 | 0,169 | +0,111 |
+| L1 LLM tên bài | 179 | +0,475 | 0,185 | +0,111 |
+| L1 LLM tên + tag | 173 | +0,465 | 0,176 | +0,084 |
+
+Tất cả p < 1e-4.
+
+**Đây là lần đầu T4 được chấm bằng tai người: ρ = +0,537 trên đúng 120 bài mà mô hình
+thật sự phải đoán.** Trước nay T4 chỉ được chấm bằng chính hệ nhãn sinh từ tag.
+
+⚠️ **Không được đọc bảng này như một cuộc đua.** T2 và T4 nằm trên hai tập bài **rời
+nhau hoàn toàn**: T2 được chấm ở 60 bài *có* tag cảm xúc, T4 ở 120 bài *không* có tag.
+Đó là hai bài toán khác nhau, không phải hai lời giải cho cùng một bài toán. Câu đúng
+phải nói: *bảng tag bám tai người tốt ở chỗ nó có tag; mô hình âm thanh bám được ρ 0,537
+ở chỗ không còn tag để bám.*
+
+### 47.4 Trục valence — chỉ báo, không phải kết luận
+
+Vòng 2 trục valence κw 0,348, **không đạt**, và Thy đang chấm lại (mục 44). Mọi số dưới
+đây phải đi kèm câu đó.
+
+| Hệ | n | Spearman | MAE |
+|---|---|---|---|
+| L1 LLM tên bài | 179 | +0,564 | 0,119 |
+| L1 LLM tên + tag | 173 | +0,540 | 0,119 |
+| T2 bảng tag | 60 | +0,412 | 0,120 |
+| T4 mô hình thật đoán | 120 | +0,303 | 0,151 |
+
+Đáng chú ý và hơi khó chịu: **một hệ chỉ đọc tên bài và tên nghệ sĩ lại bám valence của
+người nghe tốt hơn mô hình âm thanh** (+0,564 so với +0,303). Chưa kết luận được vì
+thước đo chính đang hỏng — nhưng nếu vòng 3 cho valence đạt mà thứ hạng này giữ nguyên
+thì đó là một phát hiện phải báo cáo, không được giấu.
+
+### 47.5 Năm nhóm là thứ có thật trên tai người
+
+Phép đo thô hơn nhưng trả lời câu quan trọng hơn: **định nghĩa năm nhóm có thật không.**
+Lấy trung bình tọa độ gold của các bài mà mỗi hệ xếp vào từng nhóm, rồi so thứ tự với
+thứ tự tâm nhóm.
+
+| Hệ | Thứ tự energy | Thứ tự valence |
+|---|---|---|
+| T2 bảng tag | **+1,000** | +0,975 |
+| T4 mô hình thật đoán | **+1,000** | +1,000 |
+| L1 LLM tên bài | **+1,000** | +1,000 |
+| L1 LLM tên + tag | **+1,000** | +1,000 |
+
+**Cả bốn hệ xếp đúng hoàn toàn thứ tự năm nhóm trên thang người chấm** (7/8 ô bằng +1,
+ô còn lại +0,975). Ví dụ với T2 trên trục energy: `thu_gian` 0,333 < `buon` 0,479 <
+`vui` 0,521 < `nang_dong` 0,615 < `cang_thang` 0,865 — đúng chiều tâm nhóm.
+
+Bốn hệ này dùng ba nguồn thông tin rời nhau (tag, âm thanh, tên bài) và đều hội tụ về
+cùng một thứ tự trên tai người. Đây là bằng chứng mạnh nhất cho tới giờ rằng **năm nhóm
+không phải do nhóm tự đặt ra rồi tự xác nhận**. Kruskal-Wallis cũng bác giả thuyết các
+nhóm cùng phân phối ở cả 8 ô (energy p < 1e-4; valence yếu hơn: T2 p = 0,022, T4 p = 0,006).
+
+### 47.6 Cả bốn hệ đều đọc energy cao hơn người khoảng +0,1
+
+Cột lệch TB ở mục 47.3 cùng dấu dương và cùng độ lớn: +0,114 / +0,111 / +0,111 / +0,084.
+Bốn hệ độc lập về nguồn tin mà lệch giống nhau thì không phải lỗi của hệ nào.
+
+Giải thích hợp lý nhất: tâm nhóm được học trên **energy của Spotify**, còn gold là tai
+người, và hai thang không cùng gốc — thang Spotify nằm cao hơn khoảng 0,1. Khớp với số
+đo ở mục 45.3 (energy máy TB 0,688 so với gold 0,565).
+
+**Chưa được áp hiệu chỉnh này lên toàn catalogue.** 180 bài phân tầng theo nhãn máy
+(đều 36 bài/nhóm), không đại diện 22.557 bài, nên con số lệch đang bị chính thiết kế mẫu
+làm lệch. Phải ước lượng lại có trọng số theo phân bố nhóm thật trước khi dùng.
+
+### 47.7 Báo kèm: khớp nhãn theo argmax
+
+Chỉ để tham khảo, vì argmax làm lệch phân bố (mục 45.3): T2 35,0% · T4 41,7% ·
+L1 tên 43,0% · L1 tên + tag 46,8%. Con số thấp ở đây **không** mâu thuẫn với thứ tự nhóm
+đúng hoàn toàn ở 47.5: xếp đúng chiều và trúng đúng ô là hai việc khác nhau.
+
+### 47.8 Hạn chế
+
+- Trục valence chưa dùng được; chờ vòng 3.
+- T2 và T4 không so trực tiếp với nhau được (0 bài chung).
+- 180 bài phân tầng theo nhãn máy → không đại diện catalogue.
+- Tọa độ gold chỉ nhận 9 giá trị mỗi trục nên có rất nhiều hạng đồng điểm (mục 46.2);
+  Spearman từng bài vì thế bị kéo xuống đôi chút so với dữ liệu liên tục thật sự.
+- n của T2 chỉ 60; khoảng tin cậy chưa tính. Bootstrap là việc kế tiếp.
+
+### 47.9 Đã kiểm
+
+14 test mới (`tests/test_compare_gold_systems.py`), **336/336 test mood-model qua**.
+Có test chốt: dưới 10 bài thì trả `NaN` thay vì tương quan vô nghĩa; hệ hoàn hảo cho
+ρ = 1 và MAE = 0; **đảo ngược thứ tự nhóm phải cho ρ = −1** (nếu không phép đo không
+phát hiện được sai chiều); chỉ tính trên bài hệ đó thật sự dám gán nhãn; nhãn lạ ngoài
+5 nhóm bị bỏ chứ không làm hỏng bảng.
+
+---
+
+## 48. Vòng 3 — trục valence chấm lại: thang mốc đã gỡ được chỗ nghẽn
+
+Thy trả phiếu `annotation/v2/valence_v3_thy.csv` (192/192 ô đã chấm). Bước gộp:
+`python -m src.mood.gop_valence_v3`. Hân **không** chấm lại, nên gold valence mới =
+Thy vòng 3 × Hân vòng 2 trên đúng 180 bài chính cũ.
+
+### 48.1 Phân bố điểm — chỗ hỏng của vòng 2 đã hết
+
+| Phiếu | mức 1 | 2 | 3 | 4 | 5 | tỷ lệ mức 3 | SD | entropy |
+|---|---|---|---|---|---|---|---|---|
+| Thy vòng 2 | 9 | 25 | **150** | 7 | 1 | **78,1%** | 0,588 | 1,082 |
+| **Thy vòng 3** | 14 | 46 | 68 | 58 | 6 | **35,4%** | **0,981** | **1,978** |
+| Hân vòng 2 | 10 | 45 | 84 | 40 | 13 | 43,8% | 0,963 | 1,969 |
+
+Entropy tối đa trên 5 mức là log₂5 = 2,322. Vòng 2 Thy ở 1,082 — chưa tới một nửa.
+Vòng 3 là 1,978, **cao hơn cả Hân** (1,969). Nói cách khác phiếu mới không chỉ đỡ dồn
+hơn, nó đã dàn trải ngang người chấm vốn không có vấn đề gì.
+
+### 48.2 Bài neo — thang mốc kéo Thy về gần chuẩn chung
+
+12 bài neo có điểm chốt sẵn từ buổi hiệu chuẩn, nằm ngoài 180 bài đánh giá.
+
+| Phiếu | trong ±1 | khớp | MAE | lệch TB | κw |
+|---|---|---|---|---|---|
+| Thy vòng 2 | 91,7% | 33,3% | 0,750 | −0,417 | 0,653 |
+| **Thy vòng 3** | 91,7% | **41,7%** | **0,667** | **−0,333** | **0,706** |
+| Hân vòng 2 | 100% | 25,0% | 0,750 | −0,583 | 0,791 |
+
+Cải thiện có nhưng nhỏ, và 12 điểm thì không kết luận được gì chắc. Trôi theo vị trí
+dòng vẫn không đáng kể: dốc −0,171 điểm/100 bài (p = 0,788), vòng 2 là +0,194 (p = 0,699).
+Cả hai vòng đều không có dấu hiệu mỏi tay.
+
+### 48.3 Đồng thuận hai người — κw 0,348 → 0,509
+
+Trên 180 bài chính:
+
+| Cặp | n | trong ±1 | khớp | MAE | lệch TB | κw | Spearman |
+|---|---|---|---|---|---|---|---|
+| Thy_v2 × Hân_v2 | 180 | 91,7% | 47,2% | 0,617 | −0,206 | 0,348 | +0,373 |
+| **Thy_v3 × Hân_v2** | 180 | 90,6% | 43,9% | 0,667 | **−0,044** | **0,509** | **+0,499** |
+| Thy_v2 × Thy_v3 | 180 | 96,1% | 45,6% | 0,583 | −0,161 | 0,490 | +0,542 |
+
+**Phải đọc kỹ chỗ này, vì ba cột đi ngược chiều nhau.** Tỷ lệ trong ±1 *giảm* (91,7% →
+90,6%), khớp hoàn toàn *giảm* (47,2% → 43,9%), MAE *tăng* (0,617 → 0,667) — trong khi
+κw và Spearman tăng mạnh. Không mâu thuẫn: khi một người chấm 78% bài ở mức 3 thì họ
+tự động nằm trong ±1 của gần như mọi điểm 2–4 của người kia. Ba cột đầu **thưởng cho
+việc không chấm gì cả**. κw thì không, vì nó trừ đi phần trùng do ngẫu nhiên dựa trên
+chính phân bố biên của mỗi người. Đây là lý do mục 41.2 đã ghi "phải báo κw kèm phân bố".
+
+Bộ chỉ số đầy đủ, đặt cạnh trục energy vốn đã đạt:
+
+| Bộ | n | κw | α | **α sau chuẩn z** | ICC(2,1) | ICC(2,k) |
+|---|---|---|---|---|---|---|
+| valence Thy_v2 × Hân_v2 | 180 | 0,348 | 0,339 | **0,410** | 0,350 | 0,518 |
+| **valence Thy_v3 × Hân_v2** | 180 | **0,509** | **0,511** | **0,512** | 0,511 | 0,676 |
+| energy Thy_v2 × Hân_v2 | 180 | 0,618 | 0,595 | **0,701** | 0,619 | 0,765 |
+
+Dòng **α sau chuẩn z** là kết quả đáng chú ý nhất của cả vòng 3. Chuẩn hoá z theo từng
+người xoá đi khác biệt về *thang* và chỉ chừa lại bất đồng về *từng bài*:
+
+- Vòng 2: α 0,339 → 0,410 sau chuẩn z. Chênh **+0,071** — một phần đáng kể bất đồng
+  chỉ là chuyện hai người dùng hai thang khác nhau.
+- Vòng 3: α 0,511 → 0,512. Chênh **+0,001**. Khoảng cách biến mất.
+
+Thang mốc đã làm đúng việc nó sinh ra để làm: gỡ phần lệch do thang. Phần 0,489 còn
+thiếu để đạt α = 1 bây giờ là bất đồng thật trên từng bài, và **thang mốc không chữa
+được phần đó**. Đáng lưu ý là trục energy vẫn còn chênh +0,106 ở chỗ này — tức energy
+đạt κw cao hơn nhưng *vẫn* còn lệch thang chưa gỡ, điều vòng 3 của valence đã làm xong.
+
+### 48.4 Gold valence mới
+
+| Cách chốt | Vòng 2 | Vòng 3 |
+|---|---|---|
+| khớp hoàn toàn | 85 | 79 |
+| trong ±1, gold = trung bình | 80 | 84 |
+| **lệch ≥ 2 → phải phán quyết** | **15** | **17** |
+
+Khối lượng phán quyết gần như không đổi (15 → 17 ô: 15 ô lệch 2 bậc, 2 ô lệch 3 bậc).
+Đổi lại là κw cao hơn 0,16. 163/180 bài đã có gold valence; 17 ô còn lại chờ Như phán quyết.
+
+Tọa độ gold dàn trải hơn hẳn:
+
+| | Vòng 2 | Vòng 3 (163 bài) |
+|---|---|---|
+| SD của `v_gold` | 0,160 | **0,212** |
+| số bài ở `v_gold` = 0,5 | 75 | **36** |
+| ô (v, e) đông nhất | 19 bài | **12 bài** |
+
+Trên 163 bài chốt được cả hai vòng: MAE 0,298, lệch trung bình +0,083, **87 bài đổi
+điểm**. Phân nhóm theo argmax tọa độ gold đổi **25/163 bài**; `nang_dong` tụt từ 24
+xuống 8 bài còn `buon` tăng từ 9 lên 15 — đúng hướng mong đợi khi trục valence giãn ra,
+vì `nang_dong` và `vui` chỉ khác nhau ở valence.
+
+### 48.5 Chấm lại bốn hệ nhãn máy bằng gold mới
+
+Chạy `compare_gold_systems --gold data/processed/mood_gold_v3_tam.csv`. Để so công bằng,
+gold vòng 2 cũng chạy lại **trên đúng 163 bài đó** (`mood_gold_v2_163.csv`) — con số ở
+mục 47 tính trên 180 bài nên không đặt cạnh đây được.
+
+Spearman từng bài, trục valence, cùng 163 bài:
+
+| Hệ | đầu vào | n | gold vòng 2 | **gold vòng 3** | Δ |
+|---|---|---|---|---|---|
+| L1 LLM tên + tag | tên + tag | 156 | +0,561 | **+0,549** | −0,012 |
+| L1 LLM tên bài | tên | 162 | +0,537 | **+0,481** | −0,056 |
+| T4 mô hình âm thanh | âm thanh | 112 | +0,297 | **+0,371** | **+0,074** |
+| T2 bảng tag | tag | 51 | +0,336 | **+0,355** | +0,019 |
+
+**Thứ tự không đổi: LLM đọc tên vẫn đứng trên mô hình âm thanh.** Nhưng khoảng cách
+giữa hệ tốt nhất và mô hình âm thanh thu từ 0,264 xuống **0,178** — và mô hình âm thanh
+là hệ duy nhất *tốt lên* khi đổi gold. Cách đọc hợp lý: gold vòng 2 co về giữa, mà hệ
+nào cũng đoán quanh giữa thì hệ đoán co nhất được lợi. Gold giãn ra thì lợi thế đó mất
+bớt. Kết luận ở 47.4 vì vậy **vẫn đứng, nhưng yếu đi**, và phải báo kèm con số này.
+
+MAE tăng ở cả bốn hệ (ví dụ L1 tên + tag: 0,118 → 0,143). Đừng đọc đó là "tệ đi":
+thang gold giãn ra 33% thì sai số tuyệt đối tăng theo. **MAE không so được giữa hai
+gold khác độ phân tán; Spearman thì có.**
+
+Thứ tự 5 nhóm (`spearman_nhóm`) vẫn vững: trục energy +1,000 cả bốn hệ; trục valence
+L1 tên +1,000, ba hệ còn lại +0,900. T2 trên trục valence lên +0,900 từ +0,821.
+Kruskal-Wallis trục valence nay có ý nghĩa ở **cả bốn** hệ, kể cả T2 (p = 0,037, n = 51)
+— vòng 2 trên tập này T2 không đạt.
+
+Trục energy không đổi vì vòng 3 không chạm vào nó (mục 48.6).
+
+### 48.6 Hai lỗi bắt được khi viết bước này
+
+1. **`isinstance(gold, (int, float))` loại nhầm mọi điểm.** `np.int64` **không** là
+   `int` của Python, mà `score_neo_v2.doc_phieu` trả về đúng kiểu đó. Hệ quả: toàn bộ
+   163 ô đã chốt bị ghi `NaN`. Lỗi lộ ra vì bảng so gold cũ báo "0 bài chốt được cả hai
+   vòng" — nếu không có dòng so đó thì file gold rỗng vẫn trôi qua.
+2. **`statistics.mean` cắt cụt số nguyên numpy.** `statistics.mean([np.int64(3),
+   np.int64(4)])` trả `np.int64(3)`, không phải 3,5 — hàm này ép kết quả về lại kiểu
+   đầu vào. Hệ quả: cả 84 ô "trong ±1, gold = trung bình" bị làm tròn xuống, lặng lẽ.
+   Dấu hiệu lộ ra: `v_gold` chỉ nhận giá trị bội của 0,25, bốn mức nửa bậc (0,125 /
+   0,375 / 0,625 / 0,875) đều bằng 0 — trong khi vòng 2 có đủ 9 mức. Đã ép `float()`
+   trước khi vào `xep_loai`, kèm test khoá tính chất.
+
+   Bước gộp vòng 2 (`gop_nhan_gold_v2.py`) **không** dính lỗi này: nó đọc ô qua
+   `xuat_phan_quyet_v2.doc_o`, hàm đó có `float(v)`. Chỉ bước mới dính, vì nó dùng
+   `doc_phieu` (đọc bằng `pd.to_numeric` → `int64`).
+
+Sửa kèm: `compare_gold_systems.main` ném `ValueError` khi `--out` là đường dẫn tương
+đối (`Path.relative_to`), làm hỏng cả lần chạy sau khi đã in xong kết quả.
+
+### 48.7 Hạn chế
+
+- κw 0,509 nằm ở mức "vừa" (0,41–0,60), **chưa tới mức "tốt"** mà trục energy đạt
+  (0,618). Valence dùng được rồi, nhưng vẫn là trục yếu hơn và phải báo như vậy.
+- 17 ô lệch ≥ 2 bậc chưa phán quyết → mọi số ở 48.5 tính trên 163 bài, không phải 180.
+- Hân không chấm lại, nên một nửa của mỗi cặp điểm vẫn là phiếu vòng 2. Không tách được
+  phần cải thiện nào do thang mốc, phần nào do Thy đã quen việc sau một vòng.
+- Thy giữ `nhan_thy_v2.csv` trong repo, file đó có cả tên bài lẫn điểm cũ của chính cô
+  ấy. Mã `V###` chỉ chặn tra cứu nhầm, không chặn tra cứu cố ý (mục 45.6).
+
+### 48.8 Đã kiểm
+
+18 test mới (`tests/test_gop_valence_v3.py`), **354/354 test mood-model qua** ở bước này.
+Test khoá: `nghe_duoc = 0` phải xoá điểm kể cả khi ô điểm còn số; gỡ mù phải đưa điểm
+đi theo bài chứ không theo chỗ ngồi; entropy đạt log₂5 khi 5 mức đều nhau và 0 khi dồn
+một mức; Spearman trả `NaN` khi một bên là hằng số; và **ô (3, 4) kiểu `int64` phải ra
+gold 3,5** — test chặn trực tiếp lỗi thứ hai ở 48.6.
+
+---
+
+## 49. Bảng cảm xúc từ lời bài hát: 91,5% số dòng không đọc lời
+
+TV2 nộp `lyrics_sentiment_presentation.csv` (27.756 dòng). Đã chuyển vào
+`data/external/` (nằm trong `.gitignore`, đúng TASKS VI-b) và soi bằng
+`python -m src.mood.danh_gia_nhan_loi`.
+
+### 49.1 Cột `track_id` không phải track_id
+
+Giá trị thật là chuỗi `"<tên bài>\t<nghệ sĩ>"`, ví dụ `"#1\tAnimal Collective"` — không
+nối được với `Music_Info.csv` theo `docs/data_contracts.md`. Nối lại theo cặp (tên bài,
+nghệ sĩ) chuẩn hoá chữ thường: **27.756/27.756 dòng tìm được `track_id` thật**, không
+dòng nào trượt, không khoá nào trùng. Bản đã nối ghi ra `data/processed/nhan_loi_da_noi.csv`.
+
+Độ phủ: 27.756/50.683 bài của catalogue (54,8%).
+
+### 49.2 Ba loại dòng, chỉ một loại là kết quả đọc lời
+
+Dòng nào có `mood_scores` dạng một-nóng (bốn giá trị 0,05 + một giá trị 0,55, tổng
+**0,75** chứ không phải 1,0), `confidence` đúng 0,30, `language = unknown` và `themes`
+rỗng thì không phải kết quả đọc lời.
+
+| Loại | n | tỷ lệ | confidence TB | có `themes` | có `language` |
+|---|---|---|---|---|---|
+| dự phòng → `thu_gian` | 22.499 | **81,1%** | 0,300 | 0 | 0 |
+| dự phòng → nhóm khác | 2.887 | 10,4% | 0,300 | 0 | 0 |
+| **đọc lời thật** | **2.370** | **8,5%** | 0,821 | 2.370 | 2.370 |
+
+Ba dấu hiệu trùng khít nhau tuyệt đối: 25.386 dòng một-nóng **chính xác** là 25.386
+dòng `language = unknown`, **chính xác** là 25.386 dòng `themes` rỗng, **chính xác** là
+25.386 dòng `confidence = 0,30`. Không có dòng nào nằm lưng chừng. Đây là một nhánh
+dự phòng trong code, không phải LLM trả lời kém.
+
+Thêm: `top_mood` lệch khỏi argmax của chính `mood_scores` ở **35 dòng**, và có 1 dòng
+`top_mood = "love"` — một nhãn không nằm trong 5 nhóm (bài *Breathe In* — Frou Frou,
+mà argmax điểm của chính nó là `happy`).
+
+### 49.3 Nhánh dự phòng chấm theo TÊN BÀI
+
+Nếu nhánh dự phòng đọc lời thì tỷ lệ tên bài chứa từ khoá của nhóm phải xấp xỉ nhóm nền.
+Đo thực tế:
+
+| Nhóm | n | tên chứa từ khoá | nhóm nền `thu_gian` | gấp |
+|---|---|---|---|---|
+| `cang_thang` | 749 | 46,2% | 0,8% | **59×** |
+| `buon` | 893 | 23,5% | 1,4% | **17×** |
+| `vui` | 617 | 54,0% | 3,7% | **15×** |
+| `nang_dong` | 628 | 57,5% | 4,2% | **14×** |
+
+(Từ khoá do bước kiểm này tự đặt, không lấy từ hệ sinh nhãn: `cang_thang` = war/kill/
+death/dark/fear/blood/hate, v.v.)
+
+Gấp 14–59 lần không phải trùng hợp. Nhánh dự phòng khớp từ khoá trong **tên bài**; tên
+nào không khớp gì thì rơi về `thu_gian`. Hệ quả kép:
+
+- Nó **không** là tín hiệu mới từ lời. Nó là cùng tín hiệu với hệ L1 "LLM đọc tên bài"
+  đã đo ở mục 47, chỉ thô hơn nhiều.
+- Nó sai nặng ở nhạc nặng: *"...and Heavens Cried Blood"* — Swallow the Sun (funeral
+  doom) bị gán `vui`; *"(Rock) Superstar"* — Cypress Hill bị gán `nang_dong` thuần theo
+  chữ "rock".
+
+Nếu lấy `top_mood` làm nhãn mà không lọc, **81,1% catalogue thành `thu_gian`**. Nhãn đó
+đi vào bất kỳ bước nào phía sau cũng hỏng bước đó.
+
+### 49.4 Phần đọc lời thật có tín hiệu — nhưng chưa kiểm được bằng gold
+
+**Không chấm được bằng nhãn người.** Trong 180 bài gold, 101 bài có mặt trong file
+nhưng chỉ **6 bài** thuộc phần đọc lời thật; 95 bài còn lại nhận nhãn dự phòng. Sáu bài
+thì không đo được gì.
+
+Kiểm độc lập duy nhất làm được là đối chiếu với valence/energy của Spotify trên 2.370
+bài đọc lời thật:
+
+| Nhóm | n | valence TB | energy TB |
+|---|---|---|---|
+| `buon` | 1.165 | 0,450 | 0,693 |
+| `thu_gian` | 186 | 0,466 | 0,617 |
+| `cang_thang` | 620 | 0,485 | 0,758 |
+| `vui` | 161 | 0,530 | 0,660 |
+| `nang_dong` | 237 | 0,563 | 0,794 |
+
+Kruskal-Wallis: valence H = 50,65 (p < 10⁻⁴), energy H = 123,25 (p < 10⁻⁴). **Có tín
+hiệu thật**, cả hai trục đều tách được.
+
+Nhưng thứ tự 5 nhóm thì lệch: `spearman_nhóm` chỉ **+0,600** ở valence (p = 0,285) và
+**+0,800** ở energy (p = 0,104) — so với +0,900…+1,000 mà cả bốn hệ ở mục 47 đạt được.
+Chỗ sai cụ thể: `cang_thang` ngồi giữa thang valence (0,485) thay vì ở đầu thấp, và
+`buon` lại thấp nhất ở valence nhưng energy tới 0,693. Lưu ý thước đo ở đây là đặc trưng
+Spotify, **không** phải gold người chấm, nên yếu hơn mục 47 và không đặt cạnh nhau được.
+
+Phân bố nhóm cũng rất lệch: `buon` chiếm 1.165/2.370 (49,2%) còn `vui` chỉ 161 (6,8%).
+
+### 49.5 Việc TV2 cần làm trước khi file này dùng được
+
+1. **Thêm cột `method`** (ví dụ `llm` / `fallback_title`) để bước sau lọc được. Hiện
+   không có cách nào phân biệt ngoài việc dò chữ ký một-nóng — một mẹo mà không ai đọc
+   file sẽ nghĩ ra.
+2. **Đổi tên cột `track_id`** thành `title_artist`, và thêm `track_id` thật.
+3. **Chạy lại phần 25.386 dòng dự phòng.** Tỷ lệ 8,5% gợi ý khâu lấy lời mới là chỗ
+   nghẽn, không phải khâu gọi LLM — kho lời hiện có đúng 200 mục
+   (`data/external/loi_bai_hat.json`) và 5 mục (`loi_bai_hat_catalogue.json`).
+4. **Ưu tiên 180 bài gold.** Chỉ cần 180 bài đó có lời thật là nhãn lời trở thành hệ
+   thứ năm chấm được bằng trọng tài người, đặt thẳng vào bảng mục 47/48.5. Hiện tại
+   nó không vào bảng đó được.
+5. `mood_scores` nên tổng bằng 1 (hoặc nói rõ nó không phải phân phối xác suất), và
+   `top_mood` phải khớp argmax — hiện lệch 35 dòng.
+
+### 49.6 Đã kiểm
+
+14 test mới (`tests/test_danh_gia_nhan_loi.py`), **368/368 test mood-model qua**.
+Test khoá: nhận diện dòng dự phòng ở **bất kỳ** nhóm nào chứ không riêng `thu_gian`;
+nối (tên bài, nghệ sĩ) bỏ qua hoa thường và khoảng trắng thừa; `Music_Info` có khoá
+trùng thì **báo lỗi** chứ không nhân đôi dòng; `top_mood` lệch argmax phải được ghi lại
+cả hai; thiếu nhóm trong `mood_scores` thì báo lỗi; trung bình theo nhóm chỉ tính phần
+đọc lời thật.
+
+---
+
+## 50. Phiếu phán quyết vòng 3 — 17 ô valence còn lại
+
+Dựng bằng `python -m src.mood.xuat_phan_quyet_v3`. Chốt bằng
+`python -m src.mood.gop_valence_v3 --phan-quyet <phiếu đã chấm>`.
+
+### 50.1 Vì sao vẫn phải chấm mới
+
+`annotation/v2/nhan_nhu_v2.csv` **rỗng — 0/192 ô** ở cả ba trục. Như là người
+phán quyết chứ không phải người chấm, nên không có sẵn điểm thứ ba để lấy trung vị.
+17 ô tranh chấp bắt buộc phải nghe mới.
+
+### 50.2 Phiếu có gì
+
+39 bài = **17 ô tranh chấp** + **12 bài neo** + **10 bài chứng đồng thuận**.
+Bài tranh chấp chỉ chiếm 44%, nên nhìn phiếu không đoán ra bài nào đang tranh chấp.
+Thứ tự ba loại trộn thật sự (`TCTTCTNTCTTNNTCNTTCNCTTCCTTNNNNTNCNNTCT`), không
+xếp khối.
+
+Bốn chỗ khác phiếu phán quyết vòng 2, mỗi chỗ có lý do:
+
+| | Vòng 2 (`P###`) | Vòng 3 (`Q###`) |
+|---|---|---|
+| Trục phải chấm | cả 3 | **chỉ valence** |
+| Seed trộn | 42 | **44** (khác cả 43 của phiếu Thy) |
+| Bài chứng | 22 bài đồng thuận | **12 neo + 10 đồng thuận** |
+| Thang mốc 5 bậc | không có | **có, mở sẵn trong trang** |
+
+Thay đổi đáng kể nhất là **hai loại bài chứng thay vì một**:
+
+- **12 bài neo** có `valence_chot` từ buổi hiệu chuẩn — một mốc **tuyệt đối**.
+  Vòng 2 không có loại này: bài chứng của nó chỉ là "hai người kia đồng ý với nhau",
+  mà hai người cùng sai một chiều thì bài chứng đó không phát hiện được gì.
+- **10 bài chứng đồng thuận** lấy từ 79 bài Thy_v3 và Hân_v2 **khớp hoàn toàn**.
+  Không lấy bài "trong ±1" vì gold ở đó là nửa bậc (3,5), không so thẳng được với
+  một điểm nguyên của người phán quyết.
+
+Hạn chế phải ghi: buổi hiệu chuẩn **có cả Như tham gia chấm**, nên 12 bài neo đo
+"còn giữ đúng thang đã thống nhất không", không phải một thước hoàn toàn độc lập.
+Mười bài chứng đồng thuận thì độc lập với Như.
+
+### 50.3 Luật chốt và cổng tin cậy
+
+Ô tranh chấp chốt bằng **trung vị ba điểm** (Thy_v3, Hân_v2, Như) — đúng luật
+`phan_quyet_trung_vi` của vòng 2. Trung vị chứ không trung bình: với ba số, trung vị
+là điểm của người ở giữa nên một điểm lệch xa không kéo được kết quả.
+
+Cổng tin cậy giữ nguyên ngưỡng vòng 2: **80% trong ±1** trên bài chứng. Bước gộp
+chấm riêng từng loại bài chứng và in cờ `dat_nguong` cho từng loại; dưới ngưỡng thì
+vẫn áp điểm nhưng **in cảnh báo bắt buộc ghi vào báo cáo**. Ô nào người phán quyết
+bỏ trống thì giữ nguyên `tranh_chap`, không ép số.
+
+Đã chạy thử cả hai nhánh bằng phiếu giả trước khi giao:
+
+| Phiếu giả | Kết quả |
+|---|---|
+| chấm đúng hết bài chứng | neo 100% / đồng thuận 100% trong ±1, **180/180 bài chốt** |
+| lệch 2 bậc ở neo + bỏ trống 3 ô | neo 50% → **cờ `dat_nguong = False`** + cảnh báo; 177/180 chốt, 3 ô giữ nguyên tranh chấp |
+
+### 50.4 Chuỗi gỡ mù và chỗ cất đáp án
+
+`Q###` → `B###` (`PHAN_QUYET_V3_KEY_KHONG_MO.csv`) → `M###` (`NEO_KEY_KHONG_MO.csv`)
+→ `track_id` (`KEY_KHONG_MO_TRUOC_KHI_GAN.csv`).
+
+Key của vòng này chứa sẵn `thy_v3`, `han_v2` và `gold_tam` của từng bài, nên **đã
+thêm vào `.gitignore`** cho tới khi phán quyết xong — cùng cách đã làm với
+`demo/catalogue.js` (mục 45.6). Trang HTML đã nằm trong `annotation/v2/*.html` sẵn có.
+Lời bài hát bị gỡ hẳn khỏi trang: valence chấm chỉ bằng tai (hướng dẫn mục 3).
+
+### 50.5 Đã kiểm
+
+16 test mới (`tests/test_phan_quyet_v3.py`), **384/384 test mood-model qua**.
+Test khoá: **phiếu mù không mang theo bất kỳ cột điểm nào** và ô `valence` trống
+hoàn toàn; ba loại bài phải trộn lẫn chứ không xếp khối; bài "trong ±1" không được
+chọn làm bài chứng; mã `Q###` lạ thì báo lỗi thay vì bỏ qua; trung vị của (1, 4, 5)
+phải ra 4; ô phán quyết bỏ trống thì giữ nguyên `tranh_chap`; điểm phán quyết
+**không được đụng vào ô đã chốt**; và `ghi_gold` quy đúng về thang [0, 1] đồng thời
+**giữ nguyên trục energy**.
