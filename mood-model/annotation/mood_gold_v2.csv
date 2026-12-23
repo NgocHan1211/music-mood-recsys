@@ -1,0 +1,181 @@
+item_id,ma_goc,track_id,ten_bai,nghe_si,valence_gold,nguon_valence,energy_gold,nguon_energy,lyrics_chorus_gold,nguon_lyrics_chorus,tin_cay_lyrics_chorus,v_gold,e_gold
+B001,M115,TRUTOGZ128F4258ACC,Shiller,Ratatat,3.0,khop_v3,3.0,khop,,na_dong_thuan,cao,0.5,0.5
+B002,M083,TRGJZXL128F932725B,Too Many Dicks (On The Dance Floor),Flight of the Conchords,4.0,khop_v3,3.5,trong_khoang,2.5,trong_khoang,cao,0.75,0.625
+B003,M016,TRFOUJM128F9339EAF,The Great Exchange,Thrice,3.0,khop_v3,3.0,phan_quyet_trung_vi,2.0,phan_quyet_trung_vi,thap,0.5,0.5
+B004,M053,TROGJUO128F42A8E36,Jesus Doesn't Love Me,Dragonette,3.5,trong_khoang_v3,3.5,trong_khoang,2.0,khop,cao,0.625,0.625
+B005,M025,TRGDBDH128F42918A9,Burying Luck,Minus the Bear,3.5,trong_khoang_v3,3.5,trong_khoang,2.0,khop,cao,0.625,0.625
+B006,M006,TRGRUXA128F4292BD0,Somewhere On Fullerton,Allister,4.0,khop_v3,4.5,trong_khoang,2.5,trong_khoang,cao,0.75,0.875
+B007,M043,TRAJMGT12903CE439E,Transcontinental,Pedro the Lion,2.5,trong_khoang_v3,2.5,trong_khoang,1.5,trong_khoang,cao,0.375,0.375
+B008,M133,TRRJOUH128F42AE294,Effigy (I'm Not An),Ministry,3.0,khop_v3,2.5,trong_khoang,2.5,da_so_co_loi,thap,0.5,0.375
+B009,M091,TRNWBBY128F427CFD8,Unbesiegt,Equilibrium,1.5,trong_khoang_v3,5.0,khop,2.0,phan_quyet_trung_vi,thap,0.125,1.0
+B010,M179,TRKWICP128E078A9FB,Barnyard,Brian Wilson,4.5,trong_khoang_v3,2.5,trong_khoang,4.5,trong_khoang,cao,0.875,0.375
+B011,M054,TRPUKOU128F422AD8A,A Kiss to Remember,My Dying Bride,1.0,khop_v3,4.0,khop,1.5,trong_khoang,cao,0.0,0.75
+B013,M142,TRCAPRF128F4256F2A,Fly Like the Wind,Imperia,3.0,khop_v3,3.0,phan_quyet_trung_vi,4.5,trong_khoang,cao,0.5,0.5
+B014,M047,TRCSPHY128F92F8F14,Wheel of Fortune,Hans Zimmer,2.5,trong_khoang_v3,4.0,khop,,na_dong_thuan,cao,0.375,0.75
+B015,M045,TRJTJAO128F42ACE87,Mariella,Kate Nash,4.0,khop_v3,3.5,trong_khoang,4.5,trong_khoang,cao,0.75,0.625
+B016,M176,TROIMVV128F42873FC,Only Holding On,Eyes Set to Kill,4.0,phan_quyet_v3,4.0,khop,2.0,khop,cao,0.75,0.75
+B017,M123,TRQOUMO128F9324F05,Don't You Forget It,Allah-Las,4.5,trong_khoang_v3,2.5,trong_khoang,3.0,phan_quyet_trung_vi,thap,0.875,0.375
+B019,M120,TRGQFUZ128F92ED646,That's Why You're Beautiful,Beyoncé,3.5,trong_khoang_v3,2.5,trong_khoang,5.0,khop,cao,0.625,0.375
+B020,M057,TRWMTES128F423F03D,Elephant Woman,Blonde Redhead,2.5,trong_khoang_v3,2.0,khop,2.0,khop,cao,0.375,0.25
+B021,M121,TRGQXVN128F4263820,Shock Me,Baroness,2.5,trong_khoang_v3,4.0,khop,2.5,da_so_co_loi,thap,0.375,0.75
+B022,M128,TRJUAGI128F426177C,Gray Or Blue,Jaymay,3.5,trong_khoang_v3,1.5,trong_khoang,3.5,trong_khoang,cao,0.625,0.125
+B024,M100,TRDCPXK128F427AA44,After The Dance,Marvin Gaye,2.5,trong_khoang_v3,2.0,phan_quyet_trung_vi,4.0,da_so_co_loi,thap,0.375,0.25
+B025,M072,TRRGBXO128F428280C,I Wanna Be Your Man,The Rolling Stones,2.5,trong_khoang_v3,3.5,trong_khoang,3.5,trong_khoang,cao,0.375,0.625
+B026,M150,TRDTXKJ128F9300E91,Wake Skadi,Hagalaz' Runedance,2.5,trong_khoang_v3,2.5,trong_khoang,3.0,phan_quyet_trung_vi,thap,0.375,0.375
+B027,M116,TRKBEFY128F42A6C92,This Disaster,New Found Glory,4.0,khop_v3,4.0,phan_quyet_trung_vi,2.0,khop,cao,0.75,0.75
+B028,M013,TRAGWUX12903CEEF08,Scourge,Sleep,2.0,khop_v3,4.0,khop,,na_dong_thuan,cao,0.25,0.75
+B029,M119,TRRNFTF128F9310CA5,Goner,Twenty One Pilots,1.0,phan_quyet_v3,2.5,trong_khoang,2.0,khop,cao,0.0,0.375
+B030,M124,TRQRIAI128F4229606,I'm Not Gonna Take This,The Pigeon Detectives,4.0,khop_v3,4.0,phan_quyet_trung_vi,2.0,khop,cao,0.75,0.75
+B031,M007,TRDVCNF128F9329CEA,I'm Yours / Somewhere Over The Rainbow,Straight No Chaser,5.0,khop_v3,2.0,phan_quyet_trung_vi,5.0,khop,cao,1.0,0.25
+B032,M126,TRILJFV128F9341358,Global A Go-Go,Joe Strummer and the Mescaleros,3.5,trong_khoang_v3,3.0,khop,,chua_chot,cao,0.625,0.5
+B034,M107,TRRJOUL128F1456792,Baby I'm Yours,Breakbot,4.5,trong_khoang_v3,3.5,trong_khoang,3.5,trong_khoang,cao,0.875,0.625
+B035,M032,TROTVOA128E0793EB5,Blinded By The Sun,Everlast,3.5,trong_khoang_v3,4.0,khop,1.5,trong_khoang,cao,0.625,0.75
+B036,M111,TRLZEWW128F9327F7C,Lucky Love,Ace of Base,4.5,trong_khoang_v3,3.5,trong_khoang,4.5,trong_khoang,cao,0.875,0.625
+B037,M031,TRUKJJD12903CCBB7B,Hellfire,1349,1.0,khop_v3,4.5,trong_khoang,2.5,da_so_co_loi,thap,0.0,0.875
+B038,M066,TROYTEP128F92DE2D5,Keep It Hid,Dan Auerbach,2.5,trong_khoang_v3,2.5,trong_khoang,2.0,khop,cao,0.375,0.375
+B039,M145,TRASBRY128E0793FB0,Mad Cat,Roni Size,3.0,phan_quyet_v3,3.0,khop,,na_dong_thuan,cao,0.5,0.5
+B040,M178,TRWESNW128F423DD62,Skin After Skin,Soilwork,2.0,khop_v3,5.0,khop,1.0,khop,cao,0.25,1.0
+B041,M159,TRVAXHF128F931FB04,Until You're Mine,Demi Lovato,4.0,khop_v3,3.5,trong_khoang,2.5,trong_khoang,cao,0.75,0.625
+B042,M012,TRUZPNY128F147FD23,Someone Else's Arms,MAE,4.0,phan_quyet_v3,4.0,khop,2.0,khop,cao,0.75,0.75
+B044,M058,TRFCHLE128F930AB29,To Let Myself Go,Ane Brun,3.0,khop_v3,1.5,trong_khoang,3.5,trong_khoang,cao,0.5,0.125
+B045,M143,TRPJRSO128F425EA31,I'm You,Leona Lewis,4.0,khop_v3,3.0,khop,4.5,trong_khoang,cao,0.75,0.5
+B047,M019,TRNZCVL128EF3437B1,Don Gon Do It,The Rapture,4.0,phan_quyet_v3,3.5,trong_khoang,2.0,khop,cao,0.75,0.625
+B049,M081,TRXDINI128F146B94D,Rosemary,Deftones,3.0,khop_v3,4.0,khop,4.0,khop,cao,0.5,0.75
+B050,M174,TRHUHGH128F421C4E6,Viisi laukausta päähän,Stam1na,1.5,trong_khoang_v3,5.0,khop,1.0,khop,cao,0.125,1.0
+B051,M151,TRFDGAR12903CD08D6,Karasu,Quarion,3.5,trong_khoang_v3,3.0,khop,,na_dong_thuan,cao,0.625,0.5
+B052,M077,TRFCYMW128F92CB775,Mithridate,The Evpatoria Report,2.5,trong_khoang_v3,1.5,trong_khoang,1.5,trong_khoang,cao,0.375,0.125
+B053,M099,TRVVQDF128F932A497,What Do You Go Home To?,Explosions in the Sky,3.0,phan_quyet_v3,2.0,khop,,na_dong_thuan,cao,0.5,0.25
+B054,M046,TRBVUIT128E07938EC,With David Bowie,Veruca Salt,4.0,khop_v3,3.5,trong_khoang,4.0,khop,cao,0.75,0.625
+B055,M108,TRSRWMZ128F42597A4,Rino's Prayer,Leftfield,2.5,trong_khoang_v3,3.5,trong_khoang,,na_dong_thuan,cao,0.375,0.625
+B056,M042,TRNLQRS128F92F54D1,Bury It Down Low,RX Bandits,3.0,khop_v3,4.0,phan_quyet_trung_vi,3.5,trong_khoang,cao,0.5,0.75
+B057,M024,TRAPEFC128F427AB27,Sexual Eruption,Snoop Dogg,3.5,trong_khoang_v3,3.5,trong_khoang,2.5,trong_khoang,cao,0.625,0.625
+B058,M154,TRFHMAV128F9301082,Something I Call Personality,New Found Glory,4.0,khop_v3,4.0,khop,2.5,trong_khoang,cao,0.75,0.75
+B059,M165,TRCPMZB12903CEC4AD,Hey Boy,Os Mutantes,3.0,khop_v3,2.5,trong_khoang,2.5,trong_khoang,cao,0.5,0.375
+B060,M095,TRNWRZQ128EF34373C,The Minor Prophets,Haste the Day,2.0,khop_v3,4.5,trong_khoang,3.5,trong_khoang,cao,0.25,0.875
+B061,M092,TRKLSXM128F1465A66,The Athlete,Erlend Øye,3.0,khop_v3,3.0,khop,2.5,trong_khoang,cao,0.5,0.5
+B062,M089,TRLPVRA128F424D3D6,Come Closer,Miles Kane,4.0,khop_v3,4.0,khop,3.5,da_so_co_loi,thap,0.75,0.75
+B064,M171,TRIPHTM12903CAF5F2,The Party Scene,All Time Low,4.0,khop_v3,4.5,trong_khoang,2.5,trong_khoang,cao,0.75,0.875
+B065,M130,TRHGWHS12903CC4552,Body of Years,Mother Mother,3.5,trong_khoang_v3,3.5,trong_khoang,2.0,khop,cao,0.625,0.625
+B066,M085,TRWFKXV128F4255BE0,The Scale,Interpol,2.5,trong_khoang_v3,3.0,khop,2.0,khop,cao,0.375,0.5
+B067,M051,TRUXBJC12903CE44F7,It's Working,MGMT,3.5,trong_khoang_v3,3.5,trong_khoang,2.0,khop,cao,0.625,0.625
+B068,M040,TRPJZYA128E0796500,Far Gone and Out,The Jesus and Mary Chain,2.5,trong_khoang_v3,4.0,khop,2.5,trong_khoang,cao,0.375,0.75
+B069,M060,TRGZXVO128C71962CF,Wendy Clear,blink-182,4.0,phan_quyet_v3,4.5,trong_khoang,2.5,trong_khoang,cao,0.75,0.875
+B070,M114,TRFJTEH128F1497E54,Don't Run Our Hearts Around,Black Mountain,2.5,trong_khoang_v3,4.0,khop,4.0,khop,cao,0.375,0.75
+B071,M101,TRAGAER128F9319F54,Flying Officer,Skalpel,2.5,trong_khoang_v3,3.5,trong_khoang,,na_dong_thuan,cao,0.375,0.625
+B072,M132,TRMXAVE12903CF4050,The Coldest Rain,Diecast,2.0,khop_v3,4.0,khop,1.5,trong_khoang,cao,0.25,0.75
+B073,M122,TRRYUDS128F146C9FE,Change In The Weather,The Concretes,4.0,khop_v3,3.0,khop,4.5,trong_khoang,cao,0.75,0.5
+B074,M010,TRBCNJZ128F92FA047,Avratz,Infected Mushroom,2.0,khop_v3,3.0,khop,,na_dong_thuan,cao,0.25,0.5
+B075,M075,TRDFXXK128F92E36D5,Me & My Man,Chromeo,3.5,trong_khoang_v3,3.5,trong_khoang,3.0,khop,cao,0.625,0.625
+B076,M129,TRURIYJ12903CB50FA,Sex Toyz,Brokencyde,4.0,phan_quyet_v3,4.0,phan_quyet_trung_vi,2.0,khop,cao,0.75,0.75
+B077,M063,TRSBNBV128F4213CB9,Balu,Kettcar,3.5,trong_khoang_v3,2.0,khop,3.5,trong_khoang,cao,0.625,0.25
+B078,M127,TRJKAUI128F429873F,Come Back Down,Lifehouse,3.5,trong_khoang_v3,3.5,trong_khoang,3.5,trong_khoang,cao,0.625,0.625
+B079,M160,TRIXZUF128F428A82E,Dinosaurs Will Die,NOFX,2.0,khop_v3,4.5,trong_khoang,2.5,trong_khoang,cao,0.25,0.875
+B080,M147,TRCFGVQ128F1452029,Party Weirdo,Moloko,3.0,khop_v3,3.5,trong_khoang,2.0,khop,cao,0.5,0.625
+B081,M137,TRQMKAA128F426474F,Tired Of You,Foo Fighters,2.5,trong_khoang_v3,2.0,khop,2.0,phan_quyet_trung_vi,thap,0.375,0.25
+B082,M082,TRFHUMJ128F425AD2A,I Wish I Knew (How It Would Feel To Be Free),The Derek Trucks Band,4.0,khop_v3,3.5,trong_khoang,5.0,khop,cao,0.75,0.625
+B083,M011,TRNMYSN128F9300B5D,Babies With Guns,Aesop Rock,3.5,trong_khoang_v3,3.5,trong_khoang,1.0,khop,cao,0.625,0.625
+B084,M064,TRISJBA128F4240E0A,Interstate 8,Modest Mouse,2.5,trong_khoang_v3,3.5,trong_khoang,2.0,khop,cao,0.375,0.625
+B085,M170,TRIPUTS12903CE8B2F,Detroit Falls,Pariah,3.0,khop_v3,3.5,trong_khoang,,na_dong_thuan,cao,0.5,0.625
+B087,M105,TRGPYTY128F92DDE4A,I Know What You Are,Oi Va Voi,3.0,khop_v3,2.5,trong_khoang,2.5,trong_khoang,cao,0.5,0.375
+B088,M017,TRSBRTH128F9310DC0,Lewis (Mistreated),Radiohead,4.0,khop_v3,3.0,khop,1.5,trong_khoang,cao,0.75,0.5
+B089,M073,TRJSDVW128F1467D54,Praying Hands,Devo,3.5,trong_khoang_v3,3.5,trong_khoang,2.0,khop,cao,0.625,0.625
+B090,M134,TRCTVCP128F92D1823,Circulation,Deerhunter,2.0,phan_quyet_v3,2.5,trong_khoang,2.0,khop,cao,0.25,0.375
+B091,M055,TRGKPNR128F427A71A,All You Ever Wanted,The Black Keys,3.0,khop_v3,1.5,trong_khoang,2.5,trong_khoang,cao,0.5,0.125
+B092,M001,TRLTISM128F424FEFB,Royal Gregory,Holy Fuck,2.5,trong_khoang_v3,3.5,trong_khoang,,na_dong_thuan,cao,0.375,0.625
+B093,M144,TROFJJY128F428E19B,Esquirol,Ska-P,5.0,khop_v3,4.0,khop,2.0,khop,cao,1.0,0.75
+B094,M093,TRCQEKV128F933A2F3,Bad Fever,The Asteroids Galaxy Tour,4.0,khop_v3,3.5,trong_khoang,2.5,trong_khoang,cao,0.75,0.625
+B095,M163,TRXZLWV128F4286512,Clear Channel (Fuck Off!),Leftöver Crack,1.0,khop_v3,5.0,khop,1.0,khop,cao,0.0,1.0
+B096,M005,TRSNPCF128E0785D5A,I Don't Owe You Anything,The Smiths,3.5,trong_khoang_v3,2.0,khop,2.0,khop,cao,0.625,0.25
+B097,M161,TRRPIZJ128F92C493D,Privilege (Set Me Free),Patti Smith,3.5,trong_khoang_v3,3.5,trong_khoang,2.5,trong_khoang,cao,0.625,0.625
+B098,M118,TRIHQQH128F932D5D2,The Shower Scene,Brand New,2.0,khop_v3,4.0,khop,1.5,trong_khoang,cao,0.25,0.75
+B099,M098,TRHTQHU128F429511B,Bad From Mi Born,Munga,2.5,trong_khoang_v3,3.0,khop,3.0,phan_quyet_trung_vi,thap,0.375,0.5
+B100,M103,TRCTSJA128EF35C788,Last Songs,Dntel,3.0,khop_v3,3.0,khop,,na_dong_thuan,cao,0.5,0.5
+B101,M009,TRAYKFO128F92F101C,On Broadway,George Benson,4.0,khop_v3,3.5,trong_khoang,4.0,khop,cao,0.75,0.625
+B102,M084,TRSWDVR128F424880C,Always Never,Porcupine Tree,2.5,trong_khoang_v3,1.5,trong_khoang,,chua_chot,cao,0.375,0.125
+B103,M155,TRHRFRI128F14A94EC,Paint a Vulgar Picture,The Smiths,3.5,trong_khoang_v3,3.0,khop,2.0,khop,cao,0.625,0.5
+B104,M086,TRONIFO128F4262360,Happy Guy,NOFX,2.5,trong_khoang_v3,4.0,khop,3.5,trong_khoang,cao,0.375,0.75
+B105,M087,TRIVEDY128F42A279B,Elevation,U2,4.5,trong_khoang_v3,3.5,trong_khoang,4.0,phan_quyet_trung_vi,thap,0.875,0.625
+B106,M014,TRZTHTC128F423D121,Hold Me So Tight,Sally Shapiro,3.0,khop_v3,3.0,khop,5.0,khop,cao,0.5,0.5
+B107,M035,TRAJGRW12903CF3F03,Love Bites,Def Leppard,4.0,khop_v3,3.5,trong_khoang,2.0,khop,cao,0.75,0.625
+B108,M167,TRSRYSD128F4263A08,Alright For Now,Tom Petty,3.5,trong_khoang_v3,1.0,khop,5.0,khop,cao,0.625,0.0
+B109,M094,TRNGANC128F4255F56,All Your Lies,Soundgarden,2.0,khop_v3,4.5,trong_khoang,2.0,phan_quyet_trung_vi,thap,0.25,0.875
+B110,M146,TRTNGWT128F42B921F,The Blue Notebooks,Max Richter,2.5,trong_khoang_v3,1.0,khop,3.0,khop,cao,0.375,0.0
+B111,M034,TRAAKDG128F42A0ECB,Hips Don't Lie,Shakira,5.0,khop_v3,3.5,trong_khoang,3.5,trong_khoang,cao,1.0,0.625
+B112,M022,TRTZCFO128F147A339,Bad Up Your Betterness,The Presets,3.0,khop_v3,3.0,khop,3.5,trong_khoang,cao,0.5,0.5
+B113,M125,TRCRLWW128F428C40F,You Guys Want One Of These?,The Flatliners,2.5,trong_khoang_v3,5.0,khop,3.0,phan_quyet_trung_vi,thap,0.375,1.0
+B114,M173,TRHNGNZ128F92E54E8,Me Duele Amarte,Reik,2.5,trong_khoang_v3,2.0,khop,1.5,trong_khoang,cao,0.375,0.25
+B115,M088,TRWTJDJ128F92CCF2A,No One Does It Like You,Department of Eagles,3.0,khop_v3,2.5,trong_khoang,2.5,trong_khoang,cao,0.5,0.375
+B116,M109,TRBMOEE128F931EB11,The Mind Maelstrom,Sirenia,1.5,trong_khoang_v3,5.0,khop,1.0,khop,cao,0.125,1.0
+B117,M104,TRUEFEV128F92D7AED,Transparent,In Flames,2.0,phan_quyet_v3,5.0,khop,3.5,trong_khoang,cao,0.25,1.0
+B118,M141,TRRIUHG128F424364B,Aberinkula,The Mars Volta,1.5,trong_khoang_v3,5.0,khop,1.5,da_so_co_loi,thap,0.125,1.0
+B119,M038,TRSCNQU128F426EC2B,Analog Worms Attack,Mr. Oizo,2.0,khop_v3,4.0,phan_quyet_trung_vi,,na_dong_thuan,cao,0.25,0.75
+B120,M152,TRPILRT12903CE794D,Det som var Haukareid,Windir,2.0,phan_quyet_v3,5.0,khop,3.0,phan_quyet_trung_vi,thap,0.25,1.0
+B121,M070,TRIGSBR128F4266BA7,More You Understand,Howie Day,2.5,trong_khoang_v3,3.5,trong_khoang,2.5,trong_khoang,cao,0.375,0.625
+B122,M090,TRYTJPW128E07895E0,Allergic,Miss Kittin,2.5,trong_khoang_v3,3.5,trong_khoang,1.5,trong_khoang,cao,0.375,0.625
+B123,M003,TRQMLAA128EF35F638,Nachtschatten,Lacrimosa,2.0,khop_v3,2.0,phan_quyet_trung_vi,2.5,trong_khoang,cao,0.25,0.25
+B124,M020,TRDFOTH128E0781EB3,Where's Summer B.?,Ben Folds Five,3.5,trong_khoang_v3,3.0,khop,3.0,khop,cao,0.625,0.5
+B125,M068,TREMDLA128F4286AF4,Life Ain't Always Beautiful,Gary Allan,3.0,khop_v3,2.5,trong_khoang,4.0,khop,cao,0.5,0.375
+B126,M166,TRCIXZO128F1485B69,Villa Rosie,Blur,3.0,khop_v3,3.5,trong_khoang,2.5,trong_khoang,cao,0.5,0.625
+B127,M168,TRLESSD128F424DA94,Bring Back the Apocalypse,Sleepytime Gorilla Museum,1.5,trong_khoang_v3,3.5,trong_khoang,,chua_chot,cao,0.125,0.625
+B128,M169,TRYCSMK12903CCBDAE,See You,Depeche Mode,3.0,khop_v3,2.0,phan_quyet_trung_vi,3.0,khop,cao,0.5,0.25
+B129,M052,TRJRURF128F423DA73,Meticulous Invagination,Aborted,1.0,khop_v3,5.0,khop,1.0,khop,cao,0.0,1.0
+B130,M079,TRPOMJY128F1486DEC,Mount Wroclai (Idle Days),Beirut,3.5,trong_khoang_v3,2.5,trong_khoang,2.0,khop,cao,0.625,0.375
+B131,M044,TRJAQQQ128F421BD3F,Things I Did When I Was Dead,No Age,2.5,trong_khoang_v3,1.5,trong_khoang,1.5,trong_khoang,cao,0.375,0.125
+B132,M065,TRVOHWB12903CF4352,Firmament,The Ocean,2.0,phan_quyet_v3,4.5,trong_khoang,3.0,khop,cao,0.25,0.875
+B133,M067,TRJWDXF128EF3582C0,The Right Wing,Luomo,3.0,khop_v3,3.0,khop,,na_dong_thuan,cao,0.5,0.5
+B134,M156,TRSZANB128F931C2DD,Suomi Finland,Jaga Jazzist,3.0,khop_v3,3.0,phan_quyet_trung_vi,,na_dong_thuan,cao,0.5,0.5
+B135,M062,TRUICWR128F425A6F3,But I Feel Good,Groove Armada,4.5,trong_khoang_v3,3.5,trong_khoang,4.0,phan_quyet_trung_vi,thap,0.875,0.625
+B136,M021,TRMBNER128F426603A,Ain't No Good,Cake,3.5,trong_khoang_v3,3.0,khop,2.0,khop,cao,0.625,0.5
+B137,M139,TRTLVSS128E0784AD1,Oompa Radar,Goldfrapp,3.0,khop_v3,1.5,trong_khoang,,na_dong_thuan,cao,0.5,0.125
+B138,M148,TRQGWKV128F14844CE,The Pimp and the Priest,The Dear Hunter,2.5,trong_khoang_v3,3.5,trong_khoang,1.0,khop,cao,0.375,0.625
+B139,M177,TRIFKML128F931A598,Optimal Region Selector,The Evpatoria Report,3.0,khop_v3,2.0,khop,,na_dong_thuan,cao,0.5,0.25
+B140,M015,TRFYYSO128F429726B,My Name,Sean Paul,3.5,trong_khoang_v3,3.0,khop,2.5,trong_khoang,cao,0.625,0.5
+B141,M140,TRRVAPH128F14A376F,Stigma,Ufomammut,1.5,trong_khoang_v3,3.0,phan_quyet_trung_vi,,na_da_so,cao,0.125,0.5
+B142,M076,TRBLBSD128F1490EF0,In Our Tears,Secret Garden,2.0,khop_v3,1.5,trong_khoang,2.5,da_so_co_loi,thap,0.25,0.125
+B143,M080,TRXVHWR128F1464D00,Total Eclipse of the Moon,Enigma,3.0,khop_v3,2.5,trong_khoang,3.0,khop,cao,0.5,0.375
+B144,M023,TRHPCHJ128F148F9A9,Eu Sei,Papas Da Língua,3.0,khop_v3,2.0,phan_quyet_trung_vi,3.5,trong_khoang,cao,0.5,0.25
+B145,M059,TRMCGSH128F4272541,Radio #2,The Ataris,4.5,trong_khoang_v3,4.0,khop,3.5,trong_khoang,cao,0.875,0.75
+B146,M102,TREVTOT128F425DD50,Hunted by a Freak,Mogwai,3.0,khop_v3,3.0,khop,,na_dong_thuan,cao,0.5,0.5
+B147,M110,TRSSYKK128F4280875,Buoy,The Joy Formidable,2.5,trong_khoang_v3,3.5,trong_khoang,2.0,khop,cao,0.375,0.625
+B148,M033,TRNNDFE128F931FB02,Two Worlds Collide,Demi Lovato,3.5,trong_khoang_v3,3.0,khop,4.0,phan_quyet_trung_vi,thap,0.625,0.5
+B149,M172,TRBFEGG128F429E5B1,Floe,Philip Glass,2.5,trong_khoang_v3,2.5,trong_khoang,,na_dong_thuan,cao,0.375,0.375
+B150,M074,TRCRLAR128F4227C2D,Electric Bear,The Notwist,3.0,khop_v3,2.0,khop,3.5,trong_khoang,cao,0.5,0.25
+B151,M164,TRFILNV128F423D10E,Nice Things That Look Good,Mates of State,2.5,trong_khoang_v3,4.0,khop,3.0,khop,cao,0.375,0.75
+B152,M056,TRSQIKG128F932CD09,Immortal Lives Young,Firewind,2.5,trong_khoang_v3,3.5,trong_khoang,3.0,khop,cao,0.375,0.625
+B153,M036,TRUGMDK128F423588A,The Man I Killed,NOFX,4.0,phan_quyet_v3,4.0,khop,1.0,khop,cao,0.75,0.75
+B154,M050,TROARTG128F42732C6,Batonga,Angélique Kidjo,4.5,trong_khoang_v3,3.5,trong_khoang,4.5,trong_khoang,cao,0.875,0.625
+B155,M153,TRXYKGL128F425B717,K/Half Noise,múm,3.0,khop_v3,2.0,khop,,na_dong_thuan,cao,0.5,0.25
+B156,M138,TRSEHIK128F4237075,If It's Magic,Stevie Wonder,3.0,khop_v3,1.5,trong_khoang,3.0,phan_quyet_trung_vi,thap,0.5,0.125
+B157,M037,TRIQWIJ128F9325BA5,Better Get a Broom!,Hella,4.0,khop_v3,3.5,trong_khoang,,na_dong_thuan,cao,0.75,0.625
+B158,M004,TRYICHI128F425B25B,If We Want To,Big D And The Kids Table,1.5,trong_khoang_v3,4.5,trong_khoang,4.0,khop,cao,0.125,0.875
+B159,M041,TRTFHNO128F42703DC,Too Many Happy Faces,K's Choice,4.0,khop_v3,3.0,khop,3.0,khop,cao,0.75,0.5
+B160,M071,TRRWWQP128F4245757,Valse romantique,Claude Debussy,3.0,khop_v3,1.5,trong_khoang,,na_dong_thuan,cao,0.5,0.125
+B161,M096,TRAIFKE128F92D5D36,Should've Said No,Taylor Swift,3.5,trong_khoang_v3,3.5,trong_khoang,2.0,khop,cao,0.625,0.625
+B162,M106,TRGQQTC128F4240FF8,Side Of The Road,Babyshambles,3.0,khop_v3,4.0,khop,2.0,khop,cao,0.5,0.75
+B163,M175,TRCOUEF128F426CA47,Chase This Light,Jimmy Eat World,4.0,khop_v3,3.5,trong_khoang,4.0,khop,cao,0.75,0.625
+B164,M158,TRWHOVY128F42B4556,Whisper in Time,Bad Religion,4.0,khop_v3,3.5,trong_khoang,2.5,trong_khoang,cao,0.75,0.625
+B165,M048,TRIPKBL128F931713D,Love and Destroy,Franz Ferdinand,3.5,trong_khoang_v3,4.0,khop,3.0,khop,cao,0.625,0.75
+B167,M018,TRHSRZV128F4213C6F,Sadness,Porno for Pyros,2.5,trong_khoang_v3,3.5,trong_khoang,2.0,khop,cao,0.375,0.625
+B168,M061,TRYXHCW128F93231EF,Eres Un@ Mas,Ska-P,3.5,trong_khoang_v3,4.0,khop,2.0,phan_quyet_trung_vi,thap,0.625,0.75
+B169,M113,TRGFMDK128E078BE09,Such a Twat,The Streets,3.0,khop_v3,3.0,khop,2.0,khop,cao,0.5,0.5
+B170,M069,TRBTQEW128F1468591,Oh Jim,Lou Reed,2.5,trong_khoang_v3,4.0,khop,,chua_chot,cao,0.375,0.75
+B171,M026,TRXQVEH128F92F345F,Fifth Ave,Gold Panda,2.5,trong_khoang_v3,1.5,trong_khoang,,na_dong_thuan,cao,0.375,0.125
+B172,M039,TRVKGJW128F92E555B,"You, You're Awesome",Do Make Say Think,2.5,trong_khoang_v3,2.0,khop,,na_dong_thuan,cao,0.375,0.25
+B173,M049,TRMGCZS128F933049B,True To me,Metro Station,3.5,trong_khoang_v3,3.0,khop,3.5,trong_khoang,cao,0.625,0.5
+B174,M162,TRHXJWW128F931A553,All Things to All Men,The Cinematic Orchestra,2.5,trong_khoang_v3,3.0,khop,1.5,trong_khoang,cao,0.375,0.5
+B175,M149,TRRGYCY128F92F90D9,Street Flash,Animal Collective,2.5,trong_khoang_v3,2.5,trong_khoang,3.0,khop,cao,0.375,0.375
+B176,M112,TRACBWP128C7196948,It's Not Me,3 Doors Down,2.0,khop_v3,4.5,trong_khoang,2.0,khop,cao,0.25,0.875
+B177,M136,TRCRFWA128F149A77E,Actionist Respoke,Mouse on Mars,2.5,trong_khoang_v3,3.5,trong_khoang,3.0,da_so_co_loi,thap,0.375,0.625
+B178,M097,TRDMVDA128F424F7CE,Fluteorgie,Hug,3.0,khop_v3,3.5,trong_khoang,,na_dong_thuan,cao,0.5,0.625
+B179,M008,TRIMKPV128F92F3FB4,Free Your Mind,En Vogue,4.0,phan_quyet_v3,4.5,trong_khoang,4.5,trong_khoang,cao,0.75,0.875
+B180,M028,TRCYPPN128F92DE2CC,"Heartbroken, In Disrepair",Dan Auerbach,3.5,trong_khoang_v3,3.0,khop,2.0,khop,cao,0.625,0.5
+B181,M131,TRPIELK128F931F06C,The Right to Write Me Off,Amber Pacific,4.0,khop_v3,3.5,trong_khoang,2.0,khop,cao,0.75,0.625
+B182,M029,TRKLBTZ128F92EEE60,Rikarda,Oliver Huntemann,2.5,trong_khoang_v3,3.0,phan_quyet_trung_vi,,na_dong_thuan,cao,0.375,0.5
+B183,M180,TRYWGLU128E0784662,What's Happenin',Young Money,3.0,khop_v3,3.0,khop,2.0,khop,cao,0.5,0.5
+B184,M157,TRFSOIF128F427BF79,Rosalita (Come Out Tonight),Bruce Springsteen,5.0,phan_quyet_v3,4.5,trong_khoang,4.0,da_so_co_loi,thap,1.0,0.875
+B185,M117,TRLKCAF128F422C143,My Worst Nightmare,Forever the Sickest Kids,4.5,trong_khoang_v3,3.5,trong_khoang,2.0,khop,cao,0.875,0.625
+B186,M030,TRJETCC128F14840CB,Princess Leia's Theme,John Williams,3.0,khop_v3,1.5,trong_khoang,,na_dong_thuan,cao,0.5,0.125
+B188,M078,TRGSIKC128F421BAEF,Deadmaker,Edguy,2.0,khop_v3,4.0,khop,1.5,trong_khoang,cao,0.25,0.75
+B190,M027,TRLQMIH128F14733EC,Parlay,Hans Zimmer,2.0,khop_v3,2.0,phan_quyet_trung_vi,,na_dong_thuan,cao,0.25,0.25
+B191,M135,TRGIBPU128E0789A01,Father's Son,3 Doors Down,3.0,phan_quyet_v3,4.0,khop,1.0,khop,cao,0.5,0.75
+B192,M002,TRCVWMY12903CA7289,Bitches,Mindless Self Indulgence,3.0,phan_quyet_v3,4.0,phan_quyet_trung_vi,3.0,da_so_co_loi,thap,0.5,0.75

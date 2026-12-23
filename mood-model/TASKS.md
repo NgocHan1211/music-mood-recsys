@@ -464,26 +464,26 @@ nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** �
       phải báo cáo chứ không được giấu (mục 47.4) → **vẫn vượt**, đã báo ở mục 48.5 kèm
       mức thu hẹp: khoảng cách 0,264 → 0,178, mô hình âm thanh là hệ duy nhất tốt lên
 - [ ] Bước gộp vòng 3 cũng phải tính tới chuyện trùng tọa độ này
-- [ ] Nói rõ khi trình bày: playlist "Buồn" chỉ còn 9 bài, do nhãn người nén về giữa thang
-      (mục 45.3), không phải demo hỏng
+- [ ] Nói rõ khi trình bày: playlist "Buồn" **16 bài**, nhỏ nhất là "Năng động" 12 bài —
+      vì `nang_dong` chỉ khác `vui` ở valence (mục 51.6), không phải demo hỏng
 
 ### Vòng 3 — việc còn lại (23/12)
 
 - [x] **Xuất phiếu phán quyết 17 ô valence** — `src/mood/xuat_phan_quyet_v3.py`, mục 50.
       39 bài = 17 tranh chấp + 12 neo + 10 chứng đồng thuận, mã `Q###` seed 44,
       chỉ trục valence, có thang mốc 5 bậc. Đã chạy thử cả hai nhánh bằng phiếu giả
-- [ ] **Mở `annotation/v2/phan_quyet_v3_valence.html`, gõ `nhu`, chấm 39 bài.**
-      KHÔNG mở `PHAN_QUYET_V3_KEY_KHONG_MO.csv`. Xong đổi tên file tải về thành
-      `annotation/v2/phan_quyet_v3_valence_da_cham.csv` rồi chạy:
-      `python -m src.mood.gop_valence_v3 --phan-quyet annotation/v2/phan_quyet_v3_valence_da_cham.csv`
-- [ ] Đọc cờ `dat_nguong` của cả hai loại bài chứng; dưới 80% trong ±1 thì **phải ghi
-      vào hạn chế báo cáo**, không được bỏ qua
-- [ ] Đủ 180/180 → ghi đè `annotation/mood_gold_v2.csv` từ `data/processed/mood_gold_v3_tam.csv`,
-      rồi bỏ dòng ignore `annotation/v2/PHAN_QUYET_V3_KEY_KHONG_MO.csv`
-- [ ] Chạy lại mục 48.5 trên đủ 180 bài (hiện là 163) — con số so bốn hệ sẽ đổi chút ít
-- [ ] Sau khi chốt đủ 180 bài: dựng lại danh mục demo (`demo/export_catalogue.py`) — tọa độ
-      valence đổi ở 87/163 bài và 25 bài đổi nhóm, nên playlist trên demo sẽ khác
-- [ ] Cập nhật mục 45.3 và dòng "playlist Buồn chỉ còn 9 bài": với gold vòng 3 là **15 bài**
+- [x] **Chấm 39 bài phán quyết** và gộp — mục 51. 180/180 bài có nhãn valence
+- [x] Cờ `dat_nguong`: neo 83,3% ✓ · chứng đồng thuận 100% ✓. Nhưng lệch TB trên neo
+      là **−0,833**, lớn nhất nhóm → đã ghi vào hạn chế (mục 51.1)
+- [x] Ghi đè `annotation/mood_gold_v2.csv`; bản vòng 2 giữ ở `mood_gold_v2_truoc_vong3.csv`
+- [ ] Bỏ dòng ignore `annotation/v2/PHAN_QUYET_V3_KEY_KHONG_MO.csv` — chỉ làm sau khi
+      chốt Hân KHÔNG chấm lại valence
+- [x] Chạy lại trên đủ 180 bài — mục 51.4. Khoảng cách LLM với mô hình âm thanh thu
+      0,261 → 0,140; trục energy đứng yên tuyệt đối (phép kiểm chéo bước gộp)
+- [x] Dựng lại danh mục demo: playlist nay **vui 64 · thu_gian 58 · cang_thang 30 ·
+      buon 16 · nang_dong 12**; 33/180 bài đổi nhóm. Bài dồn quanh tâm 57 → 36
+- [ ] Sửa mục 45.3 và dòng "playlist Buồn chỉ còn 9 bài" → nay **16 bài**, và nhóm nhỏ
+      nhất đổi thành `nang_dong` (12 bài), lý do cũng đổi (mục 51.6)
 - [ ] Báo lại slide: valence κw **0,509** (mức "vừa"), energy 0,618 (mức "tốt") — đừng gộp
       hai trục làm một con số
 - [ ] Hỏi Hân có chấm lại valence không. Hiện một nửa mỗi cặp điểm vẫn là phiếu vòng 2 nên

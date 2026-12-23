@@ -4361,3 +4361,144 @@ chọn làm bài chứng; mã `Q###` lạ thì báo lỗi thay vì bỏ qua; tru
 phải ra 4; ô phán quyết bỏ trống thì giữ nguyên `tranh_chap`; điểm phán quyết
 **không được đụng vào ô đã chốt**; và `ghi_gold` quy đúng về thang [0, 1] đồng thời
 **giữ nguyên trục energy**.
+
+---
+
+## 51. Phán quyết xong — nhãn gold valence đủ 180 bài
+
+Như chấm 39/39 bài phiếu `Q###`, gộp bằng
+`python -m src.mood.gop_valence_v3 --phan-quyet annotation/v2/phan_quyet_v3_valence_da_cham.csv`.
+**180/180 bài có nhãn valence.**
+
+### 51.1 Người phán quyết có đáng tin không
+
+| Loại bài chứng | n | trong ±1 | khớp | MAE | lệch TB | đạt ngưỡng 80% |
+|---|---|---|---|---|---|---|
+| neo (mốc hiệu chuẩn) | 12 | 83,3% | 25,0% | 1,000 | **−0,833** | ✓ |
+| chứng đồng thuận | 10 | **100%** | 60,0% | 0,400 | **0,000** | ✓ |
+
+Hai thước nói hai chuyện khác nhau, và chỗ chúng khác nhau mới là thông tin.
+
+Trên **bài chứng đồng thuận**, Như khớp gần như hoàn hảo: 100% trong ±1, lệch trung
+bình đúng 0,000. Nghĩa là cô ấy đọc bài y hệt cách gold vòng này đang đọc.
+
+Trên **bài neo**, Như chấm thấp hơn mốc hiệu chuẩn **0,833 bậc** — mức lệch lớn nhất
+trong cả nhóm. Đặt cạnh nhau:
+
+| Người | lệch TB trên 12 bài neo |
+|---|---|
+| Thy vòng 3 | −0,333 |
+| Thy vòng 2 | −0,417 |
+| Hân vòng 2 | −0,583 |
+| **Như (phán quyết)** | **−0,833** |
+
+**Cả bốn phiếu đều âm.** Không ai chấm cao hơn mốc, và không ai chấm bằng. Đây là tín
+hiệu mạnh hơn nhiều so với "một người lệch": hoặc cả nhóm đã trôi xuống trên trục
+valence kể từ buổi hiệu chuẩn, hoặc 12 mốc đó vốn được đặt cao. Hạn chế 41.6 từng ghi
+"cả hai người cùng chấm valence thấp hơn bản hiệu chuẩn" — nay có người thứ ba, cùng
+chiều, biên độ lớn hơn.
+
+Hệ quả phải nói rõ khi báo cáo: **nhãn gold dựng từ điểm người chấm, không phải từ
+mốc hiệu chuẩn**, nên nó thừa hưởng nguyên phần dịch xuống này. Gold nhất quán nội
+bộ (κw 0,509, bài chứng 100%) nhưng lệch khoảng −0,5 bậc so với thang đã chốt ở buổi
+hiệu chuẩn.
+
+### 51.2 Mười bảy ô được chốt thế nào
+
+Gold = trung vị ba điểm. Như nghiêng về Hân **8 ô**, về Thy **3 ô**, nằm chính giữa
+**6 ô**. Ở **15/17 ô, gold bằng đúng điểm của Như** — tức điểm cô ấy rơi vào giữa hoặc
+trùng một trong hai người. Chỉ 2 ô điểm của Như nằm ngoài khoảng và bị trung vị kéo về:
+
+| Bài | Thy_v3 | Hân_v2 | Như | gold |
+|---|---|---|---|---|
+| B016 *Only Holding On* — Eyes Set to Kill | 4 | 2 | 5 | **4** |
+| B069 *Wendy Clear* — blink-182 | 2 | 4 | 5 | **4** |
+
+Hai ô lệch 3 bậc đều ngã về phía Hân: B184 *Rosalita* (Springsteen) Thy 2 / Hân 5 →
+gold **5**; B179 *Free Your Mind* (En Vogue) Thy 2 / Hân 5 → gold **4**.
+
+### 51.3 Nhãn gold cuối cùng
+
+| Nguồn chốt | Vòng 2 | Vòng 3 |
+|---|---|---|
+| khớp hoàn toàn | 85 | 79 |
+| trong ±1, trung bình | 80 | 84 |
+| phán quyết, trung vị 3 người | 15 | 17 |
+
+Phân bố `v_gold` giãn ra rõ: đỉnh ở 0,500 tụt từ **75 xuống 40 bài**, trong khi 0,750
+tăng từ 9 lên 29 và 0,250 từ 11 lên 18.
+
+| | Vòng 2 | Vòng 3 |
+|---|---|---|
+| SD của `v_gold` | 0,160 | **0,218** |
+| số tọa độ (v, e) khác nhau | 44 | **47** |
+| ô đông nhất | 19 bài | **13 bài** |
+| bài có `p_max` < 0,3 (rất mơ hồ) | 34 | **23** |
+| `p_max` trung bình | 0,432 | **0,475** |
+
+Phân nhóm theo argmax, **33/180 bài đổi nhóm**:
+
+| Nhóm | Vòng 2 | Vòng 3 |
+|---|---|---|
+| vui | 56 | **64** |
+| thu_gian | 65 | **58** |
+| cang_thang | 26 | **30** |
+| buon | 9 | **16** |
+| nang_dong | 24 | **12** |
+
+`buon` từ 9 lên 16 bài — vẫn là nhóm nhỏ nhất thì không, nay `nang_dong` mới nhỏ nhất
+(12). `nang_dong` tụt một nửa vì nó chỉ khác `vui` ở trục valence; valence giãn ra thì
+nhiều bài rơi hẳn sang `vui`.
+
+### 51.4 Chấm lại bốn hệ nhãn máy, đủ 180 bài
+
+Đây là lần đầu so được **cùng 180 bài** giữa hai phiên bản gold (mục 48.5 chỉ có 163).
+
+| Hệ | đầu vào | n | gold v2 | **gold v3** | Δ |
+|---|---|---|---|---|---|
+| L1 LLM tên + tag | tên + tag | 173 | +0,540 | **+0,516** | −0,024 |
+| L1 LLM tên bài | tên | 179 | +0,564 | **+0,499** | −0,065 |
+| T4 mô hình âm thanh | âm thanh | 120 | +0,303 | **+0,375** | **+0,072** |
+| T2 bảng tag | tag | 60 | +0,412 | **+0,372** | −0,040 |
+
+Ba thay đổi về thứ hạng:
+
+1. **Hai hệ LLM đổi chỗ cho nhau**: vòng 2 "tên bài" đứng trên "tên + tag"; với gold
+   vòng 3 thì ngược lại. Chênh nhỏ (0,017) nên đừng đọc nặng.
+2. **T4 vượt T2** (+0,375 so với +0,372) — nhưng gần như hòa, và hai hệ này **0 bài
+   chung** nên vẫn không phải một cuộc đua (quyết định 22/12).
+3. **Khoảng cách hệ tốt nhất với mô hình âm thanh thu gần một nửa**: 0,261 → 0,140.
+   Mô hình âm thanh lại là hệ duy nhất tốt lên, đúng như dự đoán ở 48.5 trên 163 bài.
+
+Kết luận 47.4 **vẫn đứng**: LLM đọc tên bài vượt mô hình âm thanh trên trục valence.
+Nhưng phải báo kèm con số thu hẹp này — một phần lợi thế của LLM ở vòng 2 đến từ việc
+gold khi đó co về giữa.
+
+Trục energy **không đổi một chữ số nào** (T2 +0,639 · T4 +0,537 · L1 tên +0,475 ·
+L1 tên + tag +0,465) — đúng như phải thế, vì vòng 3 không chạm vào energy. Đây cũng là
+phép kiểm chéo cho bước gộp: nếu energy xê dịch thì bước gộp đã ghi nhầm cột.
+
+Thứ tự 5 nhóm giữ nguyên độ vững: energy +1,000 cả bốn hệ, valence L1-tên +1,000 và
+ba hệ còn lại +0,900. Kruskal-Wallis trục valence **mạnh lên ở cả bốn hệ**: T2
+p 0,022 → **0,0135**, T4 p 0,006 → **0,0006**, L1 tên H 35,2 → **45,6**, L1 tên + tag
+H 47,3 → **52,4**.
+
+### 51.5 Đã áp vào đâu
+
+- `annotation/mood_gold_v2.csv` **đã ghi đè** bằng gold vòng 3 (180/180 valence).
+  Bản vòng 2 giữ lại ở `annotation/mood_gold_v2_truoc_vong3.csv` — file này không nằm
+  trong git nên không có cách nào lấy lại nếu mất.
+- `demo/catalogue.js` dựng lại: playlist nay là **vui 64 · thu_gian 58 · cang_thang 30
+  · buon 16 · nang_dong 12**. Số bài dồn quanh tâm màn hình giảm từ **57 xuống 36/180**,
+  nên bản đồ valence–energy trên demo đỡ chụm hơn hẳn.
+- Dòng cảnh báo trong `export_catalogue.py` sửa lại cho đúng: nhãn gold nay là valence
+  vòng 3 + energy vòng 2.
+- **384/384 test mood-model** và **34/34 test demo** qua sau khi đổi gold.
+  (`tests/test_core.py` ở thư mục gốc vẫn hỏng sẵn từ trước, không liên quan.)
+
+### 51.6 Việc mục 45.3 phải sửa lại
+
+Mục 45.3 và dòng ghi chú trình bày "playlist Buồn chỉ còn 9 bài" **đã lỗi thời**:
+nay là **16 bài**, và nhóm nhỏ nhất đổi thành `nang_dong` (12 bài). Nguyên nhân cũng
+đổi theo — không còn là "nhãn người nén về giữa thang" mà là "`nang_dong` chỉ khác
+`vui` ở valence, nên valence giãn ra thì nó mất bài".
