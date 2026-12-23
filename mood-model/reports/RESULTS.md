@@ -4973,3 +4973,86 @@ bằng chứng bằng nhãn người thay vì chỉ bằng dấu hiệu nội b�
 Thứ còn dùng được: **thứ tự năm nhóm trên trục valence đúng hoàn toàn (ρ = +1,000)**,
 nên lời vẫn là tín hiệu phụ đáng cân nhắc cho *sắc thái* nếu sau này có cách ghép
 trọng số — nhưng không dùng cho *năng lượng*, và không dùng làm nguồn chính.
+
+## 56. Chốt nốt 4 ô `lyrics_chorus` còn treo
+
+Bốn ô B032, B102, B127, B170 nằm treo từ vòng 2 (mục 43). Chốt ngày 23/12.
+
+### 56.1 Vì sao kẹt — là thế kẹt cơ học, không phải thiếu thông tin
+
+Cả bốn ô cùng một kiểu: **Thy đánh `NA`** (nói không có chorus dùng được), Hân
+chấm một số, người phán quyết chấm một số, và **hai số đó cách nhau đúng 2 bậc**.
+
+Đa số 2/3 nói là *có* lời nên không lấy `NA` làm gold được, nhưng lá phiếu thứ ba
+đã tiêu vào chuyện "có lời hay không" nên không còn ai gỡ thế kẹt. `chot_o_tranh_chap`
+trả `None, "chua_chot"` và in cảnh báo yêu cầu quyết tay.
+
+| ô | bài | Hân | phán quyết | lệch |
+|---|---|---|---|---|
+| B032 | *Global A Go-Go* — Joe Strummer and the Mescaleros | 5 | 3 | 2 |
+| B102 | *Always Never* — Porcupine Tree | 2 | 4 | 2 |
+| B127 | *Bring Back the Apocalypse* — Sleepytime Gorilla Museum | 1 | 3 | 2 |
+| B170 | *Oh Jim* — Lou Reed | 1 | 3 | 2 |
+
+### 56.2 Đọc lại lời: hai ô có chorus thật, hai ô bộ dò trượt
+
+- **B102** chorus lặp 3 lần, **B170** chorus lặp 6 lần → `NA` của Thy khó biện minh.
+- **B032** 48 dòng lời, không có đoạn lặp → `NA` có cơ sở.
+- **B127** `cach_chorus` ghi "không tìm thấy đoạn lặp", nhưng đọc ra thì **đây là lỗi
+  của bộ dò**: cả bài chỉ có 6 dòng và toàn bộ là điệp khúc, không còn gì khác để so
+  nên thuật toán không nhận ra. Chorus thực tế có tồn tại.
+
+### 56.3 Cách chốt: sửa quy tắc, không quyết tay
+
+Quyết tay 4 ô trong khi 176 ô kia ra từ một thủ tục cố định thì phá mất tính nhất
+quán của bộ gold. Thay vào đó **thu hẹp điều kiện `chua_chot`** trong
+`chot_o_tranh_chap`:
+
+| lệch giữa hai phiếu số | trước 23/12 | từ 23/12 |
+|---|---|---|
+| 1 bậc | `da_so_co_loi`, gold = trung bình | không đổi |
+| **2 bậc** | `chua_chot` | **`da_so_co_loi_lech`, gold = trung bình** |
+| ≥ 3 bậc | `chua_chot` | không đổi |
+
+Giữ nguyên ranh giới ở 3 bậc vì lý lẽ ban đầu vẫn đúng ở đó: trung bình của 1 và 5
+là 3, một con số **không ai trong ba người chấm** và cách mỗi phiếu 2 bậc. Lệch đúng
+2 bậc thì trung bình chỉ cách mỗi phiếu 1 bậc — chấp nhận được.
+
+Nguồn mới `da_so_co_loi_lech` cũng được thêm vào `NGUON_THEO_SO_PHAN_QUYET` nên bốn ô
+này hạ `tin_cay_lyrics_chorus` từ `cao` xuống **`thap`**: gold có dính số của người
+phán quyết thì phải ghi nhận.
+
+Kết quả: B032 → **4**, B102 → **3**, B127 → **2**, B170 → **2**.
+
+### 56.4 Kiểm sau khi ghi
+
+Module vòng 2 có `--out` trỏ thẳng vào `mood_gold_v2.csv`, mà file đó **nay chứa
+valence vòng 3** — chạy lại cả module sẽ lặng lẽ kéo valence về vòng 2. Vì vậy chỉ
+gọi đúng hàm `chot_o_tranh_chap` vừa sửa rồi ghi hai cột lời, và đối chiếu với bản
+sao trước khi sửa:
+
+| cột | số dòng khác |
+|---|---|
+| `valence_gold`, `energy_gold`, `v_gold`, `e_gold` | **0** |
+| `nguon_valence`, `nguon_energy` | **0** |
+| `lyrics_chorus_gold`, `nguon_lyrics_chorus`, `tin_cay_lyrics_chorus` | 4 |
+
+Phân bố nguồn sau khi chốt: `khop` 66, `trong_khoang` 57, `na_dong_thuan` 28,
+`phan_quyet_trung_vi` 14, `da_so_co_loi` 10, **`da_so_co_loi_lech` 4**, `na_da_so` 1.
+**`chua_chot` còn 0 ô.**
+
+29 ô `lyrics_chorus_gold` vẫn để trống — đó là 28 ô `na_dong_thuan` cộng 1 ô
+`na_da_so`, tức **phán quyết `NA` có chủ đích**, không phải chỗ thiếu.
+
+### 56.5 Xác nhận chéo ngoài dự tính
+
+29 ô người chấm đánh `NA` so với 29 bài gold mà pipeline đọc lời của Hân không trả về
+(mục 55.1): **trùng nhau 28/29**.
+
+Hai nguồn hoàn toàn độc lập — một bên là ba người nghe rồi quyết, một bên là pipeline
+tự động đi lấy lời — mà gần như thống nhất tuyệt đối về việc bài nào không có lời
+dùng được. Đây là bằng chứng độc lập rằng khoảng trống ở mục 55.1 **đúng là hạn chế
+cấu trúc** (nhạc không lời), không phải lỗi pipeline.
+
+Một bài lệch duy nhất: *what's happenin'* — Young Money, người chấm cham được (nhạc
+rap, có lời) nhưng pipeline không trả về. Đó mới là chỗ pipeline thiếu thật.
