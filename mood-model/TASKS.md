@@ -441,6 +441,17 @@ nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** �
 - [ ] Cập nhật slide: A2 dùng **+24,3%**, cá nhân hoá **+2,7%**, tổng test **384/384 mood-model
       + 34/34 demo** (số 311 đã cũ)
 
+### Nhãn lời của Hân (23/12)
+
+- [x] Soi bản `lyrics_sentiment_presentation.csv` → 91,5% là nhánh đoán theo tên bài (mục 49)
+- [x] Soi bản `lyrics_sentiment_title_filled.csv` → chỉ thêm cột `method`, **1/27.756 dòng
+      đổi điểm**; phép suy ngược dấu vân tay ở mục 49 khớp 99,9964% (mục 54)
+- [x] Chấm bản `gold_lyrics_sentiment_full_rerun.csv` bằng nhãn gold → `cham_nhan_loi_gold.py`,
+      149/180 bài chấm được, **kém T4 trên trục energy CI [−0,587; −0,257]** — cặp đầu tiên
+      loại được 0; thứ tự nhóm valence ρ = +1,000 (mục 55). 21 test mới, tổng **423**
+- [ ] Nếu còn thời gian: hỏi Hân 29 bài gold vắng mặt có phải đều là nhạc không lời không
+      (tôi suy từ tên nghệ sĩ, chưa xác nhận)
+
 ### Demo web chạy bằng nhãn gold v2 (22/12)
 
 - [x] `export_catalogue.py` đổi nguồn sang `mood_gold_v2.csv`, nối 180/180 bài (mục 45.2)
@@ -484,8 +495,16 @@ nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** �
       0,261 → 0,140; trục energy đứng yên tuyệt đối (phép kiểm chéo bước gộp)
 - [x] Dựng lại danh mục demo: playlist nay **vui 64 · thu_gian 58 · cang_thang 30 ·
       buon 16 · nang_dong 12**; 33/180 bài đổi nhóm. Bài dồn quanh tâm 57 → 36
-- [ ] Sửa mục 45.3 và dòng "playlist Buồn chỉ còn 9 bài" → nay **16 bài**, và nhóm nhỏ
+- [x] Sửa mục 45.3 và dòng "playlist Buồn chỉ còn 9 bài" → nay **16 bài**, và nhóm nhỏ
       nhất đổi thành `nang_dong` (12 bài), lý do cũng đổi (mục 51.6)
+      → chèn khối ⚠️ vào 45.3 (giữ số vòng 2 vì đúng tại thời điểm đo, trỏ sang 51.5);
+      sửa `demo/README.md` 44 → 47 tọa độ, ô đông nhất 19 → 13 bài
+- [x] Đổi nhãn trục energy ở giao diện demo (chỉ phần hiển thị, KHÔNG đụng tâm nhóm)
+      → thêm `#energy-help` vào cả hai bản `index.html` + style ở `styles.css`:
+      "thang này đo theo Spotify, cao hơn cảm nhận của tai khoảng 13 nấc — kéo tới 80
+      thì nghe như 67". 34/34 test demo xanh, hai bản vẫn khớp
+- [x] Gộp phần hạn chế rải ở 11 mục thành một mục để đưa vào báo cáo → **mục 53**,
+      8 tiểu mục, kèm số và cách phát biểu
 - [ ] Báo lại slide: valence κw **0,509** (mức "vừa"), energy 0,618 (mức "tốt") — đừng gộp
       hai trục làm một con số
 - [ ] Hỏi Hân có chấm lại valence không. Hiện một nửa mỗi cặp điểm vẫn là phiếu vòng 2 nên

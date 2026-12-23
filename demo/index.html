@@ -40,8 +40,9 @@
         </div>
         <div class="range-field">
           <label for="energy">Năng lượng <output id="energy-value" for="energy"></output></label>
-          <input id="energy" type="range" min="0" max="100">
+          <input id="energy" type="range" min="0" max="100" aria-describedby="energy-help">
           <div class="range-ends"><span>Nhẹ nhàng</span><span>Mạnh mẽ</span></div>
+          <p id="energy-help">Thang này đo theo Spotify, cao hơn cảm nhận của tai khoảng 13 nấc — kéo tới 80 thì nghe như 67.</p>
         </div>
         <div id="presets" class="presets" role="group" aria-label="Chọn nhanh tâm trạng"></div>
         <div class="range-field journey-box">
