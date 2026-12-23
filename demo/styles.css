@@ -55,9 +55,9 @@ h2 { font-size: 1.16rem; }
 .range-field label { font-weight: 650; }
 .range-field output { color: var(--mint); font-size: .875rem; align-self: center; }
 .range-field input { display: block; width: 100%; margin: .35rem 0 .15rem; accent-color: var(--mint); }
-.range-ends, #taste-help { color: var(--muted); font-size: .875rem; }
+.range-ends, #taste-help, #energy-help { color: var(--muted); font-size: .875rem; }
 .balance { border-top: 1px solid var(--line); padding-top: .85rem; margin-bottom: 0; }
-#taste-help { margin-top: .45rem; }
+#taste-help, #energy-help { margin-top: .45rem; }
 .presets { display: flex; flex-wrap: wrap; gap: .4rem; margin: .9rem 0 1rem; }
 .preset, .text-button, #player-spotify {
   color: inherit; background: #342742; border: 1px solid #574369; border-radius: 2rem;

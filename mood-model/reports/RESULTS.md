@@ -3728,6 +3728,13 @@ Nghĩa là: **playlist "Buồn" trên demo chỉ có 9 bài.** Đây không ph�
 hệ quả trực tiếp của độ nén trong nhãn người — chính thứ vòng 3 đang chữa. Khi trình
 bày phải nói rõ, đừng để người xem tưởng demo hỏng.
 
+> ⚠️ **Số đã cũ — đừng mang lên slide.** Toàn bộ mục 45.3 đo trên gold **vòng 2**.
+> Sau phán quyết vòng 3 (mục 51.5): `buon` **9 → 16 bài**, `thu_gian` **65 → 58**,
+> `nang_dong` **24 → 12**, SD valence **0,160 → 0,218**, số bài trong bán kính 0,15
+> quanh tâm **46 → 36**. Nhóm nhỏ nhất **không còn là "Buồn" mà là "Năng động" (12)**.
+> Kết luận định tính thì giữ nguyên — người chấm vẫn nén về giữa thang, chỉ là nhẹ
+> hơn sau thang mốc. Khi trình bày dùng số ở mục 51.5.
+
 ### 45.4 Rò rỉ: đã bịt phần nhãn máy, nhưng nay file chứa đáp án gold
 
 `demo/catalogue.js` **nằm trong Git**. Đo đối chiếu với phiếu vòng 3 vừa xuất:
@@ -4690,3 +4697,279 @@ gấp đúng 9 lần; **bootstrap phải lấy lại trong từng ô** chứ kh�
 đều cho kết luận "dịch đều" và nén dãi gấp đôi cho "phụ thuộc mức"; và một test
 tham số hoá ba mức nhiễu chốt rằng hồi quy theo gold sinh dốc âm giả còn Bland–Altman
 bớt được nhưng **chưa về 0**.
+
+## 53. Hạn chế — bản gộp để đưa vào báo cáo
+
+Các hạn chế đã nằm rải ở mục 2.6, 6.4, 7.4, 8.3, 26, 30.3, 32.4, 33.5, 34.6, 40.7.
+Mục này gộp lại những cái **phải nói khi bảo vệ**, kèm số và cách phát biểu.
+
+### 53.1 Độ tin của nhãn người: hai trục khác hẳn nhau, không gộp làm một
+
+| Trục | κw | α sau chuẩn z | ICC(2,1) | Đọc là |
+|---|---|---|---|---|
+| valence (vòng 3) | **0,509** | 0,512 | 0,511 | vừa |
+| energy (vòng 2) | **0,618** | 0,701 | 0,619 | tốt |
+
+**Không được nói "độ đồng thuận của nhãn người là 0,56".** Trung bình hai trục này
+giấu mất chuyện trục valence yếu hơn hẳn, mà valence lại là trục quyết định nhóm
+`vui`/`buon`. Mọi kết luận dựa trên valence đều phải kèm κw 0,509.
+
+Trục energy còn khoảng cách α → α-sau-chuẩn-z là **+0,106**, nghĩa là vẫn còn lệch
+thang giữa hai người chấm mà chưa gỡ. Trục valence sau thang mốc chỉ còn **+0,001**.
+
+### 53.2 Vòng 3 là can thiệp, không phải phép đo độc lập
+
+κw valence **0,348 → 0,509** là con số đẹp nhất của module, và nó **không phải** kết
+quả của một lần đo lại độc lập: vòng 3 chạy *sau khi* đã biết vòng 2 hỏng (78,1% số ô
+dồn vào mức 3), người chấm biết mình đang chấm lại, và thang mốc 5 bài được thêm vào
+đúng để chữa lỗi đó.
+
+Phát biểu đúng: *"sau khi thêm thang mốc và chấm lại, κw tăng từ 0,348 lên 0,509"* —
+nêu cả hai số, nêu rõ thứ tự thời gian. **Không** phát biểu thành "độ đồng thuận của
+nhóm là 0,509" như thể đó là một lần đo.
+
+### 53.3 Nhãn gold valence thấp hơn thang mốc khoảng nửa bậc
+
+Chấm trên 12 bài neo, cả **bốn** phiếu đều lệch âm so với mốc hiệu chuẩn:
+
+| Phiếu | lệch (bậc) |
+|---|---|
+| Thy vòng 3 | −0,333 |
+| Thy vòng 2 | −0,417 |
+| Hân vòng 2 | −0,583 |
+| Như (phán quyết) | −0,833 |
+
+Cùng một hướng ở cả bốn người nên đây không phải nhiễu cá nhân: **nhãn gold mang sẵn
+một phép dịch xuống ~0,5 bậc** (≈ 0,125 trên thang [0, 1]) so với chuẩn hiệu chuẩn.
+Hệ quả: mọi con số "lệch so với gold" trên trục valence **chỉ đọc được khi đã nói rõ
+lấy gold hay thang mốc làm chuẩn**. Trục energy không bị — gold chỉ trôi −0,031 và
+Hân thậm chí chấm cao hơn mốc.
+
+### 53.4 Không kết luận được hệ nhãn nào hơn hệ nào
+
+Bootstrap thẳng hiệu số ρ (không nhìn hai CI chồng nhau — xem 52.5):
+
+| Cặp | trục | n chung | hiệu ρ | CI 95% |
+|---|---|---|---|---|
+| L1 tên + tag − T4 | valence | 114 | +0,1651 | **[−0,019; +0,349]** |
+| L1 tên bài − T4 | valence | 120 | +0,1021 | [−0,089; +0,296] |
+| L1 tên + tag − T4 | energy | 114 | −0,2138 | [−0,440; +0,009] |
+
+**Không cặp nào loại được 0.** Câu "LLM đọc tên bài vượt mô hình âm thanh" ở mục 47.4
+là phát biểu quá mạnh và đã được sửa. Cách nói đúng: ước lượng điểm nghiêng về LLM,
+hướng nhất quán qua cả hai phiên bản gold, nhưng **chưa kết luận được** trên 114 bài.
+
+Hai chỗ tệ hơn: **T2 trên trục valence có CI rộng 0,50 đơn vị** ([+0,114; +0,614],
+n = 60) nên mọi phát biểu xếp hạng có T2 đều không dùng được; và **T4 với T2 có 0 bài
+chung** nên "T4 vượt T2" ở mục 51.4 không kiểm được bằng cách nào cả.
+
+### 53.5 Bảng cảm xúc từ lời bài hát gần như không dùng được
+
+**25.386/27.756 dòng (91,5%)** không đọc lời mà đoán theo từ khóa trong tên bài
+(mục 49). Trong 180 bài gold chỉ **6 bài** có nhãn đọc lời thật → **module lời hiện
+không có một con số đánh giá nào bằng nhãn người**. Dùng thẳng `top_mood` thì 81,1%
+kho nhạc thành `thu_gian`.
+
+Khi trình bày: nêu phần 2.370 bài đọc thật có tín hiệu (Kruskal-Wallis valence
+H = 50,65, energy H = 123,25, đều p < 1e-4) và nói rõ phần còn lại chưa dùng được.
+
+### 53.6 Cỡ mẫu
+
+- **180 bài gold / 22.557 bài kho nhạc** = 0,8%. Chọn theo tầng `label_status` ×
+  `mood_pred` nên đại diện được cho các tầng, không đại diện cho phân bố kho nhạc.
+- Sau khi gán trọng số theo catalogue, **cỡ mẫu hữu hiệu còn 105,8/180 (59%)** vì ô
+  `labeled × cang_thang` chiếm 22,64% kho nhạc nhưng chỉ 6,67% mẫu (trọng số 3,394).
+- Mọi CI ở mục 52 đã tính trên cỡ mẫu hữu hiệu này, không phải trên 180.
+
+### 53.7 Thang Spotify lệch so với tai người, và lệch khác nhau ở hai trục
+
+| Trục | lệch có trọng số | CI 95% | dạng lệch |
+|---|---|---|---|
+| energy | +0,1266 | [+0,099; +0,156] | **dịch đều** (Bland–Altman p = 0,48) |
+| valence | −0,0301 | [−0,063; +0,002] | **phụ thuộc mức** (dốc +0,269, p = 0,004) |
+
+Trục energy dịch đều nên **không ảnh hưởng thứ hạng gợi ý** (dịch cả tâm nhóm lẫn
+tọa độ bài thì khoảng cách giữ nguyên) — chỉ ảnh hưởng cách đọc nhãn trục, đã sửa ở
+giao diện. Trục valence thì **SD của máy rộng hơn gold 22%**, tức máy chấm mạnh tay
+hơn ở hai đầu thang; đây là hạn chế thật, chưa xử lý.
+
+### 53.8 Quy trình gán nhãn
+
+- **Như vừa thiết kế phiếu phán quyết vừa là người phán quyết.** Mù về điểm (mã
+  `Q###`, 0 điểm rò, kiểm lại ở 50.5) nhưng không mù về thiết kế — biết 17 ô nào là
+  ô tranh chấp về mặt cấu trúc phiếu. Lệch −0,833 bậc trên bài neo là lớn nhất trong
+  bốn phiếu.
+- **Gold = chính điểm của Như ở 15/17 ô.** Hai ô còn lại bị trung vị kéo lại (B016,
+  B069). Nói cách khác, 17 ô tranh chấp về thực chất do một người quyết.
+- Hân **không chấm lại** valence vòng 3, nên trục valence chỉ có một phiếu vòng 3
+  (Thy) đối chiếu với một phiếu vòng 2 (Hân) — hai vòng khác nhau, khác điều kiện.
+- Còn **4 ô lời** chưa chốt: B032, B102, B127, B170.
+- `demo/catalogue.js` bản cũ từng rò nhãn máy và sau đó rò điểm gold; đã bịt và đưa
+  vào `.gitignore`, **nhưng chưa xác nhận được có ai trong nhóm mở ra xem chưa**.
+
+## 54. Bản nhãn lời thứ hai của Hân (`title_filled`) — chỉ thêm cột, chưa chạy lại
+
+Nhận ngày 23/12 lúc 15:08, chuyển vào `data/external/lyrics_sentiment_title_filled.csv`
+(5,8 MB, 27.756 dòng, `data/*` đã chặn nên không vào repo).
+
+### 54.1 Cái đã thêm
+
+Bốn cột mới so với bản `presentation`: **`method`** (`llm` / `fallback_title`),
+`status`, `error`, và `title`/`artist` **tách riêng** khỏi `track_id` (cột `track_id`
+vẫn còn giữ dạng `"<tên>\t<nghệ sĩ>"` nhưng giờ không cần nữa). Đây đúng hai thứ đã
+đề nghị ở mục 49.6 — bước sau không còn phải suy đoán.
+
+### 54.2 Cái **chưa** thay đổi: phần dự phòng còn nguyên
+
+| Chỉ số | bản `presentation` | bản `title_filled` |
+|---|---|---|
+| dòng `fallback_title` | 25.386 (91,5%) | **25.385 (91,5%)** |
+| dòng đọc lời thật | 2.370 | **2.371** |
+| `confidence` của phần dự phòng | đúng 0,30 | **đúng 0,30** |
+| `language = unknown` | 25.386 | **25.385** |
+| giữ mẫu 4×0,05 + 1×0,55 | 25.386 | **25.385/25.385** |
+
+Đối chiếu từng bài theo (tên, nghệ sĩ) trên cả 27.756 dòng: **đúng 1 dòng đổi điểm**
+(*Somebody Told Me* — The Killers, `tense` → `energetic`, nay là nhãn `llm`
+confidence 0,85). 27.755 dòng còn lại **giống hệt từng con số**.
+
+Nghĩa là tên file `title_filled` không phải "đã điền lại bằng lời" mà là "đã đánh dấu
+phần điền theo tên bài". Hân thêm nhãn cho nhánh dự phòng, **không chạy lại nó**.
+
+### 54.3 Chỗ nghẽn vẫn y nguyên
+
+Trong 180 bài gold: 101 bài có mặt, trong đó **6 bài** `llm` và **95 bài**
+`fallback_title`, 79 bài không có mặt. Không đổi một bài nào so với mục 49.4.
+
+→ **Module lời vẫn không có con số đánh giá nào bằng nhãn người.** Kết luận ở mục 49
+giữ nguyên toàn bộ, và câu trong báo cáo ("91,5% rơi vào nhánh dự phòng, chỉ 6/180
+bài gold có lời đọc thật") **không cần sửa** — tỷ lệ mới 25.385/27.756 vẫn làm tròn
+thành 91,5%.
+
+### 54.4 Lợi ích phụ: xác nhận cách suy ngược ở mục 49 là đúng
+
+Cột `method` của Hân là đáp án thật, cho phép chấm lại phép suy ngược từ dấu vân tay
+số (`danh_gia_nhan_loi.py`, mục 49.2):
+
+| | Hân: `llm` | Hân: `fallback_title` |
+|---|---|---|
+| suy ngược: thật | **2.370** | 0 |
+| suy ngược: dự phòng | 1 | **25.385** |
+
+**Khớp 27.755/27.756 = 99,9964%.** Một bài lệch duy nhất chính là bài Hân vừa chấm
+lại, tức trên dữ liệu cũ phép suy ngược **đúng tuyệt đối**. Mục 49 không có kết luận
+nào phải rút lại, và cột `du_phong` tự suy vẫn dùng được cho bản cũ.
+
+Dù vậy vẫn nên dùng `method` từ nay: suy ngược đúng là **tính chất của lần chạy này**
+(ba dấu hiệu trùng khít, không dòng nào lưng chừng), không phải bảo đảm — xem 49.6.
+
+## 55. Nhãn lời chạy lại trên 180 bài gold — lần đầu chấm được bằng nhãn người
+
+Hân chạy lại riêng bộ gold, nhận 23/12 lúc 16:20:
+`data/external/gold_lyrics_sentiment_full_rerun.csv`, 167 dòng, **`method = llm` cả
+167**, confidence trung bình 0,835. Đây là lần đầu nhánh lời có nhãn người để đối
+chiếu — trước đó chỉ 6/180 bài có lời đọc thật (mục 49.4, 54.3).
+
+Lệnh: `python -m src.mood.cham_nhan_loi_gold`. Đầu ra: `data/processed/nhan_loi_cham_gold.csv`.
+
+### 55.1 Phủ được bao nhiêu, và vì sao thiếu
+
+| | n |
+|---|---|
+| dòng trong phiếu | 167 |
+| khớp vào 180 bài gold | **151** |
+| chấm được (bỏ 1 dòng `status = error`, 1 dòng `top_mood = unknown`) | **149** |
+| bài gold **không** có trong phiếu | **29** |
+| dòng phiếu **không** thuộc gold (chấm thừa) | 16 |
+
+29 bài gold vắng mặt gần như đều là **nhạc không lời**: Ratatat, Hans Zimmer, Sleep,
+Roni Size, Explosions in the Sky, Leftfield, Skalpel, Pariah, Holy Fuck… Hai dòng
+không chấm được cũng cùng loại (*Avratz* — Infected Mushroom, `top_mood = unknown`;
+*Aberinkula* — The Mars Volta, `status = error`).
+
+→ **Hạn chế cấu trúc, không phải lỗi:** nhánh lời không bao giờ phủ được ~16% kho nhạc
+là nhạc không lời. Khác hẳn T4/Spotify vốn chấm được mọi bài có preview.
+
+### 55.2 Chấm bằng nhãn gold
+
+Hai cách quy phân phối lời về tọa độ (bootstrap phân vị 5.000 lần, hạt 42):
+
+| cách | trục | n | ρ | CI 95% | p | MAE | lệch TB |
+|---|---|---|---|---|---|---|---|
+| cứng (`top_mood` → tâm nhóm) | valence | 149 | **+0,2256** | [+0,060; +0,383] | 0,0057 | 0,232 | **−0,164** |
+| cứng | energy | 149 | +0,1441 | **[−0,022; +0,305]** | 0,0796 | 0,209 | +0,088 |
+| mềm (kỳ vọng Σ p·μ) | valence | 149 | +0,1818 | [+0,019; +0,343] | 0,0265 | 0,207 | −0,133 |
+| mềm | energy | 149 | **+0,3442** | [+0,182; +0,496] | 0,0000 | 0,186 | +0,112 |
+
+Hai điều đáng chú ý:
+
+1. **Cách mềm tốt hơn hẳn ở energy** (+0,344 so với +0,144) nhưng **kém hơn ở valence**
+   (+0,182 so với +0,226). Phân phối đầy đủ mang thêm thông tin về cường độ, còn nhãn
+   đỉnh thì sắc hơn về sắc thái.
+2. **Lệch valence âm (−0,164 và −0,133)**: lời bài hát đọc ra **buồn hơn** cái tai nghe
+   thấy. Nhất quán với phân bố ở 55.3.
+
+### 55.3 Xếp đúng thứ tự nhóm, nhưng lệch nặng về phía buồn
+
+| nhóm lời | n | tâm valence | gold valence | tâm energy | gold energy |
+|---|---|---|---|---|---|
+| vui | 13 | 0,653 | 0,683 | 0,643 | 0,490 |
+| thu_gian | 17 | 0,402 | 0,537 | 0,478 | 0,493 |
+| buon | **68** | 0,310 | 0,517 | 0,589 | 0,577 |
+| cang_thang | **37** | 0,295 | 0,463 | 0,876 | 0,645 |
+| nang_dong | 14 | 0,490 | 0,598 | 0,795 | 0,652 |
+
+- **Thứ tự nhóm trên trục valence: ρ = +1,000** — năm nhóm xếp đúng hoàn toàn theo
+  thang người nghe. Trục energy chỉ +0,600.
+- Nhưng **Kruskal-Wallis không đạt ở cả hai trục**: valence H = 9,01 (p = 0,0609),
+  energy H = 6,81 (p = 0,1461). Thứ tự đúng mà biên độ tách chưa đủ để kết luận.
+- **105/149 bài (70,5%) bị xếp vào `buon` hoặc `cang_thang`**, trong khi nhãn gold có
+  `vui` là nhóm lớn nhất (64/180). Nhóm `buon` của lời có gold valence 0,517 — tức
+  **giữa thang**, người nghe không thấy những bài đó buồn.
+
+### 55.4 So với các hệ nhãn máy khác — hệ yếu nhất trên cả hai trục
+
+Thêm vào bảng ở mục 52.6 (cùng cách bootstrap, cùng bộ gold):
+
+| Hệ | valence ρ | energy ρ |
+|---|---|---|
+| Spotify thô | +0,461 | +0,691 |
+| L1 LLM (tên + tag) | +0,516 | +0,465 |
+| L1 LLM (tên bài) | +0,499 | +0,475 |
+| T4 mô hình âm thanh | +0,375 | +0,537 |
+| T2 bảng tag | +0,372 | +0,639 |
+| **Lời (cứng)** | **+0,226** | **+0,144** |
+| **Lời (mềm)** | **+0,182** | **+0,344** |
+
+Bootstrap thẳng **hiệu số** ρ trên bài chung (nhánh lời − hệ kia):
+
+| so với | trục | n chung | hiệu ρ | CI 95% |
+|---|---|---|---|---|
+| T4 mô hình âm thanh | valence | 149 | −0,1499 | [−0,340; +0,040] |
+| T4 mô hình âm thanh | energy | 149 | **−0,4202** | **[−0,587; −0,257]** |
+| T2 bảng tag | valence | 48 | −0,2068 | [−0,499; +0,077] |
+| T2 bảng tag | energy | 48 | **−0,4440** | **[−0,724; −0,164]** |
+
+**Đây là cặp hệ đầu tiên trong cả đồ án có CI hiệu số loại được 0** (mục 52.5 không
+cặp nào loại được). Kết luận chắc: **nhánh lời kém hơn mô hình âm thanh và kém hơn
+bảng tag trên trục energy**, ở mức tin cậy 95%. Trên trục valence thì vẫn chưa kết
+luận được — CI còn chứa 0, đúng như mọi cặp khác.
+
+Hợp lý về mặt nội dung: **năng lượng là thuộc tính của bản phối, không phải của lời**.
+Một bài lời buồn hoàn toàn có thể phối dồn dập. Lời nói được về sắc thái (valence,
+thứ tự nhóm ρ = +1,000) nhưng gần như không nói được về cường độ.
+
+### 55.5 Kết luận cho cấu hình sản xuất
+
+**Giữ nguyên quyết định loại nhánh lời khỏi cấu hình chính thức** (mục 49.5), nay có
+bằng chứng bằng nhãn người thay vì chỉ bằng dấu hiệu nội bộ:
+
+- ρ thấp nhất trong sáu hệ trên cả hai trục.
+- Kém hơn T4 trên trục energy ở mức có ý nghĩa 95%.
+- Không phủ được ~16% kho nhạc (nhạc không lời) — hạn chế cấu trúc, không sửa được
+  bằng cách chạy thêm.
+- Lệch hệ thống −0,16 trên trục valence (đọc buồn hơn tai nghe).
+
+Thứ còn dùng được: **thứ tự năm nhóm trên trục valence đúng hoàn toàn (ρ = +1,000)**,
+nên lời vẫn là tín hiệu phụ đáng cân nhắc cho *sắc thái* nếu sau này có cách ghép
+trọng số — nhưng không dùng cho *năng lượng*, và không dùng làm nguồn chính.
