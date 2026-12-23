@@ -157,7 +157,7 @@ def main():
     print(f"Tâm nhóm lấy từ: {nguon_tam}")
     for ma, ly_do in bo_qua:
         print(f"  bỏ qua {ma}: {ly_do}")
-    print("⚠️ File này chứa đáp án vòng 2. Đừng gửi cho người đang gán nhãn.")
+    print("⚠️ File này chứa đáp án nhãn gold (valence vòng 3, energy vòng 2). Đừng gửi cho người đang gán nhãn.")
 
 
 if __name__ == "__main__":

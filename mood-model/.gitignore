@@ -46,8 +46,6 @@ reports/results/**/*_recommendations.csv
 # Dựng lại: python -m src.mood.fetch_lyrics && python -m src.mood.make_label_tool_v2
 annotation/v2/*.html
 
-# Đáp án của vòng phán quyết valence đang mở: key này gỡ `Q###` về `B###` và
-# chứa sẵn điểm hai người cùng gold tạm. Để trong repo là mời người phán quyết
-# (và Hân, nếu sau này chấm lại valence) mở ra xem trước.
-# Bỏ dòng này và commit lại SAU KHI phán quyết xong 17 ô.
-annotation/v2/PHAN_QUYET_V3_KEY_KHONG_MO.csv
+# (23/12) Đã gỡ chặn `PHAN_QUYET_V3_KEY_KHONG_MO.csv`: phán quyết 17 ô xong,
+# Hân xác nhận KHÔNG chấm lại valence nên không còn ai cần gán mù. Đưa key vào
+# repo để tái lập được chuỗi gỡ mù Q### -> B### -> M### -> track_id.

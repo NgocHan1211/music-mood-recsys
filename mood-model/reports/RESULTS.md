@@ -3930,6 +3930,11 @@ phải nói: *bảng tag bám tai người tốt ở chỗ nó có tag; mô hìn
 Vòng 2 trục valence κw 0,348, **không đạt**, và Thy đang chấm lại (mục 44). Mọi số dưới
 đây phải đi kèm câu đó.
 
+> ⚠️ **Hai lần sửa về sau, đọc kèm:** (1) mục 51.4 chạy lại bằng gold vòng 3 — thứ tự giữ
+> nguyên nhưng khoảng cách LLM với mô hình âm thanh thu 0,261 → 0,140; (2) mục 52.5
+> bootstrap thẳng hiệu số ρ — **CI 95% còn chứa 0**, nên không được phát biểu là LLM
+> "vượt" mô hình âm thanh, chỉ được nói ước lượng điểm nghiêng về phía đó.
+
 | Hệ | n | Spearman | MAE |
 |---|---|---|---|
 | L1 LLM tên bài | 179 | +0,564 | 0,119 |
@@ -4361,3 +4366,327 @@ chọn làm bài chứng; mã `Q###` lạ thì báo lỗi thay vì bỏ qua; tru
 phải ra 4; ô phán quyết bỏ trống thì giữ nguyên `tranh_chap`; điểm phán quyết
 **không được đụng vào ô đã chốt**; và `ghi_gold` quy đúng về thang [0, 1] đồng thời
 **giữ nguyên trục energy**.
+
+---
+
+## 51. Phán quyết xong — nhãn gold valence đủ 180 bài
+
+Như chấm 39/39 bài phiếu `Q###`, gộp bằng
+`python -m src.mood.gop_valence_v3 --phan-quyet annotation/v2/phan_quyet_v3_valence_da_cham.csv`.
+**180/180 bài có nhãn valence.**
+
+### 51.1 Người phán quyết có đáng tin không
+
+| Loại bài chứng | n | trong ±1 | khớp | MAE | lệch TB | đạt ngưỡng 80% |
+|---|---|---|---|---|---|---|
+| neo (mốc hiệu chuẩn) | 12 | 83,3% | 25,0% | 1,000 | **−0,833** | ✓ |
+| chứng đồng thuận | 10 | **100%** | 60,0% | 0,400 | **0,000** | ✓ |
+
+Hai thước nói hai chuyện khác nhau, và chỗ chúng khác nhau mới là thông tin.
+
+Trên **bài chứng đồng thuận**, Như khớp gần như hoàn hảo: 100% trong ±1, lệch trung
+bình đúng 0,000. Nghĩa là cô ấy đọc bài y hệt cách gold vòng này đang đọc.
+
+Trên **bài neo**, Như chấm thấp hơn mốc hiệu chuẩn **0,833 bậc** — mức lệch lớn nhất
+trong cả nhóm. Đặt cạnh nhau:
+
+| Người | lệch TB trên 12 bài neo |
+|---|---|
+| Thy vòng 3 | −0,333 |
+| Thy vòng 2 | −0,417 |
+| Hân vòng 2 | −0,583 |
+| **Như (phán quyết)** | **−0,833** |
+
+**Cả bốn phiếu đều âm.** Không ai chấm cao hơn mốc, và không ai chấm bằng. Đây là tín
+hiệu mạnh hơn nhiều so với "một người lệch": hoặc cả nhóm đã trôi xuống trên trục
+valence kể từ buổi hiệu chuẩn, hoặc 12 mốc đó vốn được đặt cao. Hạn chế 41.6 từng ghi
+"cả hai người cùng chấm valence thấp hơn bản hiệu chuẩn" — nay có người thứ ba, cùng
+chiều, biên độ lớn hơn.
+
+Hệ quả phải nói rõ khi báo cáo: **nhãn gold dựng từ điểm người chấm, không phải từ
+mốc hiệu chuẩn**, nên nó thừa hưởng nguyên phần dịch xuống này. Gold nhất quán nội
+bộ (κw 0,509, bài chứng 100%) nhưng lệch khoảng −0,5 bậc so với thang đã chốt ở buổi
+hiệu chuẩn.
+
+### 51.2 Mười bảy ô được chốt thế nào
+
+Gold = trung vị ba điểm. Như nghiêng về Hân **8 ô**, về Thy **3 ô**, nằm chính giữa
+**6 ô**. Ở **15/17 ô, gold bằng đúng điểm của Như** — tức điểm cô ấy rơi vào giữa hoặc
+trùng một trong hai người. Chỉ 2 ô điểm của Như nằm ngoài khoảng và bị trung vị kéo về:
+
+| Bài | Thy_v3 | Hân_v2 | Như | gold |
+|---|---|---|---|---|
+| B016 *Only Holding On* — Eyes Set to Kill | 4 | 2 | 5 | **4** |
+| B069 *Wendy Clear* — blink-182 | 2 | 4 | 5 | **4** |
+
+Hai ô lệch 3 bậc đều ngã về phía Hân: B184 *Rosalita* (Springsteen) Thy 2 / Hân 5 →
+gold **5**; B179 *Free Your Mind* (En Vogue) Thy 2 / Hân 5 → gold **4**.
+
+### 51.3 Nhãn gold cuối cùng
+
+| Nguồn chốt | Vòng 2 | Vòng 3 |
+|---|---|---|
+| khớp hoàn toàn | 85 | 79 |
+| trong ±1, trung bình | 80 | 84 |
+| phán quyết, trung vị 3 người | 15 | 17 |
+
+Phân bố `v_gold` giãn ra rõ: đỉnh ở 0,500 tụt từ **75 xuống 40 bài**, trong khi 0,750
+tăng từ 9 lên 29 và 0,250 từ 11 lên 18.
+
+| | Vòng 2 | Vòng 3 |
+|---|---|---|
+| SD của `v_gold` | 0,160 | **0,218** |
+| số tọa độ (v, e) khác nhau | 44 | **47** |
+| ô đông nhất | 19 bài | **13 bài** |
+| bài có `p_max` < 0,3 (rất mơ hồ) | 34 | **23** |
+| `p_max` trung bình | 0,432 | **0,475** |
+
+Phân nhóm theo argmax, **33/180 bài đổi nhóm**:
+
+| Nhóm | Vòng 2 | Vòng 3 |
+|---|---|---|
+| vui | 56 | **64** |
+| thu_gian | 65 | **58** |
+| cang_thang | 26 | **30** |
+| buon | 9 | **16** |
+| nang_dong | 24 | **12** |
+
+`buon` từ 9 lên 16 bài — vẫn là nhóm nhỏ nhất thì không, nay `nang_dong` mới nhỏ nhất
+(12). `nang_dong` tụt một nửa vì nó chỉ khác `vui` ở trục valence; valence giãn ra thì
+nhiều bài rơi hẳn sang `vui`.
+
+### 51.4 Chấm lại bốn hệ nhãn máy, đủ 180 bài
+
+Đây là lần đầu so được **cùng 180 bài** giữa hai phiên bản gold (mục 48.5 chỉ có 163).
+
+| Hệ | đầu vào | n | gold v2 | **gold v3** | Δ |
+|---|---|---|---|---|---|
+| L1 LLM tên + tag | tên + tag | 173 | +0,540 | **+0,516** | −0,024 |
+| L1 LLM tên bài | tên | 179 | +0,564 | **+0,499** | −0,065 |
+| T4 mô hình âm thanh | âm thanh | 120 | +0,303 | **+0,375** | **+0,072** |
+| T2 bảng tag | tag | 60 | +0,412 | **+0,372** | −0,040 |
+
+Ba thay đổi về thứ hạng:
+
+1. **Hai hệ LLM đổi chỗ cho nhau**: vòng 2 "tên bài" đứng trên "tên + tag"; với gold
+   vòng 3 thì ngược lại. Chênh nhỏ (0,017) nên đừng đọc nặng.
+2. **T4 vượt T2** (+0,375 so với +0,372) — nhưng gần như hòa, và hai hệ này **0 bài
+   chung** nên vẫn không phải một cuộc đua (quyết định 22/12).
+3. **Khoảng cách hệ tốt nhất với mô hình âm thanh thu gần một nửa**: 0,261 → 0,140.
+   Mô hình âm thanh lại là hệ duy nhất tốt lên, đúng như dự đoán ở 48.5 trên 163 bài.
+
+Kết luận 47.4 giữ **hướng** nhưng phải phát biểu yếu đi, và phải báo kèm con số thu hẹp
+này — một phần lợi thế của LLM ở vòng 2 đến từ việc gold khi đó co về giữa.
+
+> ⚠️ **Sửa lại sau mục 52.5.** Câu "LLM đọc tên bài **vượt** mô hình âm thanh" là phát
+> biểu quá mạnh. Bootstrap thẳng hiệu số ρ trên 114 bài cả hai hệ cùng gán nhãn cho
+> **+0,165 với CI 95% [−0,019; +0,349]** — còn chứa 0. Cách nói đúng: *ước lượng điểm
+> nghiêng về LLM, hướng nhất quán qua cả hai phiên bản gold, nhưng chưa đủ bằng chứng
+> ở mức 95%.* Bảng ρ trong mục này vẫn đúng; chỉ cách diễn giải phải sửa.
+
+Trục energy **không đổi một chữ số nào** (T2 +0,639 · T4 +0,537 · L1 tên +0,475 ·
+L1 tên + tag +0,465) — đúng như phải thế, vì vòng 3 không chạm vào energy. Đây cũng là
+phép kiểm chéo cho bước gộp: nếu energy xê dịch thì bước gộp đã ghi nhầm cột.
+
+Thứ tự 5 nhóm giữ nguyên độ vững: energy +1,000 cả bốn hệ, valence L1-tên +1,000 và
+ba hệ còn lại +0,900. Kruskal-Wallis trục valence **mạnh lên ở cả bốn hệ**: T2
+p 0,022 → **0,0135**, T4 p 0,006 → **0,0006**, L1 tên H 35,2 → **45,6**, L1 tên + tag
+H 47,3 → **52,4**.
+
+### 51.5 Đã áp vào đâu
+
+- `annotation/mood_gold_v2.csv` **đã ghi đè** bằng gold vòng 3 (180/180 valence).
+  Bản vòng 2 giữ lại ở `annotation/mood_gold_v2_truoc_vong3.csv` — file này không nằm
+  trong git nên không có cách nào lấy lại nếu mất.
+- `demo/catalogue.js` dựng lại: playlist nay là **vui 64 · thu_gian 58 · cang_thang 30
+  · buon 16 · nang_dong 12**. Số bài dồn quanh tâm màn hình giảm từ **57 xuống 36/180**,
+  nên bản đồ valence–energy trên demo đỡ chụm hơn hẳn.
+- Dòng cảnh báo trong `export_catalogue.py` sửa lại cho đúng: nhãn gold nay là valence
+  vòng 3 + energy vòng 2.
+- **384/384 test mood-model** và **34/34 test demo** qua sau khi đổi gold.
+  (`tests/test_core.py` ở thư mục gốc vẫn hỏng sẵn từ trước, không liên quan.)
+
+### 51.6 Việc mục 45.3 phải sửa lại
+
+Mục 45.3 và dòng ghi chú trình bày "playlist Buồn chỉ còn 9 bài" **đã lỗi thời**:
+nay là **16 bài**, và nhóm nhỏ nhất đổi thành `nang_dong` (12 bài). Nguyên nhân cũng
+đổi theo — không còn là "nhãn người nén về giữa thang" mà là "`nang_dong` chỉ khác
+`vui` ở valence, nên valence giãn ra thì nó mất bài".
+
+---
+
+## 52. Lệch energy có trọng số theo catalogue, và khoảng tin cậy cho mọi con số
+
+Bước mới: `python -m src.mood.trong_so_lech_energy`. Trả lời hai câu đã treo từ mục 47.6
+và 47.8.
+
+### 52.1 Hồ bài thật lệch tới đâu so với mẫu 180 bài
+
+180 bài được lấy phân tầng **đều 12 bài mỗi ô** `label_status` × `mood_pred` (15 ô), tức
+6,67% mỗi ô. Hồ bài thật (22.133 bài có preview trong catalogue chính thức) thì không đều
+chút nào:
+
+| Ô nặng nhất | tỷ lệ hồ bài | tỷ lệ mẫu | trọng số |
+|---|---|---|---|
+| labeled × cang_thang | 22,64% | 6,67% | **3,394** |
+| labeled × thu_gian | 17,77% | 6,67% | **2,664** |
+| conflict × buon | 3,02% | 6,67% | **0,453** |
+| conflict × nang_dong | 3,06% | 6,67% | **0,459** |
+
+Chênh **7,5 lần** giữa trọng số lớn nhất và nhỏ nhất. Giá phải trả: **cỡ mẫu hữu hiệu
+tụt còn 105,8/180 bài (59%)** — gán trọng số mua được tính đại diện bằng cách trả bớt
+lực thống kê, nên khoảng tin cậy ở đây rộng hơn số thô.
+
+### 52.2 Lệch energy +0,1 **sống sót** qua phép gán trọng số
+
+Bootstrap phân tầng 5.000 lần (lấy lại **trong từng ô**, giữ nguyên 12 bài mỗi ô —
+lấy lại trên cả 180 bài một cục là sai thiết kế).
+
+| Hệ | n | lệch thô | lệch **có trọng số** | CI 95% |
+|---|---|---|---|---|
+| **Spotify thô (không qua nhóm)** | 180 | +0,1232 | **+0,1266** | **[+0,099; +0,156]** |
+| T4 mô hình âm thanh | 120 | +0,1106 | +0,1151 | [+0,080; +0,149] |
+| T2 bảng tag | 60 | +0,1137 | +0,0913 | [+0,040; +0,146] |
+| L1 LLM tên bài | 179 | +0,1107 | +0,1018 | [+0,069; +0,135] |
+| L1 LLM tên + tag | 173 | +0,0838 | +0,0795 | [+0,046; +0,115] |
+
+**Cả năm CI đều không chứa 0.** Trọng số gần như không làm xê dịch con số (+0,123 →
++0,127 ở dòng Spotify thô). Kết luận: lệch energy **không phải tạo tác của thiết kế
+mẫu** — nó là lệch thật, ở quy mô catalogue.
+
+Dòng "Spotify thô" là dòng quan trọng nhất: bốn hệ kia đều phải đi qua bước quy nhóm
+về tâm, mà tâm lại tính từ chính đặc trưng Spotify, nên chúng không tách được "lệch do
+thang Spotify" khỏi "lệch do cách chia nhóm". Đo thẳng đặc trưng gốc thì tách được, và
+nó cho con số lớn nhất.
+
+Trục valence thì ngược lại — trọng số **làm đổi kết luận**: lệch thô của hai hệ LLM khác
+0 rõ (−0,059 và −0,048, CI không chứa 0) nhưng **có trọng số thì CI chứa 0**
+(−0,0301 [−0,063; +0,002] và −0,0255 [−0,059; +0,005]). Chỉ T4 còn lệch chắc chắn
+(−0,0978 [−0,137; −0,057]).
+
+### 52.3 Câu quyết định: dịch đều hay nén dãi
+
+Đây mới là chỗ trả lời "có nên hiệu chỉnh tâm nhóm không", và câu trả lời **không phải
+là "lệch lớn nên sửa"**.
+
+`mood_score` so một điểm mục tiêu với tọa độ từng bài **trong cùng một không gian**.
+Dịch cả tâm nhóm lẫn tọa độ bài đi cùng một lượng thì mọi khoảng cách giữ nguyên →
+**thứ tự xếp hạng không đổi một chút nào**. Hiệu chỉnh một lệch đều là làm một việc
+không có tác dụng gì. Chỉ lệch **phụ thuộc mức** mới bóp méo khoảng cách và đổi thứ hạng.
+
+Kiểm bằng Bland–Altman (hồi quy hiệu số theo **trung bình hai thước**):
+
+| Trục | dốc Bland–Altman | CI 95% | p | dốc nếu hồi quy theo gold | SD máy / SD gold | Kết luận |
+|---|---|---|---|---|---|---|
+| valence | +0,2687 | [+0,102; +0,439] | 0,0036 | −0,4509 | 1,217 | **phụ thuộc mức** |
+| energy | +0,0438 | [−0,068; +0,151] | 0,476 | −0,2594 | 1,038 | **dịch đều** |
+
+**Trục energy là một phép dịch đều.** Dốc 0,044, CI chứa 0 thoải mái, p = 0,48; và SD
+của Spotify chỉ hơn SD của gold 4%. Nên **không hiệu chỉnh tâm nhóm** — việc đó không
+đổi được một thứ hạng nào.
+
+Chú ý cột "dốc nếu hồi quy theo gold": −0,2594 và −0,4509, tức **ngược dấu hoàn toàn**
+với Bland–Altman. Đó là bẫy hồi quy về trung bình: gold có sai số đo (κw 0,509–0,618),
+nên hồi quy hiệu số theo chính gold tự sinh dốc âm giả dù hai thước chỉ lệch nhau một
+hằng số. Nếu đọc theo con số đó thì sẽ kết luận ngược — rằng Spotify nén dãi energy —
+và đi sửa một thứ không hỏng.
+
+Bland–Altman **chỉ bớt chứ không xoá hẳn** thiên lệch này (một nửa nhiễu của gold vẫn
+nằm trong trung bình hai thước; có test dựng sẵn ca lệch đều để khoá tính chất ấy).
+Nhưng phần còn lại luôn đẩy dốc về phía **âm**, nên cả hai kết luận ở bảng trên đều an
+toàn: thiên lệch chống lại chúng chứ không tạo ra chúng.
+
+### 52.4 Lệch thuộc về thang Spotify hay về việc cả nhóm trôi khỏi mốc
+
+Nhãn gold dựng từ điểm người chấm, mà cả nhóm lại chấm thấp hơn mốc hiệu chuẩn (mục
+51.1). Vậy bao nhiêu phần của +0,127 là do thang Spotify, bao nhiêu là do nhóm trôi?
+
+| Trục | gold − mốc (bậc) | quy về thang [0, 1] |
+|---|---|---|
+| valence | −0,500 | **−0,1250** |
+| energy | −0,125 | **−0,0312** |
+
+Trục energy gần như không trôi: chỉ −0,031, và Hân thậm chí chấm **cao hơn** mốc
+(+0,083 bậc). Nên trong +0,127 thì tối đa 0,031 là do nhóm trôi; phần còn lại
+**~+0,096 là lệch thật giữa thang Spotify và tai người**.
+
+Trục valence thì ngược: gold trôi −0,125, lớn hơn cả độ lệch quan sát được (−0,062).
+Lấy mốc hiệu chuẩn làm chuẩn thì Spotify valence đọc thấp hơn tới −0,187, chứ không
+phải −0,062. Nghĩa là **con số lệch trên trục valence không đọc được nếu chưa chọn mốc
+tham chiếu** — gold và bản hiệu chuẩn cho hai câu trả lời khác hẳn nhau.
+
+### 52.5 ❗ Hiệu số Spearman: kết luận 47.4 **không đứng vững** ở mức 95%
+
+Mục 47.4 và 51.4 ghi "LLM đọc tên bài vượt mô hình âm thanh trên trục valence". Bootstrap
+thẳng **hiệu số** ρ, trên các bài cả hai hệ cùng gán nhãn:
+
+| Cặp | trục | n chung | hiệu ρ | CI 95% | Kết luận |
+|---|---|---|---|---|---|
+| L1 tên + tag − T4 | valence | 114 | +0,1651 | **[−0,019; +0,349]** | **chưa kết luận** |
+| L1 tên bài − T4 | valence | 120 | +0,1021 | [−0,089; +0,296] | chưa kết luận |
+| L1 tên + tag − L1 tên bài | valence | 172 | +0,0043 | [−0,088; +0,092] | chưa kết luận |
+| L1 tên + tag − T4 | energy | 114 | −0,2138 | [−0,440; +0,009] | chưa kết luận |
+| L1 tên bài − T4 | energy | 120 | −0,1661 | [−0,368; +0,045] | chưa kết luận |
+
+**Không cặp nào có CI loại được số 0.** Ước lượng điểm vẫn nghiêng về LLM ở valence
+(+0,165) và về mô hình âm thanh ở energy (−0,214), nhưng ở n ≈ 115 thì chưa đủ bằng
+chứng ở mức 95%.
+
+Phải sửa cách phát biểu trong báo cáo: không nói "LLM **vượt** mô hình âm thanh", mà
+nói "**ước lượng điểm** nghiêng về LLM (+0,165), nhưng CI 95% [−0,019; +0,349] còn chứa
+0 trên 114 bài chung — chưa kết luận được". Hướng thì nhất quán qua cả hai phiên bản
+gold, nên nó là giả thuyết đáng theo, không phải kết quả đã chứng minh.
+
+Lý do phải bootstrap hiệu số thay vì nhìn hai CI: **hai CI chồng nhau không có nghĩa là
+hiệu số bằng 0**. Hai hệ chấm trên cùng một bộ bài nên sai số của chúng tương quan với
+nhau; chỉ bootstrap thẳng hiệu số mới trả lời đúng câu "hệ nào hơn". Ở đây cả hai cách
+đều cho "chưa kết luận", nhưng chúng trùng nhau là tình cờ chứ không phải quy luật.
+
+### 52.6 Khoảng tin cậy cho các ρ ở mục 47 và 51.4
+
+| Hệ | valence ρ [CI 95%] | energy ρ [CI 95%] |
+|---|---|---|
+| Spotify thô | +0,461 [+0,355; +0,552] | +0,691 [+0,604; +0,763] |
+| L1 LLM tên + tag | +0,516 [+0,384; +0,625] | +0,465 [+0,343; +0,582] |
+| L1 LLM tên bài | +0,499 [+0,378; +0,605] | +0,475 [+0,362; +0,579] |
+| T4 mô hình âm thanh | +0,375 [+0,195; +0,544] | +0,537 [+0,383; +0,669] |
+| T2 bảng tag | +0,372 [**+0,114; +0,614**] | +0,639 [+0,518; +0,754] |
+
+T2 đúng như lo ngại ở 47.8: n = 60 cho khoảng **rộng 0,50 đơn vị** trên trục valence.
+Mọi phát biểu xếp hạng có T2 trong đó đều không dùng được. Riêng chuyện "T4 vượt T2"
+ghi ở 51.4 thì còn không kiểm được bằng cách nào — hai hệ có **0 bài chung**.
+
+### 52.7 Chốt lại: có hiệu chỉnh tâm nhóm không
+
+**Không.** Ba lý do, theo thứ tự quan trọng:
+
+1. Lệch energy là **dịch đều** (dốc 0,044, p = 0,48). Dịch đều triệt tiêu trong mọi phép
+   xếp hạng dựa trên khoảng cách, nên hiệu chỉnh không đổi được kết quả nào.
+2. Thứ cần sửa, nếu có, là chỗ **nhãn trục trong giao diện**: thanh trượt energy đặt ở
+   0,8 ứng với cái mà người nghe gọi là ≈ 0,67. Đó là việc của phần hiển thị, không
+   phải của mô hình.
+3. Trục valence **có** phụ thuộc mức (dốc +0,269, SD rộng hơn gold 22%) — thứ mà một
+   phép dịch không chữa được. Nhưng đây cũng là trục yếu hơn (κw 0,509) nên ghi thành
+   hạn chế, chưa đụng tới.
+
+### 52.8 Hạn chế
+
+- Trọng số **chỉ** chữa được chệch theo `label_status` × `mood_pred`. Hồ bài gốc còn lọc
+  bỏ bài không có link nghe thử và bài không có tên, và `label_status = suspect` bị loại
+  khỏi `STATUSES`. Nên mọi con số ở đây là "không chệch **trong phần catalogue có
+  preview**", không phải không chệch tuyệt đối.
+- Cỡ mẫu hữu hiệu chỉ còn 59% sau gán trọng số.
+- Bootstrap phân tầng giả định 12 bài trong mỗi ô là mẫu ngẫu nhiên đơn giản của ô đó.
+  Đúng theo `build_label_set.stratified_sample`, nhưng nếu `mood_pred` của hồ bài đã đổi
+  kể từ lúc lấy mẫu thì giả định này hỏng.
+- Bland–Altman còn thiên lệch dư, chỉ là theo chiều an toàn cho kết luận ở đây.
+
+### 52.9 Đã kiểm
+
+18 test mới (`tests/test_trong_so_lech_energy.py`), **402/402 test mood-model qua**.
+Test khoá: ô rỗng vẫn hiện trong bảng tỷ lệ (nếu không, phép chia trọng số lệch chỉ số);
+mẫu giống hồ bài thì mọi trọng số bằng 1; ô chiếm 90% hồ bài mà chỉ 50% mẫu thì trọng số
+gấp đúng 9 lần; **bootstrap phải lấy lại trong từng ô** chứ không trộn giữa các ô; dịch
+đều cho kết luận "dịch đều" và nén dãi gấp đôi cho "phụ thuộc mức"; và một test
+tham số hoá ba mức nhiễu chốt rằng hồi quy theo gold sinh dốc âm giả còn Bland–Altman
+bớt được nhưng **chưa về 0**.

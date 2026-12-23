@@ -432,13 +432,14 @@ nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** �
 
 ### Việc tiếp theo sau khi có nhãn gold (21/12)
 
-- [ ] **Đối chiếu gold v2 với 4 hệ nhãn máy** (T2 tag, T4 mô hình, L1 LLM, cấu hình
+- [x] **Đối chiếu gold v2 với 4 hệ nhãn máy** — xong ở mục 47 (vòng 2) và 51.4 (vòng 3) (T2 tag, T4 mô hình, L1 LLM, cấu hình
       `ast`) — chính là mục 28 định làm từ đầu đồ án mà chưa bao giờ có nhãn người.
       `compare_label_systems.py` đã có sẵn, chỉ cần nối đầu vào mới. **Ưu tiên cao nhất**
 - [ ] **Xem lại câu hỏi đổi cấu hình sang `ast` + `conghe_*`** bằng gold mới. Khuyến nghị
       "đợi nhãn người" từng bị rút lại 8/12 vì κ vòng 1 chỉ 0,18; nay **trục energy đạt
       κw 0,618**, có thể đã đủ phân giải để tách 0,6490 với 0,7237
-- [ ] Cập nhật slide: A2 dùng **+24,3%**, cá nhân hoá **+2,7%**, tổng test **311/311**
+- [ ] Cập nhật slide: A2 dùng **+24,3%**, cá nhân hoá **+2,7%**, tổng test **384/384 mood-model
+      + 34/34 demo** (số 311 đã cũ)
 
 ### Demo web chạy bằng nhãn gold v2 (22/12)
 
@@ -448,42 +449,43 @@ nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** �
 - [x] `--mood-profiles` giữ làm chế độ đối chiếu người/máy; giao diện in rõ nguồn đang chạy
 - [x] 21 test mới, 21/21 qua; chạy thật máy chủ và `seed_users`
 - [x] Sửa README demo: lệnh cũ trỏ `reports/results/taste_repro/als_model.npz` — không tồn tại
-- [ ] **Chạy `git rm --cached demo/catalogue.js`** — file đang được theo dõi nên `.gitignore`
-      chưa có tác dụng; nó chứa điểm gold của 180 bài Thy đang chấm
+- [x] **Chạy `git rm --cached demo/catalogue.js`** — đã gỡ khỏi theo dõi ở commit c878b41
 - [ ] Khóa sổ vòng 3 → bỏ dòng ignore `demo/catalogue.js`, commit lại danh mục
-- [ ] Sửa `PIPELINE_TONG.md`: S14 vẫn ghi `[ ]` CHƯA CÓ (dòng 62 và 88)
+- [x] Sửa `PIPELINE_TONG.md`: S14 nay là `[x]` 22/12, mục G3 đổi thành "Đã có giao diện demo"
 - [x] Thêm hành trình cảm xúc T7 vào demo — cả bản máy chủ (`/api/journey`) và bản tĩnh (mục 46)
 - [x] Chốt cách phá hòa: gold chỉ có 44 tọa độ cho 180 bài nên mỗi bước hành trình là một thế
       hòa; hai bản cài từng ra hai playlist khác nhau (mục 46.2, 46.3)
 - [x] **So gold với 4 hệ nhãn máy** — `compare_gold_systems.py`, mục 47. Tránh được vấn đề phá
       hòa bằng cách giữ gold liên tục thay vì quy về nhóm bằng argmax
-- [ ] Bootstrap CI cho các ρ ở mục 47 (n của T2 chỉ 60)
-- [ ] Ước lượng lại lệch +0,1 của trục energy **có trọng số theo phân bố nhóm thật** của
-      catalogue, rồi mới quyết có hiệu chỉnh tâm nhóm hay không (mục 47.6)
+- [x] Bootstrap CI cho các ρ ở mục 47 — mục 52.6. T2 trên trục valence cho khoảng rộng
+      **0,50 đơn vị** [+0,114; +0,614]; mọi phát biểu xếp hạng có T2 đều không dùng được
+- [x] Ước lượng lại lệch +0,1 của trục energy **có trọng số theo phân bố nhóm thật** —
+      mục 52. Lệch sống sót (+0,1266, CI [+0,099; +0,156]) nhưng là **dịch đều** nên
+      **KHÔNG hiệu chỉnh tâm nhóm**: dịch đều triệt tiêu trong xếp hạng
 - [x] Chạy lại mục 47 sau khi có valence vòng 3; nếu L1-đọc-tên vẫn vượt T4 trên valence thì
       phải báo cáo chứ không được giấu (mục 47.4) → **vẫn vượt**, đã báo ở mục 48.5 kèm
       mức thu hẹp: khoảng cách 0,264 → 0,178, mô hình âm thanh là hệ duy nhất tốt lên
 - [ ] Bước gộp vòng 3 cũng phải tính tới chuyện trùng tọa độ này
-- [ ] Nói rõ khi trình bày: playlist "Buồn" chỉ còn 9 bài, do nhãn người nén về giữa thang
-      (mục 45.3), không phải demo hỏng
+- [ ] Nói rõ khi trình bày: playlist "Buồn" **16 bài**, nhỏ nhất là "Năng động" 12 bài —
+      vì `nang_dong` chỉ khác `vui` ở valence (mục 51.6), không phải demo hỏng
 
 ### Vòng 3 — việc còn lại (23/12)
 
 - [x] **Xuất phiếu phán quyết 17 ô valence** — `src/mood/xuat_phan_quyet_v3.py`, mục 50.
       39 bài = 17 tranh chấp + 12 neo + 10 chứng đồng thuận, mã `Q###` seed 44,
       chỉ trục valence, có thang mốc 5 bậc. Đã chạy thử cả hai nhánh bằng phiếu giả
-- [ ] **Mở `annotation/v2/phan_quyet_v3_valence.html`, gõ `nhu`, chấm 39 bài.**
-      KHÔNG mở `PHAN_QUYET_V3_KEY_KHONG_MO.csv`. Xong đổi tên file tải về thành
-      `annotation/v2/phan_quyet_v3_valence_da_cham.csv` rồi chạy:
-      `python -m src.mood.gop_valence_v3 --phan-quyet annotation/v2/phan_quyet_v3_valence_da_cham.csv`
-- [ ] Đọc cờ `dat_nguong` của cả hai loại bài chứng; dưới 80% trong ±1 thì **phải ghi
-      vào hạn chế báo cáo**, không được bỏ qua
-- [ ] Đủ 180/180 → ghi đè `annotation/mood_gold_v2.csv` từ `data/processed/mood_gold_v3_tam.csv`,
-      rồi bỏ dòng ignore `annotation/v2/PHAN_QUYET_V3_KEY_KHONG_MO.csv`
-- [ ] Chạy lại mục 48.5 trên đủ 180 bài (hiện là 163) — con số so bốn hệ sẽ đổi chút ít
-- [ ] Sau khi chốt đủ 180 bài: dựng lại danh mục demo (`demo/export_catalogue.py`) — tọa độ
-      valence đổi ở 87/163 bài và 25 bài đổi nhóm, nên playlist trên demo sẽ khác
-- [ ] Cập nhật mục 45.3 và dòng "playlist Buồn chỉ còn 9 bài": với gold vòng 3 là **15 bài**
+- [x] **Chấm 39 bài phán quyết** và gộp — mục 51. 180/180 bài có nhãn valence
+- [x] Cờ `dat_nguong`: neo 83,3% ✓ · chứng đồng thuận 100% ✓. Nhưng lệch TB trên neo
+      là **−0,833**, lớn nhất nhóm → đã ghi vào hạn chế (mục 51.1)
+- [x] Ghi đè `annotation/mood_gold_v2.csv`; bản vòng 2 giữ ở `mood_gold_v2_truoc_vong3.csv`
+- [ ] Bỏ dòng ignore `annotation/v2/PHAN_QUYET_V3_KEY_KHONG_MO.csv` — chỉ làm sau khi
+      chốt Hân KHÔNG chấm lại valence
+- [x] Chạy lại trên đủ 180 bài — mục 51.4. Khoảng cách LLM với mô hình âm thanh thu
+      0,261 → 0,140; trục energy đứng yên tuyệt đối (phép kiểm chéo bước gộp)
+- [x] Dựng lại danh mục demo: playlist nay **vui 64 · thu_gian 58 · cang_thang 30 ·
+      buon 16 · nang_dong 12**; 33/180 bài đổi nhóm. Bài dồn quanh tâm 57 → 36
+- [ ] Sửa mục 45.3 và dòng "playlist Buồn chỉ còn 9 bài" → nay **16 bài**, và nhóm nhỏ
+      nhất đổi thành `nang_dong` (12 bài), lý do cũng đổi (mục 51.6)
 - [ ] Báo lại slide: valence κw **0,509** (mức "vừa"), energy 0,618 (mức "tốt") — đừng gộp
       hai trục làm một con số
 - [ ] Hỏi Hân có chấm lại valence không. Hiện một nửa mỗi cặp điểm vẫn là phiếu vòng 2 nên
@@ -501,3 +503,14 @@ nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** �
 - [ ] **Xin TV2 ưu tiên 180 bài gold**: hiện chỉ 6/180 bài có lời đọc thật nên nhãn lời chưa vào
       được bảng mục 47/48.5. Có đủ 180 bài là có hệ nhãn thứ năm chấm được bằng trọng tài người
 - [ ] Không dùng `top_mood` của file hiện tại ở bất kỳ bước nào — 81,1% catalogue sẽ thành `thu_gian`
+
+### Sau mục 52 (23/12)
+
+- [ ] **Sửa phát biểu trong slide và báo cáo**: không nói LLM "vượt" mô hình âm thanh ở
+      trục valence. CI 95% của hiệu số là [−0,019; +0,349] — còn chứa 0 (mục 52.5)
+- [ ] Nhãn thanh trượt energy trong demo: 0,8 trên thanh ứng với cái người nghe gọi là
+      ≈ 0,67. Sửa ở phần hiển thị, **không** đụng tâm nhóm (mục 52.7)
+- [ ] Trục valence phụ thuộc mức (dốc +0,269, SD rộng hơn gold 22%) — ghi vào hạn chế;
+      một phép dịch không chữa được, và đây cũng là trục yếu hơn nên chưa đụng tới
+- [ ] Muốn kết luận được "LLM hơn hay mô hình âm thanh hơn" thì cần thêm bài có cả hai
+      nhãn (hiện 114) — hoặc chấp nhận báo cáo là chưa kết luận
