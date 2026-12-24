@@ -91,7 +91,7 @@ Kết quả chính trên dữ liệu chính thức (chi tiết trong `reports/RE
 | Thay thanh kéo bằng chọn 3 bài ví dụ? | **Không** — Recall@20 0,0630 so với 0,0711, kém hơn **−9,0%** so với tọa độ tự đặt |
 | Cá nhân hóa mục tiêu lợi bao nhiêu? | **+2,7%** Recall@20 so với tọa độ tự đặt (không phải +12,6% như Phần I — xem mục 18.2, nguyên nhân chính là catalogue 10-core bỏ mất phần đuôi dài) |
 | Embedding âm thanh nào? | **AST** — hơn 133 đặc trưng thủ công `librosa` +14,7% tương đối (0,5582 → 0,6403). Wav2Vec2 là đối chứng âm: cùng 768 chiều nhưng huấn luyện trên tiếng nói, kém cả librosa (0,5300) |
-| AST + đồng-nghe có nên vào sản xuất? | **Chưa đủ bằng chứng để đổi.** Macro-F1 lên 0,7273 trên nhãn yếu, nhưng chấm bằng nhãn người trên 120 bài mà ba cấu hình thực sự khác nhau thì **không cặp nào có CI 95% loại được 0** (|Δρ| ≤ 0,030). Giữ LightGBM 12 đặc trưng Spotify |
+| AST + đồng-nghe có nên vào sản xuất? | **Chưa đủ bằng chứng để đổi.** Macro-F1 lên 0,7273 trên nhãn yếu, nhưng chấm bằng nhãn người trên 120 bài mà ba cấu hình thực sự khác nhau thì **không cặp nào có CI 95% loại được 0** (chênh lệch ρ lớn nhất chỉ 0,030). Giữ LightGBM 12 đặc trưng Spotify |
 | Suy cảm xúc từ lời bài hát? | **Không** — kém mô hình âm thanh ở trục energy −0,420 (CI [−0,587; −0,257]), là nhánh duy nhất bị kết luận kém hơn ở mức ý nghĩa 95% |
 
 Hồ sơ tâm trạng của từng bài (nếu cần dùng trực tiếp):
