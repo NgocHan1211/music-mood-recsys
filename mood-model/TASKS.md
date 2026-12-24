@@ -538,3 +538,8 @@ nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** �
       một phép dịch không chữa được, và đây cũng là trục yếu hơn nên chưa đụng tới
 - [ ] Muốn kết luận được "LLM hơn hay mô hình âm thanh hơn" thì cần thêm bài có cả hai
       nhãn (hiện 114) — hoặc chấp nhận báo cáo là chưa kết luận
+
+- [x] **57. Phân xử ba cấu hình bộ phân loại bằng nhãn gold v3** — `src/mood/cham_cau_hinh_gold.py`
+  (11 test). Chấm `chinh_thuc` / `conghe` / `ast` bằng 180 bài nhãn người, đề bài cố định.
+  Kết quả: 0/6 cặp loại được 0, |Δρ| ≤ 0,030. **Giữ cấu hình chính thức.** RESULTS mục 57,
+  decisions.md 24/12. Đã cập nhật báo cáo LaTeX + slide + script thuyết trình.

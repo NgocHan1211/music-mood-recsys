@@ -5056,3 +5056,112 @@ cấu trúc** (nhạc không lời), không phải lỗi pipeline.
 
 Một bài lệch duy nhất: *what's happenin'* — Young Money, người chấm cham được (nhạc
 rap, có lời) nhưng pipeline không trả về. Đó mới là chỗ pipeline thiếu thật.
+
+## 57. Phân xử ba cấu hình bằng nhãn gold — lời hứa ở mục 35.7, làm nốt
+
+Mục 35.7 kết lại bằng *"thứ phân xử được là 180 bài người gán: cố định đáp án bằng nhãn
+người, rồi chỉ thay điểm xếp hạng. Đang chờ hai người gán xong."* Hai người gán xong từ
+mục 51 (24/12), nhưng **phép so chưa ai chạy**: `compare_gold_systems.py` chỉ chấm
+T2/T4/L1, không có bản `conghe` và `ast`. Mục này làm nốt bằng
+`src/mood/cham_cau_hinh_gold.py` (11 test).
+
+### 57.1 Vì sao gold phân xử được còn A2 thì không
+
+Trong A2, `mood_pred` đóng hai vai: vừa bị chấm điểm, vừa định nghĩa bài kiểm tra — đổi
+mô hình là đổi đề (18.001 → 15.800 cặp, mục 35.6). Ở đây đáp án là tọa độ người chấm,
+**cố định** với cả ba cấu hình; chỉ nhãn máy thay đổi. Đề bài không xê dịch. Đây đúng là
+thiết kế mà mục 35.7 cần.
+
+### 57.2 Ba cấu hình chỉ khác nhau trên 120 bài
+
+| | chính thức | + đồng-nghe | AST + đồng-nghe |
+|---|---|---|---|
+| phủ gold | 180/180 | 180/180 | 180/180 |
+| `mood_source = model` | 120 | 120 | 120 |
+| `mood_source = tag` | 60 | 60 | 60 |
+
+Chính thức khác AST ở **63 bài, toàn bộ nằm trong 120 bài `model`**; trên 60 bài `tag`
+cả ba ra **y hệt nhau** (0/60 khác) vì hồ sơ lấy 70% nhãn tag. Gộp 60 bài đó vào chỉ làm
+loãng hiệu số, nên tập chính là **120 bài `model`** — trùng khít tập T4 n = 120 ở mục 51.4.
+
+### 57.3 Kết quả — không cặp nào loại được 0
+
+Bootstrap phân vị 5.000 lần, seed 42, hiệu số lấy theo cặp trên bài chung (mục 52.5).
+Tâm nhóm dùng tâm riêng của từng cấu hình; chạy lại với tâm chung cho **kết quả giống
+hệt tới 4 chữ số** ở phần hiệu số, nên chênh lệch không đến từ việc ước lượng lại tâm.
+
+**Chấm từng cấu hình (120 bài `model`):**
+
+| cấu hình | trục | ρ | CI 95% | MAE |
+|---|---|---|---|---|
+| Chính thức (12 Spotify) | valence | +0,3754 | [+0,190; +0,549] | 0,179 |
+| Spotify + đồng-nghe | valence | +0,3626 | [+0,173; +0,531] | 0,189 |
+| AST + đồng-nghe | valence | +0,3674 | [+0,174; +0,537] | 0,191 |
+| Chính thức (12 Spotify) | energy | +0,5370 | [+0,369; +0,680] | 0,169 |
+| Spotify + đồng-nghe | energy | +0,5467 | [+0,408; +0,669] | 0,167 |
+| **AST + đồng-nghe** | energy | **+0,5667** | [+0,415; +0,692] | 0,166 |
+
+**Bootstrap hiệu số ρ (120 bài `model`):**
+
+| A − B | trục | hiệu ρ | CI 95% | loại được 0 |
+|---|---|---|---|---|
+| AST − chính thức | valence | −0,0081 | [−0,168; +0,139] | ✗ |
+| AST − chính thức | energy | +0,0297 | [−0,151; +0,216] | ✗ |
+| đồng-nghe − chính thức | valence | −0,0129 | [−0,188; +0,155] | ✗ |
+| đồng-nghe − chính thức | energy | +0,0097 | [−0,133; +0,161] | ✗ |
+| AST − đồng-nghe | valence | +0,0048 | [−0,188; +0,202] | ✗ |
+| AST − đồng-nghe | energy | +0,0200 | [−0,143; +0,179] | ✗ |
+
+Chạy lại trên đủ 180 bài: hiệu số còn nhỏ hơn (|Δρ| ≤ 0,019), vẫn **không cặp nào loại
+được 0** — đúng như dự đoán ở 57.2, thêm 60 bài giống hệt nhau chỉ làm loãng.
+
+### 57.4 Đọc kết quả này thế nào cho đúng
+
+Chỗ dễ đọc sai nhất: **đây không phải "gold không dùng được"**, mà là một con số có nội
+dung.
+
+1. **Chênh macro-F1 khổng lồ không chuyển thành chênh đo được trên nhãn người.**
+   Macro-F1 đi từ 0,5634 lên 0,7273 (+29,1% tương đối). Trên tọa độ người chấm, chênh
+   lệch lớn nhất quan sát được là **+0,030 ρ** ở trục energy. Hai con số lệch nhau hai
+   bậc độ lớn.
+
+2. **Vì sao hợp lý:** macro-F1 đo khả năng khớp **nhãn sinh từ tag**. Bản `ast` +
+   đồng-nghe có thêm phiếu đồng-nghe ALS, mà nhãn đích lại cũng sinh từ tag — nên một
+   phần mức tăng là học cách **tái tạo chính quy trình gán nhãn tag**, không phải học
+   tâm trạng mà tai người nghe thấy. Khi đổi sang đáp án người chấm, phần đó biến mất.
+   Đây là cùng một họ vấn đề với vai trò kép của `mood_pred` ở mục 35.6.
+
+3. **Nhưng không được đọc thành "ba cấu hình như nhau".** Với n = 120, CI hiệu số rộng
+   khoảng ±0,18 — nghiên cứu này chỉ phát hiện được chênh lệch lớn hơn ~0,18 ρ. Chênh
+   thật có thể là 0, cũng có thể là 0,10 mà ta không thấy. Phát biểu đúng: **chênh thật
+   (nếu có) nhỏ hơn hẳn mức mà macro-F1 gợi ý.**
+
+4. **Hướng thì nhất quán.** AST dẫn ở trục energy trong cả 4 biến thể (+0,030 / +0,009
+   tâm riêng, +0,030 / +0,009 tâm chung) và kém một chút ở valence (−0,008 / −0,017).
+   Nhất quán về dấu, nhưng biên độ quá nhỏ để kết luận.
+
+### 57.5 Quyết định
+
+**Giữ nguyên cấu hình chính thức: LightGBM trên 12 đặc trưng Spotify.**
+
+Lý do không đổi sang `ast` + đồng-nghe, xếp theo sức nặng:
+
+- Phép phân xử công bằng **đã chạy** và **không cho bằng chứng** AST tốt hơn trên nhãn
+  người (57.3).
+- A2 từng cho AST **kém hơn** (−0,0115, CI loại 0 — mục 35.4), dù bằng một đề bài xê
+  dịch nên không tính là bằng chứng chống AST.
+- Chi phí đổi: trích AST cho toàn bộ 22.557 bài (~7,1 GB, ~1,9 h GPU), TV2 chạy lại
+  nhánh gu, A2 chạy lại lần thứ ba.
+
+Lợi ích duy nhất còn đứng vững của bản AST là **bỏ được phụ thuộc vào API đặc trưng
+Spotify** — đáng giá về mặt kỹ thuật nhưng không phải lý do để đổi trong phạm vi đồ án.
+
+### 57.6 Đã kiểm
+
+- `tests/test_cham_cau_hinh_gold.py` — 11 test. Gồm hai test đối chứng: hai cấu hình gán
+  y hệt nhau phải ra hiệu số đúng 0; một cấu hình gán ngẫu nhiên thì CI **phải** loại
+  được 0 (chứng minh phép đo có khả năng phát hiện chênh lệch khi chênh lệch tồn tại
+  thật — nếu không có test này thì "không loại được 0" có thể chỉ là code hỏng).
+- Tâm riêng và tâm chung cho hiệu số trùng tới 4 chữ số → kết quả không phụ thuộc việc
+  ước lượng lại tâm nhóm.
+- Đầu ra: `data/processed/cham_cau_hinh_gold.csv` (24 dòng: 2 cách tâm × 2 tập × 6 cặp).
