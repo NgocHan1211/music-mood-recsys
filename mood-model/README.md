@@ -9,7 +9,12 @@ Phần việc của TV3. Học hồ sơ tâm trạng cho từng bài từ tag La
    - `User_Listening_History.csv` (cần cho task T6)
    - Nếu TV1 đã xuất `tracks.parquet`, `train.parquet`, `test.parquet`, `item_map.parquet`, `user_map.parquet` thì đặt vào `data/processed/`.
 2. Cài thư viện: `pip install -r requirements.txt`
-3. Mở Claude Code trong thư mục này và nói: **"Đọc CLAUDE.md rồi bắt đầu task T0"**.
+3. Chạy lại pipeline theo mục "Cách TV2 dùng module này" bên dưới, hoặc đọc
+   `reports/RESULTS.md` nếu chỉ cần số liệu.
+
+> Module đã chạy xong toàn bộ T0–T8 cùng các mở rộng (M3 embedding âm thanh, P1 lan truyền
+> đồng-nghe, L1 nhãn LLM, bộ nhãn người gán). `TASKS.md` giữ lại nguyên trạng làm nhật ký
+> thực nghiệm; các ô chưa tick là hướng đã cân nhắc rồi bỏ, hoặc việc sau khi nộp báo cáo.
 
 ## Tài liệu
 
@@ -79,12 +84,15 @@ Kết quả chính trên dữ liệu chính thức (chi tiết trong `reports/RE
 
 | Câu hỏi | Trả lời bằng số |
 |---|---|
-| Tâm trạng có thêm gì ngoài gu? | **Có.** Ghép `taste_weight = 0,5` đạt NDCG@3 = 0,6106 ở tập "đúng gu + đúng tâm trạng", hơn chỉ-gu **+24,0%** (18.001 cặp user-nhóm). Mô hình gu một mình gần như không phân biệt được tâm trạng (chênh +0,0217) |
+| Tâm trạng có thêm gì ngoài gu? | **Có.** Ghép `taste_weight = 0,5` đạt NDCG@3 = **0,6120** ở tập "đúng gu + đúng tâm trạng", hơn chỉ-gu **+24,3%** (18.001 cặp user-nhóm, cấu hình ALS chính thức `binary`/8 vòng). Mô hình gu một mình gần như không phân biệt được tâm trạng (chênh +0,0208). Cấu hình `log`/15 vòng công bố trước đó cho 0,6106 / +24,0% |
 | `taste_weight` nên bằng bao nhiêu? | **0,5** — tốt hơn cả 0,3 và 0,7 ở tập quan trọng nhất |
-| Trọng số tin cậy nào cho ALS? | **`engagement_score` của TV1 tốt hơn `playcount`**: 0,6505 so với 0,6106 (+30,4% so với +24,0%). Đề xuất TV2 đưa vào grid-search |
+| Trọng số tin cậy nào cho ALS? | Trên A2, **`engagement_score` của TV1 hơn `playcount`**: 0,6505 so với 0,6106 (+30,4% so với +24,0%). Nhưng ablation G1 chạy sau đó cho kết quả ngược: `als_binary` (NDCG@10 = 0,0958) và `als_log` (0,0947) đều **vượt nhẹ** các biến thể proxy engagement (0,0907–0,0912), nên nhóm **giữ `binary`** cho cấu hình chính thức |
 | Thay bảng trọng số tag bằng embedding? | **Không** — macro-F1 tụt 0,5656 → 0,5176; khớp vị trí âm thanh 84,9% → 52,3% |
 | Thay thanh kéo bằng chọn 3 bài ví dụ? | **Không** — Recall@20 0,0630 so với 0,0711, kém hơn **−9,0%** so với tọa độ tự đặt |
 | Cá nhân hóa mục tiêu lợi bao nhiêu? | **+2,7%** Recall@20 so với tọa độ tự đặt (không phải +12,6% như Phần I — xem mục 18.2, nguyên nhân chính là catalogue 10-core bỏ mất phần đuôi dài) |
+| Embedding âm thanh nào? | **AST** — hơn 133 đặc trưng thủ công `librosa` +14,7% tương đối (0,5582 → 0,6403). Wav2Vec2 là đối chứng âm: cùng 768 chiều nhưng huấn luyện trên tiếng nói, kém cả librosa (0,5300) |
+| AST + đồng-nghe có nên vào sản xuất? | **Chưa đủ bằng chứng để đổi.** Macro-F1 lên 0,7273 trên nhãn yếu, nhưng chấm bằng nhãn người trên 120 bài mà ba cấu hình thực sự khác nhau thì **không cặp nào có CI 95% loại được 0** (chênh lệch ρ lớn nhất chỉ 0,030). Giữ LightGBM 12 đặc trưng Spotify |
+| Suy cảm xúc từ lời bài hát? | **Không** — kém mô hình âm thanh ở trục energy −0,420 (CI [−0,587; −0,257]), là nhánh duy nhất bị kết luận kém hơn ở mức ý nghĩa 95% |
 
 Hồ sơ tâm trạng của từng bài (nếu cần dùng trực tiếp):
 
@@ -112,5 +120,10 @@ cho 5 nhóm), nên nếu cần cân bằng với điểm hợp gu thì chuẩn h
 ## Lưu ý về số liệu
 
 Phần I và Phần II của `reports/RESULTS.md` chạy trên bộ chia tự làm (che 30%, kho 50.683 bài).
-Phần III chạy lại trên bộ chia chính thức của nhóm. Khi báo cáo ra ngoài, **dùng số Phần III**.
-Các file Phần III mang hậu tố `_official` nên không ghi đè số cũ.
+Từ Phần III trở đi chạy trên bộ chia chính thức của nhóm. Khi báo cáo ra ngoài, **dùng số từ
+Phần III trở đi**; các file tương ứng mang hậu tố `_official` nên không ghi đè số cũ.
+
+`RESULTS.md` có 57 mục, ghi theo thứ tự thời gian chạy. Khi hai mục cho số khác nhau cho cùng
+một phép đo, **mục có số thứ tự lớn hơn là số chốt** — mục cũ giữ lại để tra được vì sao đổi.
+
+Kiểm thử: `PYTHONPATH=. pytest tests -q` → **439 test, tất cả xanh**.
