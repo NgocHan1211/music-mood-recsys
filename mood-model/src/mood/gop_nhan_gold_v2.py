@@ -49,7 +49,8 @@ NGUONG_TIN_CAY = 0.80
 # Nguồn chốt mà giá trị gold đến từ CON SỐ 1–5 của người phán quyết.
 # `na_da_so` không nằm đây: nó là phán đoán *có lời hay không*, và trên bài
 # chứng phán đoán `NA` đúng 8/8 trong khi thang 1–5 mới là chỗ trượt (mục 43.2).
-NGUON_THEO_SO_PHAN_QUYET = frozenset({"phan_quyet_trung_vi", "da_so_co_loi"})
+NGUON_THEO_SO_PHAN_QUYET = frozenset({"phan_quyet_trung_vi", "da_so_co_loi",
+                                      "da_so_co_loi_lech"})
 
 # Tên nguồn chốt, ghi vào cột `nguon_<trục>` để đọc báo cáo truy được.
 # Khoá phải khớp ĐÚNG chuỗi `cach_chot` của `xep_loai`, dấu tiếng Việt và tất.
@@ -84,10 +85,20 @@ def chot_o_tranh_chap(
         if n_na >= 2:
             return "NA", "na_da_so"
         # Chỉ 1 phiếu `NA` -> đa số nói là CÓ lời, bỏ `NA` ra
-        if len(so) == 2 and abs(so[0] - so[1]) >= 2:
-            # Hai số còn lại vẫn cách nhau >= 2 bậc: người phán quyết đã tiêu
-            # lá phiếu của mình vào chuyện khác, không còn ai gỡ được thế kẹt
+        if len(so) == 2 and abs(so[0] - so[1]) >= 3:
+            # Cách nhau >= 3 bậc thì vẫn bỏ ngỏ: trung bình của 1 và 5 là 3,
+            # một con số KHÔNG AI trong ba người chấm và cách mỗi phiếu 2 bậc.
             return None, "chua_chot"
+        if len(so) == 2 and abs(so[0] - so[1]) == 2:
+            # Lệch đúng 2 bậc: người phán quyết đã tiêu lá phiếu của mình vào
+            # chuyện "có lời hay không" nên không còn ai gỡ thế kẹt, nhưng
+            # trung bình chỉ cách mỗi phiếu 1 bậc — chấp nhận được. Trước
+            # 23/12 cả nhánh này cũng để `chua_chot` rồi quyết tay; đổi vì
+            # quyết tay 4 ô trong khi 176 ô kia ra từ một thủ tục cố định thì
+            # phá mất tính nhất quán của bộ gold, mà trục `lyrics_chorus`
+            # không nuôi `v_gold`/`e_gold` nên độ chính xác từng ô không đổi
+            # kết luận nào (RESULTS mục 56).
+            return statistics.mean(so), "da_so_co_loi_lech"
         return statistics.mean(so), "da_so_co_loi"
 
     return statistics.median(so), "phan_quyet_trung_vi"
@@ -178,7 +189,7 @@ def do_tin_tren_bai_tranh_chap(dai: pd.DataFrame, nguoi: list[str]) -> pd.DataFr
     Ở đây điểm hai bên đều là số nguyên nên κ tính được. Nếu người phán quyết
     nghiêng hẳn về một người thì thấy ngay ở đây.
     """
-    d = dai[dai.nguon.isin(["phan_quyet_trung_vi", "da_so_co_loi"])]
+    d = dai[dai.nguon.isin(NGUON_THEO_SO_PHAN_QUYET)]
     ra = []
     for truc in TRUC:
         t = d[d.truc == truc]

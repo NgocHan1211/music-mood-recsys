@@ -323,9 +323,9 @@ Còn lại của vòng 2:
       (21/12). Chỉ Hân đạt mức đáng kể còn Thy −0,42 thì không; trừ một người mà
       không trừ người kia tạo lệch mới; KTC rộng; nền chỉ 12 bài neo. Mục 43.8
 - [x] **Module gộp ngược** — chính là `gop_nhan_gold_v2.py` (mục 42), dòng này sót chưa tick
-- [ ] **Quyết tay 4 ô `chua_chot`** ở trục lời: B032, B102, B127, B170. Mở lại bài,
-      xem có chorus dùng được không rồi điền vào cột `lyrics_chorus_gold`
-      của `mood_gold_v2.csv`. Mục 43.7
+- [x] **Quyết tay 4 ô `chua_chot`** ở trục lời: B032, B102, B127, B170. Mục 43.7
+      → chốt 23/12 bằng cách **sửa quy tắc** thay vì quyết tay (mục 56): lệch đúng
+      2 bậc chốt bằng trung bình. Gold 4 / 3 / 2 / 2, `chua_chot` còn 0 ô
 
 ### A2 chạy lại với bộ phân loại sản xuất (30/11) — ✅ đã làm
 
@@ -449,8 +449,13 @@ nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** �
 - [x] Chấm bản `gold_lyrics_sentiment_full_rerun.csv` bằng nhãn gold → `cham_nhan_loi_gold.py`,
       149/180 bài chấm được, **kém T4 trên trục energy CI [−0,587; −0,257]** — cặp đầu tiên
       loại được 0; thứ tự nhóm valence ρ = +1,000 (mục 55). 21 test mới, tổng **423**
-- [ ] Nếu còn thời gian: hỏi Hân 29 bài gold vắng mặt có phải đều là nhạc không lời không
-      (tôi suy từ tên nghệ sĩ, chưa xác nhận)
+- [x] ~~Hỏi Hân 29 bài gold vắng mặt có phải đều là nhạc không lời không~~ → **không cần hỏi**:
+      29 ô người chấm đánh `NA` trùng 28/29 với 29 bài pipeline không trả về (mục 56.5).
+      Hai nguồn độc lập xác nhận lẫn nhau. Bài lệch duy nhất: *what's happenin'* — Young Money
+- [x] Chốt 4 ô `lyrics_chorus` còn treo (B032, B102, B127, B170) → thu hẹp điều kiện
+      `chua_chot` xuống lệch ≥ 3 bậc, lệch đúng 2 bậc chốt bằng trung bình
+      (`da_so_co_loi_lech`). Gold: 4 / 3 / 2 / 2. **`chua_chot` còn 0 ô.** Valence/energy
+      kiểm lại 0 dòng khác (mục 56). Tổng test **428**
 
 ### Demo web chạy bằng nhãn gold v2 (22/12)
 
@@ -533,3 +538,8 @@ nhãn gold valence có SD chỉ 0,63, **84% số bài nằm trong [2,5; 3,5]** �
       một phép dịch không chữa được, và đây cũng là trục yếu hơn nên chưa đụng tới
 - [ ] Muốn kết luận được "LLM hơn hay mô hình âm thanh hơn" thì cần thêm bài có cả hai
       nhãn (hiện 114) — hoặc chấp nhận báo cáo là chưa kết luận
+
+- [x] **57. Phân xử ba cấu hình bộ phân loại bằng nhãn gold v3** — `src/mood/cham_cau_hinh_gold.py`
+  (11 test). Chấm `chinh_thuc` / `conghe` / `ast` bằng 180 bài nhãn người, đề bài cố định.
+  Kết quả: 0/6 cặp loại được 0, |Δρ| ≤ 0,030. **Giữ cấu hình chính thức.** RESULTS mục 57,
+  decisions.md 24/12. Đã cập nhật báo cáo LaTeX + slide + script thuyết trình.

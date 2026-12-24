@@ -66,9 +66,9 @@ def test_mot_phieu_na_ma_hai_so_con_lai_van_lech_xa_thi_chua_chot():
 
 
 def test_mot_phieu_na_va_hai_so_gan_nhau_thi_van_chot_duoc():
-    """Ranh giới: lệch 1 bậc thì chốt, lệch 2 bậc thì kẹt."""
+    """Ranh giới: lệch 1 bậc chốt thường, lệch 2 bậc chốt bằng trung bình."""
     assert chot_o_tranh_chap([4.0, "NA"], 3.0) == (3.5, "da_so_co_loi")
-    assert chot_o_tranh_chap([4.0, "NA"], 2.0) == (None, "chua_chot")
+    assert chot_o_tranh_chap([4.0, "NA"], 2.0) == (3.0, "da_so_co_loi_lech")
 
 
 def test_chua_phan_quyet_thi_khong_bia_gold():
@@ -241,4 +241,47 @@ def test_na_da_so_khong_bi_gan_co():
     """
     assert "na_da_so" not in NGUON_THEO_SO_PHAN_QUYET
     assert "na_dong_thuan" not in NGUON_THEO_SO_PHAN_QUYET
-    assert NGUON_THEO_SO_PHAN_QUYET == {"phan_quyet_trung_vi", "da_so_co_loi"}
+    assert NGUON_THEO_SO_PHAN_QUYET == {"phan_quyet_trung_vi", "da_so_co_loi",
+                                        "da_so_co_loi_lech"}
+
+
+# --- Ô kẹt NA: hai phiếu số còn lại cách >= 2 bậc (đổi quy tắc 23/12) --------
+
+def test_o_ket_na_lay_trung_binh_thay_vi_bo_ngo():
+    """Trước 23/12 trả `chua_chot`; nay lấy trung bình hai phiếu số còn lại.
+
+    Bốn ô B032/B102/B127/B170 rơi vào nhánh này: Thy cho `NA`, Hân và người
+    phán quyết cách nhau đúng 2 bậc nên lá phiếu thứ ba đã tiêu vào chuyện
+    "có lời hay không" (RESULTS mục 56).
+    """
+    gold, nguon = chot_o_tranh_chap(["NA", 5.0], 3.0)
+    assert gold == 4.0
+    assert nguon == "da_so_co_loi_lech"
+
+
+def test_o_ket_na_nhan_nguon_rieng_de_con_dem_duoc():
+    """Phải khác `da_so_co_loi` để báo cáo tách được hai nhánh."""
+    _, lech = chot_o_tranh_chap(["NA", 1.0], 3.0)
+    _, thuong = chot_o_tranh_chap(["NA", 2.0], 3.0)
+    assert lech == "da_so_co_loi_lech" and thuong == "da_so_co_loi"
+
+
+def test_o_ket_na_van_tinh_la_diem_cua_nguoi_phan_quyet():
+    """Gold có dính số của người phán quyết -> `tin_cay` phải xuống `thap`."""
+    assert "da_so_co_loi_lech" in NGUON_THEO_SO_PHAN_QUYET
+
+
+def test_hai_na_van_ra_na_khong_bi_quy_tac_moi_nuot():
+    gold, nguon = chot_o_tranh_chap(["NA", "NA"], 3.0)
+    assert gold == "NA" and nguon == "na_da_so"
+
+
+def test_o_ket_na_lech_3_bac_tro_len_van_bo_ngo():
+    """Ranh giới của quy tắc mới: chỉ lệch ĐÚNG 2 bậc mới ép trung bình.
+
+    Lệch 3–4 bậc thì trung bình cách mỗi phiếu >= 1,5 bậc nên vẫn bỏ ngỏ,
+    giữ nguyên lý lẽ ban đầu của `chua_chot`.
+    """
+    assert chot_o_tranh_chap(["NA", 1.0], 4.0) == (None, "chua_chot")
+    assert chot_o_tranh_chap([1.0, "NA"], 5.0) == (None, "chua_chot")
+    assert chot_o_tranh_chap([1.0, 5.0], "NA") == (None, "chua_chot")

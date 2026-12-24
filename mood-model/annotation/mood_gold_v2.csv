@@ -27,7 +27,7 @@ B028,M013,TRAGWUX12903CEEF08,Scourge,Sleep,2.0,khop_v3,4.0,khop,,na_dong_thuan,c
 B029,M119,TRRNFTF128F9310CA5,Goner,Twenty One Pilots,1.0,phan_quyet_v3,2.5,trong_khoang,2.0,khop,cao,0.0,0.375
 B030,M124,TRQRIAI128F4229606,I'm Not Gonna Take This,The Pigeon Detectives,4.0,khop_v3,4.0,phan_quyet_trung_vi,2.0,khop,cao,0.75,0.75
 B031,M007,TRDVCNF128F9329CEA,I'm Yours / Somewhere Over The Rainbow,Straight No Chaser,5.0,khop_v3,2.0,phan_quyet_trung_vi,5.0,khop,cao,1.0,0.25
-B032,M126,TRILJFV128F9341358,Global A Go-Go,Joe Strummer and the Mescaleros,3.5,trong_khoang_v3,3.0,khop,,chua_chot,cao,0.625,0.5
+B032,M126,TRILJFV128F9341358,Global A Go-Go,Joe Strummer and the Mescaleros,3.5,trong_khoang_v3,3.0,khop,4.0,da_so_co_loi_lech,thap,0.625,0.5
 B034,M107,TRRJOUL128F1456792,Baby I'm Yours,Breakbot,4.5,trong_khoang_v3,3.5,trong_khoang,3.5,trong_khoang,cao,0.875,0.625
 B035,M032,TROTVOA128E0793EB5,Blinded By The Sun,Everlast,3.5,trong_khoang_v3,4.0,khop,1.5,trong_khoang,cao,0.625,0.75
 B036,M111,TRLZEWW128F9327F7C,Lucky Love,Ace of Base,4.5,trong_khoang_v3,3.5,trong_khoang,4.5,trong_khoang,cao,0.875,0.625
@@ -91,7 +91,7 @@ B098,M118,TRIHQQH128F932D5D2,The Shower Scene,Brand New,2.0,khop_v3,4.0,khop,1.5
 B099,M098,TRHTQHU128F429511B,Bad From Mi Born,Munga,2.5,trong_khoang_v3,3.0,khop,3.0,phan_quyet_trung_vi,thap,0.375,0.5
 B100,M103,TRCTSJA128EF35C788,Last Songs,Dntel,3.0,khop_v3,3.0,khop,,na_dong_thuan,cao,0.5,0.5
 B101,M009,TRAYKFO128F92F101C,On Broadway,George Benson,4.0,khop_v3,3.5,trong_khoang,4.0,khop,cao,0.75,0.625
-B102,M084,TRSWDVR128F424880C,Always Never,Porcupine Tree,2.5,trong_khoang_v3,1.5,trong_khoang,,chua_chot,cao,0.375,0.125
+B102,M084,TRSWDVR128F424880C,Always Never,Porcupine Tree,2.5,trong_khoang_v3,1.5,trong_khoang,3.0,da_so_co_loi_lech,thap,0.375,0.125
 B103,M155,TRHRFRI128F14A94EC,Paint a Vulgar Picture,The Smiths,3.5,trong_khoang_v3,3.0,khop,2.0,khop,cao,0.625,0.5
 B104,M086,TRONIFO128F4262360,Happy Guy,NOFX,2.5,trong_khoang_v3,4.0,khop,3.5,trong_khoang,cao,0.375,0.75
 B105,M087,TRIVEDY128F42A279B,Elevation,U2,4.5,trong_khoang_v3,3.5,trong_khoang,4.0,phan_quyet_trung_vi,thap,0.875,0.625
@@ -116,7 +116,7 @@ B123,M003,TRQMLAA128EF35F638,Nachtschatten,Lacrimosa,2.0,khop_v3,2.0,phan_quyet_
 B124,M020,TRDFOTH128E0781EB3,Where's Summer B.?,Ben Folds Five,3.5,trong_khoang_v3,3.0,khop,3.0,khop,cao,0.625,0.5
 B125,M068,TREMDLA128F4286AF4,Life Ain't Always Beautiful,Gary Allan,3.0,khop_v3,2.5,trong_khoang,4.0,khop,cao,0.5,0.375
 B126,M166,TRCIXZO128F1485B69,Villa Rosie,Blur,3.0,khop_v3,3.5,trong_khoang,2.5,trong_khoang,cao,0.5,0.625
-B127,M168,TRLESSD128F424DA94,Bring Back the Apocalypse,Sleepytime Gorilla Museum,1.5,trong_khoang_v3,3.5,trong_khoang,,chua_chot,cao,0.125,0.625
+B127,M168,TRLESSD128F424DA94,Bring Back the Apocalypse,Sleepytime Gorilla Museum,1.5,trong_khoang_v3,3.5,trong_khoang,2.0,da_so_co_loi_lech,thap,0.125,0.625
 B128,M169,TRYCSMK12903CCBDAE,See You,Depeche Mode,3.0,khop_v3,2.0,phan_quyet_trung_vi,3.0,khop,cao,0.5,0.25
 B129,M052,TRJRURF128F423DA73,Meticulous Invagination,Aborted,1.0,khop_v3,5.0,khop,1.0,khop,cao,0.0,1.0
 B130,M079,TRPOMJY128F1486DEC,Mount Wroclai (Idle Days),Beirut,3.5,trong_khoang_v3,2.5,trong_khoang,2.0,khop,cao,0.625,0.375
@@ -158,7 +158,7 @@ B165,M048,TRIPKBL128F931713D,Love and Destroy,Franz Ferdinand,3.5,trong_khoang_v
 B167,M018,TRHSRZV128F4213C6F,Sadness,Porno for Pyros,2.5,trong_khoang_v3,3.5,trong_khoang,2.0,khop,cao,0.375,0.625
 B168,M061,TRYXHCW128F93231EF,Eres Un@ Mas,Ska-P,3.5,trong_khoang_v3,4.0,khop,2.0,phan_quyet_trung_vi,thap,0.625,0.75
 B169,M113,TRGFMDK128E078BE09,Such a Twat,The Streets,3.0,khop_v3,3.0,khop,2.0,khop,cao,0.5,0.5
-B170,M069,TRBTQEW128F1468591,Oh Jim,Lou Reed,2.5,trong_khoang_v3,4.0,khop,,chua_chot,cao,0.375,0.75
+B170,M069,TRBTQEW128F1468591,Oh Jim,Lou Reed,2.5,trong_khoang_v3,4.0,khop,2.0,da_so_co_loi_lech,thap,0.375,0.75
 B171,M026,TRXQVEH128F92F345F,Fifth Ave,Gold Panda,2.5,trong_khoang_v3,1.5,trong_khoang,,na_dong_thuan,cao,0.375,0.125
 B172,M039,TRVKGJW128F92E555B,"You, You're Awesome",Do Make Say Think,2.5,trong_khoang_v3,2.0,khop,,na_dong_thuan,cao,0.375,0.25
 B173,M049,TRMGCZS128F933049B,True To me,Metro Station,3.5,trong_khoang_v3,3.0,khop,3.5,trong_khoang,cao,0.625,0.5

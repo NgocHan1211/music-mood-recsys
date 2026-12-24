@@ -190,3 +190,23 @@ Mỗi quyết định khác với đặc tả: ngày, task, quyết định, lý
 | 2026-12-23 | — | **Giữ nguyên quyết định loại nhánh lời khỏi cấu hình sản xuất**, nay có bằng chứng bằng nhãn người | Hân chạy lại 149 bài gold chấm được: ρ thấp nhất trong sáu hệ ở cả hai trục (valence +0,226, energy +0,144 cứng / +0,344 mềm). Bootstrap hiệu số cho thấy **kém hơn T4 trên trục energy −0,4202, CI [−0,587; −0,257] loại được 0** — cặp đầu tiên trong cả đồ án làm được điều đó. Thêm hạn chế cấu trúc: 29/180 bài gold là nhạc không lời nên nhánh này không bao giờ phủ được ~16% kho nhạc (mục 55) | Tự quyết |
 | 2026-12-23 | L2 | Báo cáo **cả hai cách** quy nhãn lời về tọa độ (cứng theo `top_mood`, mềm theo kỳ vọng Σ p·μ) | Hai cách cho kết luận ngược nhau tùy trục: mềm hơn hẳn ở energy (+0,344 vs +0,144) nhưng kém hơn ở valence (+0,182 vs +0,226). Chỉ báo một cách là che mất chuyện phân phối đầy đủ mang thông tin về cường độ còn nhãn đỉnh sắc hơn về sắc thái. Cách cứng cũng là cách duy nhất so thẳng được với T2/T4/L1 vốn chỉ có nhãn cứng (mục 55.2) | Tự quyết |
 | 2026-12-23 | — | Chuẩn hóa vector `mood_scores` về tổng 1 trước khi dùng làm trọng số kỳ vọng | Vector của Hân chấm mỗi trục độc lập trong [0, 1] nên **không** tổng bằng 1 (ví dụ 0,2/0,3/0,4/0,5/0,6 = 2,0). Dùng thẳng làm trọng số thì tọa độ kỳ vọng bị thổi lên theo tổng, khác nhau giữa các bài (mục 55.2) | Tự quyết |
+| 2026-12-23 | L2 | **Thu hẹp điều kiện `chua_chot`**: lệch đúng 2 bậc thì chốt bằng trung bình (nguồn mới `da_so_co_loi_lech`), từ 3 bậc trở lên mới bỏ ngỏ | Bốn ô treo (B032, B102, B127, B170) đều lệch đúng 2 bậc nên trung bình chỉ cách mỗi phiếu 1 bậc. Giữ ranh giới ở 3 bậc vì lý lẽ ban đầu vẫn đúng ở đó: trung bình của 1 và 5 là 3, con số không ai trong ba người chấm. Chọn sửa quy tắc thay vì quyết tay 4 ô, vì quyết tay phá tính nhất quán của bộ gold khi 176 ô kia ra từ thủ tục cố định; trục `lyrics_chorus` lại không nuôi `v_gold`/`e_gold` nên độ chính xác từng ô không đổi kết luận nào (mục 56) | Như chốt |
+| 2026-12-23 | — | Áp quy tắc mới bằng cách **gọi riêng `chot_o_tranh_chap`**, không chạy lại `gop_nhan_gold_v2.py` | `--out` của module vòng 2 mặc định trỏ vào `mood_gold_v2.csv`, mà file đó nay chứa valence **vòng 3** — chạy lại cả module sẽ lặng lẽ kéo valence về vòng 2. Đã đối chiếu với bản sao trước khi sửa: 0 dòng khác ở `valence_gold`/`energy_gold`/`v_gold`/`e_gold`/`nguon_valence`/`nguon_energy` (mục 56.4) | Tự quyết |
+
+## 24/12 — Giữ cấu hình chính thức sau khi gold phân xử
+
+**Quyết định:** không đổi cấu hình sản xuất sang `ast` + `conghe_*`; giữ LightGBM trên
+12 đặc trưng Spotify.
+
+**Căn cứ:** chạy `src/mood/cham_cau_hinh_gold.py` chấm cả ba cấu hình bằng 180 bài nhãn
+người (gold v3) — đề bài cố định, chỉ thay nhãn máy, tức đúng phép phân xử mà mục 35.7
+hẹn làm. Trên 120 bài `mood_source = model` (chỗ duy nhất ba cấu hình khác nhau),
+bootstrap hiệu số ρ 5.000 lần: **không cặp nào trong 6 cặp loại được 0**, hiệu số lớn
+nhất chỉ +0,030 ở trục energy trong khi chênh macro-F1 là +0,164 tuyệt đối (+29,1%
+tương đối). Chi tiết: RESULTS mục 57.
+
+**Hệ quả:** mục "đổi cấu hình chính thức" chuyển từ *việc chưa làm* sang *đã làm, kết
+quả không đủ bằng chứng*. Báo cáo phải sửa theo hướng này ở mục hướng phát triển.
+
+**Giới hạn đã ghi:** n = 120 chỉ phát hiện được chênh lệch > ~0,18 ρ, nên đây là "không
+đủ bằng chứng", không phải "đã chứng minh ba cấu hình như nhau".
